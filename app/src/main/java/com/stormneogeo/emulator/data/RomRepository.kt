@@ -27,23 +27,20 @@ import java.security.MessageDigest
 import java.util.zip.ZipInputStream
 
 object RomRepository {
-    private val ROM_EXTENSIONS = setOf("gb", "gbc", "gba", "sgb", "min", "pocket")
+    private val ROM_EXTENSIONS = setOf("neo", "chd", "cue", "iso", "ngp", "ngc", "ngpc", "npc")
+    private val GENERIC_ROM_BASENAMES = setOf("disc", "disk", "game", "rom", "cdrom", "track01", "track 01", "image", "data")
     private val ARCHIVE_EXTENSIONS = setOf("zip", "7z")
     private val AUTO_DISCOVERY_SUBDIRS = listOf(
-        "HANDHELDS/SNK Neo Geo MVS",
-        "HANDHELDS/Nintendo SNK Neo Geo AES",
-        "HANDHELDS/SNK Neo Geo CD",
+        "ARCADES/SNK Neo Geo MVS",
+        "CONSOLES/SNK Neo Geo MVS",
+        "CONSOLES/SNK Neo Geo AES",
+        "CONSOLES/SNK Neo Geo CD",
+        "CONSOLES/SNK Neo Geo X",
         "HANDHELDS/SNK Neo Geo Pocket",
         "HANDHELDS/SNK Neo Geo Pocket Color",
     )
     private const val SGW_STREAM_CACHE_MAX_BYTES = 128L * 1024L * 1024L
-    private val VALID_PLATFORMS = setOf(
-        NativeCore.PLATFORM_GB,
-        NativeCore.PLATFORM_GBC,
-        NativeCore.PLATFORM_GBA,
-        NativeCore.PLATFORM_SGB,
-        NativeCore.PLATFORM_POKEMON_MINI,
-    )
+    private val VALID_PLATFORMS = setOf(1, 2, 3, 4, 5, 6, 7)
 
     fun getDefaultFallbackRomsDir(context: Context): File =
         File(context.getExternalFilesDir(null) ?: context.filesDir, "roms").apply { mkdirs() }
@@ -263,6 +260,22 @@ object RomRepository {
         }
     }
 
+    fun resolveDisplayTitleFromParent(rawTitle: String, uri: Uri, fileName: String): String {
+        val base = fileName.substringBeforeLast('.').trim()
+        val isGeneric = base.lowercase() in GENERIC_ROM_BASENAMES ||
+            Regex("""^(?:disc|disk|track)\s*\d+$""", RegexOption.IGNORE_CASE).matches(base)
+        if (!isGeneric && rawTitle.isNotBlank()) return rawTitle
+        val parent = when (uri.scheme) {
+            "file" -> uri.path?.let { File(it).parentFile?.name }
+            "content" -> runCatching {
+                DocumentsContract.getDocumentId(uri).substringAfter(':', "").substringBeforeLast('/', "").substringAfterLast('/')
+            }.getOrNull()
+            else -> null
+        }?.trim()
+        val skipDirs = setOf("roms", "neogeo", "neo geo", "neocd", "snk neo geo cd", "download", "downloads")
+        return if (!parent.isNullOrBlank() && parent.lowercase() !in skipDirs) parent else rawTitle.ifBlank { base }
+    }
+
     fun inspectUri(
         context: Context,
         uri: Uri,
@@ -278,7 +291,7 @@ object RomRepository {
         return RomEntry(
             uriString = uri.toString(),
             fileName = name,
-            internalTitle = info.title.ifBlank { name.substringBeforeLast('.') },
+            internalTitle = resolveDisplayTitleFromParent(info.title, uri, name),
             platform = info.platform,
             gameCode = info.gameCode,
             region = resolveNormalizedRomRegion(info.region, name),
@@ -291,7 +304,7 @@ object RomRepository {
 
     fun resolveFileName(context: Context, uri: Uri): String {
         DocumentFile.fromSingleUri(context, uri)?.name?.let { return it }
-        return uri.lastPathSegment?.substringAfterLast('/') ?: "game.gba"
+        return uri.lastPathSegment?.substringAfterLast('/') ?: "game.neo"
     }
 
     suspend fun materializeRomToCache(context: Context, rom: RomEntry): File? = withContext(Dispatchers.IO) {

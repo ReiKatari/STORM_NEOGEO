@@ -1,41 +1,41 @@
-# STORM NEOGEO 1.0.1
+# STORM NEOGEO 1.0.2
 
 ## RU
-- Новая уникальная неоновая иконка STORM NEOGEO без границ (Android Adaptive Icon, legacy/round, `logo.png` и Windows `AppIcon.ico`).
-- Полностью переписан русский `README.md` с описанием платформ SNK Neo Geo MVS/AES/CD/X/Pocket/Pocket Color, инструкциями и разделом благодарностей открытым проектам.
-- Сохранены все оптимизации и унификация интерфейса (316 правил): `FlowRow` без горизонтальной прокрутки, единые темные диалоги, CPUID/NEON SIMD, кэш коэффициентов стереопанорамы DSP и переиспользуемый буфер перемотки.
+- Исправлены сканер ROM, автопоиск папок и каталоги обложек: строго поддерживаются только форматы SNK Neo Geo (`.neo`, `.chd`, `.cue`, `.iso`, `.ngp`, `.ngc`, `.ngpc`, `.npc`, `.zip`, `.7z`), полностью исключено попадание чужих файлов и дублирование обложек при нулевом CRC32.
+- В заголовке приложения и на пустом экране библиотеки теперь отображается фирменная неоновая иконка `storm_neogeo_logo`.
+- Сохранены полная русская документация с разделом благодарностей и все 316 правил унификации интерфейса и оптимизаций `STORM CORE` / `STORM COMPILER`.
 
 ## EN
-- New unique borderless neon STORM NEOGEO icon across Android Adaptive/legacy/round launchers, `logo.png`, and Windows `AppIcon.ico`.
-- Rewrote `README.md` in Russian with complete platform/format documentation, controls, build steps, and full open-source Credits section.
-- Retains full Block 24 (316-rule) unification and optimizations: wrapping `FlowRow` layouts, dark modal dialogs, CPUID/NEON SIMD, cached DSP coefficients, and reusable rewind scratch buffer.
+- Fixed ROM scanner, auto-discovery folders, and boxart repositories to target SNK Neo Geo formats exclusively (`.neo`, `.chd`, `.cue`, `.iso`, `.ngp`, `.ngc`, `.ngpc`, `.npc`, `.zip`, `.7z`) with non-zero CRC32 cover keys and isolated `boxart_neogeo` cache.
+- Header and empty library now render the unique `storm_neogeo_logo` neon icon.
+- Retains full Russian README with credits and all 316 Block 24 unification and `STORM CORE` / `STORM COMPILER` optimizations.
 
 ## DE
-- Neues einzigartiges rahmenloses Neon-Icon fuer STORM NEOGEO, vollstaendiges russisches README mit Credits sowie alle 316 Block-24-Optimierungen in 1.0.1.
+- ROM-Scanner, Ordnererkennung und Cover-Repos auf SNK Neo Geo korrigiert, Header zeigt eigenes Neon-Logo in 1.0.2.
 
 ## FR
-- Nouvelle icone neon sans bordure unique pour STORM NEOGEO, README russe complet avec credits et toutes les optimisations Block 24 (316 regles) en 1.0.1.
+- Scanner ROM, dossiers et depots de jaquettes corriges pour SNK Neo Geo avec icone neon dediee en 1.0.2.
 
 ## ES
-- Nuevo icono neon sin bordes unico para STORM NEOGEO, README ruso completo con creditos y todas las optimizaciones Block 24 (316 reglas) en 1.0.1.
+- Escaner ROM, carpetas y repositorios de portadas corregidos para SNK Neo Geo con icono neon propio en 1.0.2.
 
 ## IT
-- Nuova icona neon senza bordi unica per STORM NEOGEO, README russo completo con crediti e tutte le ottimizzazioni Block 24 (316 regole) in 1.0.1.
+- Scanner ROM, cartelle e repository copertine corretti per SNK Neo Geo con icona neon dedicata in 1.0.2.
 
 ## PT-BR
-- Novo icone neon sem bordas exclusivo para STORM NEOGEO, README russo completo com creditos e todas as otimizacoes Block 24 (316 regras) em 1.0.1.
+- Scanner de ROMs, pastas e capas corrigidos para SNK Neo Geo com icone neon exclusivo em 1.0.2.
 
 ## JA
-- 1.0.1ではSTORM NEOGEO専用の枠なしネオンアイコン、クレジット付きロシア語README、および316ルールの全最適化を含みます。
+- 1.0.2ではROMスキャナ・自動検索フォルダ・カバー取得先をSNK Neo Geo専用に修正し、専用ネオンロゴを表示します。
 
 ## ZH
-- 1.0.1 为 STORM NEOGEO 配备全新专属无边框霓虹图标、完整俄语 README 与致谢列表,并保留全部316条规范优化。
+- 1.0.2 修复 ROM 扫描器、自动发现目录和封面源为 SNK Neo Geo 专用,并显示专属霓虹标志。
 
 ## KO
-- 1.0.1에서는 STORM NEOGEO 전용 테두리 없는 네온 아이콘, 크레딧이 포함된 러시아어 README 및 316개 규칙 최적화를 반영했습니다.
+- 1.0.2에서 ROM 스캐너, 자동 검색 폴더, 커버 저장소를 SNK Neo Geo 전용으로 수정하고 전용 네온 로고를 표시합니다.
 
 ## HI
-- 1.0.1 में STORM NEOGEO का नया बिना बॉर्डर वाला नियॉन आइकन, क्रेडिट सहित पूर्ण रूसी README और सभी 316 नियम ऑप्टिमाइज़ेशन शामिल हैं।
+- 1.0.2 में ROM स्कैनर, ऑटो-खोज फ़ोल्डर और कवर स्रोत केवल SNK Neo Geo के लिए ठीक किए गए हैं तथा नया नियॉन लोगो दिखाया गया है।
 
 ## ID
-- 1.0.1 menghadirkan ikon neon tanpa bingkai unik STORM NEOGEO, README bahasa Rusia lengkap dengan kredit, serta seluruh optimasi 316 aturan.
+- 1.0.2 memperbaiki pemindai ROM, folder otomatis, dan repositori sampul khusus SNK Neo Geo dengan ikon neon khusus.

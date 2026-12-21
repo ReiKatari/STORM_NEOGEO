@@ -179,8 +179,8 @@ public static class StormNeogeoPaths
                 Path.Combine(documents, "ROMs", "GBA"),
                 Path.Combine(documents, "ROMs", "GBC"),
                 Path.Combine(documents, "ROMs", "GB"),
-                Path.Combine(userProfile, "Emulation", "roms", "gba"),
-                Path.Combine(userProfile, "Emulation", "roms", "gbc"),
+                Path.Combine(userProfile, "Emulation", "roms", "neogeo"),
+                Path.Combine(userProfile, "Emulation", "roms", "neocd"),
                 Path.Combine(userProfile, "Emulation", "roms", "gb"),
                 @"D:\ROMs\GBA",
                 @"D:\ROMs\GBC",
@@ -202,7 +202,7 @@ public static class StormNeogeoPaths
                 string[] subPaths =
                 [
                     Path.Combine("GAMES", "HANDHELDS", "SNK Neo Geo MVS"),
-                    Path.Combine("GAMES", "HANDHELDS", "Nintendo SNK Neo Geo AES"),
+                    Path.Combine("GAMES", "CONSOLES", "SNK Neo Geo AES"),
                     Path.Combine("GAMES", "HANDHELDS", "SNK Neo Geo CD"),
                     Path.Combine("GAMES", "HANDHELDS", "SNK Neo Geo Pocket"),
                     Path.Combine("GAMES", "HANDHELDS", "SNK Neo Geo Pocket Color"),

@@ -44,13 +44,13 @@ import java.util.concurrent.TimeUnit
  */
 object BoxArtRepository {
     private const val TAG = "BoxArtRepository"
-    private const val USER_AGENT = "STORM-NEOGEO/2.10.1 (Android)"
+    private const val USER_AGENT = "STORM-NEOGEO/1.0.2 (Android)"
     private const val FUZZY_MATCH_THRESHOLD = 0.58
 
-    private const val REPO_GB = "Nintendo_-_Game_Boy"
-    private const val REPO_GBC = "Nintendo_-_Game_Boy_Color"
-    private const val REPO_GBA = "Nintendo_-_Game_Boy_Advance"
-    private const val REPO_POKEMON_MINI = "Nintendo_-_Pokemon_Mini"
+    private const val REPO_GB = "SNK_-_Neo_Geo"
+    private const val REPO_GBC = "SNK_-_Neo_Geo_CD"
+    private const val REPO_GBA = "SNK_-_Neo_Geo_Pocket"
+    private const val REPO_POKEMON_MINI = "SNK_-_Neo_Geo_Pocket_Color"
 
     private data class IndexEntry(
         val fileName: String,
@@ -89,7 +89,7 @@ object BoxArtRepository {
     private val failedSgw = ConcurrentHashMap<String, Long>()
 
     private fun libretroCacheDir(context: Context): File =
-        File(context.filesDir, "boxart").apply { mkdirs() }
+        File(context.filesDir, "boxart_neogeo").apply { mkdirs() }
 
     private fun sgwCoverCacheDir(context: Context): File =
         File(context.cacheDir, "sgw_covers").apply { mkdirs() }
@@ -101,10 +101,11 @@ object BoxArtRepository {
         File(context.filesDir, "custom_covers").apply { mkdirs() }
 
     private fun downloadedIndexFile(context: Context, system: ConsoleSystem): File =
-        File(libretroCacheDir(context), "gh_index_${system.name.lowercase()}_v3.txt")
+        File(libretroCacheDir(context), "gh_index_neogeo_${system.name.lowercase()}_v4.txt")
 
     private fun coverKey(rom: RomEntry): String {
-        val base = rom.md5.ifBlank { rom.crc32.toString(16) }.ifBlank { rom.fileName.hashCode().toString() }
+        val crcPart = if (rom.crc32 != 0L) rom.crc32.toString(16) else ""
+        val base = rom.md5.ifBlank { crcPart }.ifBlank { rom.fileName.lowercase().hashCode().toUInt().toString(16) }
         return "${rom.consoleSystem.name.lowercase()}_${base.replace(Regex("[^a-zA-Z0-9_-]"), "_")}"
     }
 

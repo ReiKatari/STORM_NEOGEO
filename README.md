@@ -6,12 +6,12 @@
 
 <p align="center">
   <strong>Кроссплатформенный эмулятор SNK Neo Geo MVS, Neo Geo AES, Neo Geo CD, Neo Geo X, Neo Geo Pocket и Neo Geo Pocket Color для Android и Windows x64 (единое оптимизированное ядро STORM CORE + STORM COMPILER + Vulkan 1.1 + RetroArch librashader + 35 аутентичных 3D-скинов + 35 безелов + двухступенчатая стереопанорама DSP + интерфейс Watermelon / AuroraFluid)</strong><br />
-  Версия <code>1.0.1</code> | Платформы: <code>Android (arm64-v8a, armeabi-v7a, x86_64)</code> и <code>Windows x64</code>
+  Версия <code>1.0.2</code> | Платформы: <code>Android (arm64-v8a, armeabi-v7a, x86_64)</code> и <code>Windows x64</code>
 </p>
 
 <p align="center">
   <a href="https://github.com/ReiKatari/STORM_NEOGEO">GitHub Repository</a> -
-  <a href="https://github.com/ReiKatari/STORM_NEOGEO/releases/tag/1.0.1">Релиз STORM NEOGEO 1.0.1</a> -
+  <a href="https://github.com/ReiKatari/STORM_NEOGEO/releases/tag/1.0.2">Релиз STORM NEOGEO 1.0.2</a> -
   <a href="https://stormgamesworld.ru/programs?repo=STORM_NEOGEO">Страница на STORM GAMES WORLD</a> -
   <a href="PRIVACY_POLICY.md">Политика конфиденциальности (Privacy Policy)</a> -
   <a href="THIRD_PARTY_LICENSES.md">Лицензии и компоненты (Third-Party Licenses)</a>
@@ -27,7 +27,7 @@
 
 ---
 
-## Что нового в версии 1.0.1
+## Что нового в версии 1.0.2
 
 - **Уникальная неоновая иконка без границ**: новая фирменная иконка STORM NEOGEO (Android `mipmap-*`, Adaptive Icon, `logo.png` и Windows `AppIcon.ico`).
 - **Полный русский README и раздел благодарностей**: добавлены описания всех платформ, форматов, горячих клавиш, сборки и полный список открытых проектов.

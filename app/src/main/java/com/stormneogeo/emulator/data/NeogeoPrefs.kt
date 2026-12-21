@@ -662,11 +662,21 @@ object NeogeoPrefs {
         romFoldersDirty = true
     }
 
+    private val ALLOWED_ROM_EXTS = setOf("neo", "chd", "cue", "iso", "ngp", "ngc", "ngpc", "npc", "zip", "7z")
+
     fun getCachedRoms(): List<RomEntry> {
         if (!::prefs.isInitialized) return emptyList()
         synchronized(romCacheLock) {
             val raw = prefs.getString("cached_roms_json", null) ?: return emptyList()
-            return runCatching { json.decodeFromString<List<RomEntry>>(raw) }.getOrDefault(emptyList())
+            val decoded = runCatching { json.decodeFromString<List<RomEntry>>(raw) }.getOrDefault(emptyList())
+            val filtered = decoded.filter { entry ->
+                val ext = entry.fileName.substringAfterLast('.', "").lowercase()
+                ext.isEmpty() || ext in ALLOWED_ROM_EXTS
+            }
+            if (filtered.size != decoded.size) {
+                prefs.edit().putString("cached_roms_json", json.encodeToString(filtered)).apply()
+            }
+            return filtered
         }
     }
 

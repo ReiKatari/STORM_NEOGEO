@@ -1,8 +1,8 @@
 {
   "schema": "storm.emu.qa/1",
   "emulator": "STORM NEOGEO",
-  "version": "1.0.1",
-  "version_code": 10001,
+  "version": "1.0.2",
+  "version_code": 10002,
   "previous_version": "0.0.0",
   "rules_version_audited": 316,
   "platforms_verified": [
@@ -14,10 +14,10 @@
     "ngpc",
     "neogeo_x"
   ],
-  "artifact_path": "releases/STORM_NEOGEO_1.0.1.apk",
+  "artifact_path": "releases/STORM_NEOGEO_1.0.2.apk",
   "notes": "Initial EQ8 316-rule release (Geolith, NeoCD, Beetle NeoPop, Hyper Neo Geo 64 stub; Block 24 E309-E316).",
   "package": "com.stormneogeo.emulator",
-  "verified_at_utc": "2026-12-21T09:11:08Z",
+  "verified_at_utc": "2026-12-21T10:08:54Z",
   "screen_categories_verified": [
     "about_credits",
     "ingame_hud",
@@ -26,22 +26,22 @@
     "shader_preview",
     "sgw_store"
   ],
-  "artifact_sha256": "5071ce85342fd782f60844884afab61d4ed0437f39f1eb0a1eb64417c74bf0de",
+  "artifact_sha256": "32484579daf5d524bf199bf37a25962d50fa7ec81f42bc549a73d8bcc75a1154",
   "release_artifacts": {
     "android_apk": {
-      "path": "releases/STORM_NEOGEO_1.0.1.apk",
-      "sha256": "5071ce85342fd782f60844884afab61d4ed0437f39f1eb0a1eb64417c74bf0de",
-      "size_bytes": 23914829
+      "path": "releases/STORM_NEOGEO_1.0.2.apk",
+      "sha256": "32484579daf5d524bf199bf37a25962d50fa7ec81f42bc549a73d8bcc75a1154",
+      "size_bytes": 24152583
     },
     "windows_setup": {
-      "path": "releases/STORM_NEOGEO_1.0.1_Setup.exe",
-      "sha256": "7f9666259a8440dcb92201412ce93d6a2d629036424851c07d4ac07a7f50ed38",
+      "path": "releases/STORM_NEOGEO_1.0.2_Setup.exe",
+      "sha256": "fba24fc6b0a6f060f55d70d4ba91662dcdc6a569536a1c3f8e5a0b6d3ed6a35a",
       "size_bytes": 128760232
     },
     "windows_zip": {
-      "path": "releases/STORM_NEOGEO_1.0.1_Windows.zip",
-      "sha256": "3c25e1550eea27ad2dead51a2bf4b494549e6e01e0b8fdfbd1709caf4bd4f708",
-      "size_bytes": 76743531
+      "path": "releases/STORM_NEOGEO_1.0.2_Windows.zip",
+      "sha256": "2e6915cb30d21f057854ed14881e848b8f8b0ac0bac1f60628dd051370e50192",
+      "size_bytes": 76744278
     }
   },
   "runtime_checks": {

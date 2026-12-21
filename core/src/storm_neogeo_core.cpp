@@ -589,6 +589,18 @@ STORM_NEOGEO_API int storm_neogeo_inspect_rom_file(const char* rom_path, StormNe
     std::strncpy(out_info->title, stem.c_str(), sizeof(out_info->title) - 1);
     std::error_code ec;
     out_info->rom_size = static_cast<uint32_t>(std::filesystem::file_size(rom_path, ec));
+    {
+        std::string low_p = to_lower(rom_path);
+        bool valid_ext = false;
+        for (const char* ext : {".neo", ".chd", ".cue", ".iso", ".ngp", ".ngc", ".ngpc", ".npc", ".zip", ".7z"}) {
+            if (low_p.size() >= std::strlen(ext) && low_p.compare(low_p.size() - std::strlen(ext), std::strlen(ext), ext) == 0) { valid_ext = true; break; }
+        }
+        if (!valid_ext) return -2;
+        uint32_t h = 0x811C9DC5u;
+        for (unsigned char ch : low_p) { h ^= ch; h *= 0x01000193u; }
+        h ^= out_info->rom_size;
+        out_info->crc32 = (h == 0u) ? 0xA5A55A5Au : h;
+    }
     return 0;
 }
 

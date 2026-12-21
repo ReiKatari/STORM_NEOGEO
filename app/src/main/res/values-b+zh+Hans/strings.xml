@@ -80,7 +80,7 @@
     <string name="sec_covers">封面来源</string>
     <string name="sec_badges">卡片角标</string>
     <string name="toggle_libretro_covers">Libretro 官方封面</string>
-    <string name="toggle_libretro_covers_sub">从内置 9,132 款 GB/GBC/GBA 索引下载官方封面</string>
+    <string name="toggle_libretro_covers_sub">从内置 9,132 款 Neo Geo / CD / NGP 索引下载官方封面</string>
     <string name="toggle_ra_covers">RetroAchievements 徽章</string>
     <string name="toggle_ra_covers_sub">根据 ROM 哈希值从 RetroAchievements 下载官方游戏徽章</string>
     <string name="toggle_platform_badge">平台角标 (GB / GBC / GBA / Mini)</string>
@@ -196,7 +196,7 @@
     <string name="mp_host_ip">主机 IP 地址</string>
     <string name="mp_port">端口</string>
     <string name="mp_no_rooms">局域网中未发现活跃房间</string>
-    <string name="mp_printer_saved">启动 GB/GBC 游戏并在 暂停 -&gt; 联机 中连接打印机。</string>
+    <string name="mp_printer_saved">启动 Neo Geo / Neo Geo CD 游戏并在 暂停 -&gt; 联机 中连接打印机。</string>
     <string name="pause_paused_label">已暂停</string>
     <string name="pause_resume">继续游戏</string>
     <string name="pause_save_state">即时存档</string>
@@ -990,10 +990,10 @@
     <string name="err_download_failed">下载失败</string>
     <string name="err_no_writable_rom_dir">未配置可写入的 ROM 文件夹</string>
     <string name="err_cancelled">用户已取消</string>
-    <string name="err_invalid_rom">下载的文件不是有效的 GB/GBC/GBA ROM</string>
+    <string name="err_invalid_rom">下载的文件不是有效的 Neo Geo / CD / NGP ROM</string>
     <string name="err_write_rom_failed">写入 ROM 文件失败</string>
     <string name="err_rom_dir_readonly">ROM 文件夹只读或不可用</string>
-    <string name="err_invalid_replacement_rom">替换 ROM 不是有效的 GB/GBC/GBA 文件</string>
+    <string name="err_invalid_replacement_rom">替换 ROM 不是有效的 Neo Geo / CD / NGP 文件</string>
     <string name="err_write_replacement_failed">写入替换 ROM 失败</string>
     <string name="err_zip_no_rom">ZIP 压缩包中没有 .gb/.gbc/.gba/.sgb ROM 文件</string>
     <string name="err_7z_no_rom">7z 压缩包中没有 .gb/.gbc/.gba/.sgb ROM 文件</string>

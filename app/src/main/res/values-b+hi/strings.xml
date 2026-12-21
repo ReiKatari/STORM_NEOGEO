@@ -80,7 +80,7 @@
     <string name="sec_covers">कवर आर्ट स्रोत</string>
     <string name="sec_badges">कार्ड बैज</string>
     <string name="toggle_libretro_covers">Libretro BoxArt कवर</string>
-    <string name="toggle_libretro_covers_sub">9,132 GB/GBC/GBA शीर्षकों के इंडेक्स से आधिकारिक बॉक्सआर्ट (GitHub + jsDelivr)</string>
+    <string name="toggle_libretro_covers_sub">9,132 Neo Geo / CD / NGP शीर्षकों के इंडेक्स से आधिकारिक बॉक्सआर्ट (GitHub + jsDelivr)</string>
     <string name="toggle_ra_covers">RetroAchievements बैज</string>
     <string name="toggle_ra_covers_sub">ROM हैश द्वारा RetroAchievements से आधिकारिक गेम बैज डाउनलोड करें</string>
     <string name="toggle_platform_badge">प्लेटफ़ॉर्म बैज (GB / GBC / GBA / Mini)</string>
@@ -986,10 +986,10 @@
     <string name="err_download_failed">डाउनलोड विफल</string>
     <string name="err_no_writable_rom_dir">कोई लिखने योग्य ROM फ़ोल्डर सेट नहीं है</string>
     <string name="err_cancelled">उपयोगकर्ता द्वारा रद्द</string>
-    <string name="err_invalid_rom">डाउनलोड की गई फ़ाइल मान्य GB/GBC/GBA ROM नहीं है</string>
+    <string name="err_invalid_rom">डाउनलोड की गई फ़ाइल मान्य Neo Geo / CD / NGP ROM नहीं है</string>
     <string name="err_write_rom_failed">ROM फ़ाइल लिखने में विफल</string>
     <string name="err_rom_dir_readonly">ROM फ़ोल्डर केवल-पठनीय या अनुपलब्ध है</string>
-    <string name="err_invalid_replacement_rom">प्रतिस्थापन ROM मान्य GB/GBC/GBA फ़ाइल नहीं है</string>
+    <string name="err_invalid_replacement_rom">प्रतिस्थापन ROM मान्य Neo Geo / CD / NGP फ़ाइल नहीं है</string>
     <string name="err_write_replacement_failed">प्रतिस्थापन ROM लिखने में विफल</string>
     <string name="err_zip_no_rom">ZIP संग्रह में कोई .gb/.gbc/.gba/.sgb ROM फ़ाइल नहीं है</string>
     <string name="err_7z_no_rom">7z संग्रह में कोई .gb/.gbc/.gba/.sgb ROM फ़ाइल नहीं है</string>

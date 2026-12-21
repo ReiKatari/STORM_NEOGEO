@@ -80,7 +80,7 @@
     <string name="sec_covers">Источники обложек</string>
     <string name="sec_badges">Бейджи на карточках</string>
     <string name="toggle_libretro_covers">Обложки Libretro (BoxArt)</string>
-    <string name="toggle_libretro_covers_sub">Официальные обложки из базы 9132 игр GB/GBC/GBA (GitHub + jsDelivr)</string>
+    <string name="toggle_libretro_covers_sub">Официальные обложки из базы 9132 игр Neo Geo / CD / NGP (GitHub + jsDelivr)</string>
     <string name="toggle_ra_covers">Бейджи RetroAchievements</string>
     <string name="toggle_ra_covers_sub">Загружать официальные бейджи с RetroAchievements по хешу ROM</string>
     <string name="toggle_platform_badge">Бейдж платформы (GB / GBC / GBA / Mini)</string>
@@ -196,7 +196,7 @@
     <string name="mp_host_ip">IP-адрес хоста</string>
     <string name="mp_port">Порт</string>
     <string name="mp_no_rooms">Активных комнат в локальной сети не найдено</string>
-    <string name="mp_printer_saved">Запустите игру GB/GBC и подключите Neo Geo Printer из Пауза -&gt; Связь / Сеть.</string>
+    <string name="mp_printer_saved">Запустите игру Neo Geo / Neo Geo CD и подключите Neo Geo Printer из Пауза -&gt; Связь / Сеть.</string>
     <string name="pause_paused_label">ПАУЗА</string>
     <string name="pause_resume">Продолжить</string>
     <string name="pause_save_state">Сохранить</string>
@@ -990,10 +990,10 @@
     <string name="err_download_failed">Ошибка загрузки</string>
     <string name="err_no_writable_rom_dir">Не настроена папка ROM с правом записи</string>
     <string name="err_cancelled">Отменено пользователем</string>
-    <string name="err_invalid_rom">Скачанный файл не является корректным ROM GB/GBC/GBA</string>
+    <string name="err_invalid_rom">Скачанный файл не является корректным ROM Neo Geo / CD / NGP</string>
     <string name="err_write_rom_failed">Не удалось записать файл ROM</string>
     <string name="err_rom_dir_readonly">Папка ROM доступна только для чтения или недоступна</string>
-    <string name="err_invalid_replacement_rom">Заменяющий ROM не является корректным файлом GB/GBC/GBA</string>
+    <string name="err_invalid_replacement_rom">Заменяющий ROM не является корректным файлом Neo Geo / CD / NGP</string>
     <string name="err_write_replacement_failed">Не удалось записать обновлённый ROM</string>
     <string name="err_zip_no_rom">В ZIP-архиве не найден файл .gb/.gbc/.gba/.sgb</string>
     <string name="err_7z_no_rom">В 7z-архиве не найден файл .gb/.gbc/.gba/.sgb</string>

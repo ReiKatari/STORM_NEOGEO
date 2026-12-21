@@ -80,7 +80,7 @@
     <string name="sec_covers">Fonti copertine</string>
     <string name="sec_badges">Badge schede</string>
     <string name="toggle_libretro_covers">Copertine Libretro BoxArt</string>
-    <string name="toggle_libretro_covers_sub">Copertine ufficiali da 9.132 titoli GB/GBC/GBA (GitHub + jsDelivr)</string>
+    <string name="toggle_libretro_covers_sub">Copertine ufficiali da titoli Neo Geo / CD / NGP (GitHub + jsDelivr)</string>
     <string name="toggle_ra_covers">Badge RetroAchievements</string>
     <string name="toggle_ra_covers_sub">Scarica i badge ufficiali dei giochi da RetroAchievements tramite hash ROM</string>
     <string name="toggle_platform_badge">Badge piattaforma (GB / GBC / GBA / Mini)</string>
@@ -196,7 +196,7 @@
     <string name="mp_host_ip">IP host</string>
     <string name="mp_port">Porta</string>
     <string name="mp_no_rooms">Nessuna stanza attiva trovata in rete</string>
-    <string name="mp_printer_saved">Avvia un gioco GB/GBC e collega la stampante da Pausa -&gt; Link / Rete.</string>
+    <string name="mp_printer_saved">Avvia un gioco Neo Geo / Neo Geo CD e collega la stampante da Pausa -&gt; Link / Rete.</string>
     <string name="pause_paused_label">IN PAUSA</string>
     <string name="pause_resume">Riprendi</string>
     <string name="pause_save_state">Salva stato</string>
@@ -990,10 +990,10 @@
     <string name="err_download_failed">Download non riuscito</string>
     <string name="err_no_writable_rom_dir">Nessuna cartella ROM scrivibile configurata</string>
     <string name="err_cancelled">Annullato dall\'utente</string>
-    <string name="err_invalid_rom">Il file scaricato non è una ROM GB/GBC/GBA valida</string>
+    <string name="err_invalid_rom">Il file scaricato non è una ROM Neo Geo / CD / NGP valida</string>
     <string name="err_write_rom_failed">Impossibile scrivere il file ROM</string>
     <string name="err_rom_dir_readonly">Cartella ROM di sola lettura o non disponibile</string>
-    <string name="err_invalid_replacement_rom">La ROM sostitutiva non è un file GB/GBC/GBA valido</string>
+    <string name="err_invalid_replacement_rom">La ROM sostitutiva non è un file Neo Geo / CD / NGP valido</string>
     <string name="err_write_replacement_failed">Impossibile scrivere la ROM sostitutiva</string>
     <string name="err_zip_no_rom">L\'archivio ZIP non contiene ROM .gb/.gbc/.gba/.sgb</string>
     <string name="err_7z_no_rom">L\'archivio 7z non contiene ROM .gb/.gbc/.gba/.sgb</string>

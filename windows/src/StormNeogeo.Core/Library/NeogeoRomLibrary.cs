@@ -35,8 +35,8 @@ public enum NeogeoSortMode
 }
 
 /// <summary>
-/// Scans user ROM folders for .gb, .gbc, .gba, .sgb, .zip, .7z using storm_neogeo_inspect_rom_file,
-/// tracks Favorites and Recently Played, and fetches/caches official boxart via bundled 9,132-title
+/// Scans user ROM folders for .neo, .chd, .cue, .iso, .ngp, .ngc, .zip, .7z using storm_neogeo_inspect_rom_file,
+/// tracks Favorites and Recently Played, and fetches/caches official boxart via bundled Neo Geo
 /// Libretro index (raw.githubusercontent.com + cdn.jsdelivr.net mirror) or RetroAchievements.
 /// </summary>
 public sealed partial class NeogeoRomLibrary
@@ -153,7 +153,7 @@ public sealed partial class NeogeoRomLibrary
     public static bool IsSupportedRomExtension(string filePath)
     {
         string ext = Path.GetExtension(filePath).ToLowerInvariant();
-        return ext is ".gb" or ".gbc" or ".gba" or ".sgb" or ".min" or ".pocket" or ".zip" or ".7z";
+        return ext is ".neo" or ".chd" or ".cue" or ".iso" or ".ngp" or ".ngc" or ".ngpc" or ".npc" or ".zip" or ".7z";
     }
 
     public async Task ScanDirectoriesAsync(IEnumerable<string>? userFolders, CancellationToken ct = default)
@@ -242,7 +242,7 @@ public sealed partial class NeogeoRomLibrary
             foreach (var f in Directory.EnumerateFiles(tmp, "*.*", SearchOption.AllDirectories))
             {
                 string ext = Path.GetExtension(f).ToLowerInvariant();
-                if (ext is ".gba" or ".gbc" or ".gb" or ".sgb" or ".min" or ".pocket")
+                if (ext is ".neo" or ".chd" or ".cue" or ".iso" or ".ngp" or ".ngc" or ".ngpc" or ".npc")
                 {
                     romBytes = File.ReadAllBytes(f);
                     innerEntryName = Path.GetFileName(f);
@@ -271,7 +271,7 @@ public sealed partial class NeogeoRomLibrary
             {
                 if (string.IsNullOrEmpty(entry.Name) || entry.Length <= 0 || entry.Length > maxRomBytes) continue;
                 string ext = Path.GetExtension(entry.Name).ToLowerInvariant();
-                if (ext is ".gba" or ".gbc" or ".gb" or ".sgb" or ".min" or ".pocket")
+                if (ext is ".neo" or ".chd" or ".cue" or ".iso" or ".ngp" or ".ngc" or ".ngpc" or ".npc")
                 {
                     match = entry;
                     break;
@@ -395,12 +395,12 @@ public sealed partial class NeogeoRomLibrary
         string ext = Path.GetExtension(innerName).ToLowerInvariant();
         StormPlatform plat = ext switch
         {
-            ".gba" => StormPlatform.Gba,
-            ".gbc" => StormPlatform.Gbc,
-            ".sgb" => StormPlatform.Sgb,
-            ".gb" => StormPlatform.Gb,
-            ".min" => StormPlatform.PokemonMini,
-            ".pocket" => (data.Length >= 0x150 && (data[0x143] & 0x80) != 0) ? StormPlatform.Gbc : StormPlatform.Gb,
+            ".ngp" or ".ngc" or ".ngpc" or ".npc" => StormPlatform.Gba,
+            ".chd" or ".cue" or ".iso" => StormPlatform.Gbc,
+            ".neo" => StormPlatform.Gb,
+            
+            
+            
             _ => StormPlatform.None,
         };
 
@@ -891,7 +891,7 @@ public sealed partial class NeogeoRomLibrary
     }
 
     /// <summary>
-    /// Downloads and locally caches official boxart using bundled 9,132-title Libretro index
+    /// Downloads and locally caches official boxart using bundled Neo Geo Libretro index
     /// (raw.githubusercontent.com primary + cdn.jsdelivr.net mirror fallback) and/or RetroAchievements.
     /// Strictly performs zero downloads when both ShowLibretroCovers and ShowRaCovers are false.
     /// </summary>
@@ -1116,10 +1116,10 @@ public sealed partial class NeogeoRomLibrary
 
     private static string RepoNameForKey(string sysKey) => sysKey switch
     {
-        "gb" => "Nintendo_-_Game_Boy",
-        "gbc" => "Nintendo_-_Game_Boy_Color",
-        "ngp" => "Nintendo_-_Pokemon_Mini",
-        _ => "Nintendo_-_Game_Boy_Advance",
+        "gb" => "SNK_-_Neo_Geo",
+        "gbc" => "SNK_-_Neo_Geo_CD",
+        "ngp" => "SNK_-_Neo_Geo_Pocket",
+        _ => "SNK_-_Neo_Geo_Pocket_Color",
     };
 
     private static string[] BuildLibretroImageUrls(string sysKey, string fileName, string folder = "Named_Boxarts")
