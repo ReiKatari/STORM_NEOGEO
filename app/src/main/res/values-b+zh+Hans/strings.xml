@@ -34,7 +34,7 @@
     <string name="refresh_library">刷新 ROM 列表</string>
     <string name="scanning_library">正在扫描游戏库...</string>
     <string name="empty_library_title">游戏库为空</string>
-    <string name="empty_library_desc">请选择包含 SNK Neo Geo AES、MVS、CD、Pocket 或 Pocket Color 游戏的文件夹(支持 ZIP、7Z、CHD 和 CUE),或从 Storm Games World 打开。</string>
+    <string name="empty_library_desc">请选择包含 SNK Neo Geo AES、MVS、CD、Pocket 或 Pocket Color 游戏的文件夹(支持 ZIP、7Z、CHD 和 CUE),或从 STORM GAMES WORLD 打开。</string>
     <string name="ctx_launch">启动游戏</string>
     <string name="ctx_fav_add">添加到收藏</string>
     <string name="ctx_fav_remove">取消收藏</string>

@@ -95,7 +95,7 @@ object ShaderRepository {
         }
     }
 
-    fun shadersDir(context: Context): File = File(context.filesDir, "shaders").apply { mkdirs() }
+    fun shadersDir(context: Context): File = StormUserStorage.resolveSubdir(context, "shaders")
     fun customShadersDir(context: Context): File = File(shadersDir(context), "custom").apply { mkdirs() }
 
     fun ensureExtracted(context: Context) {

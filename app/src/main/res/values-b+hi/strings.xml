@@ -34,7 +34,7 @@
     <string name="refresh_library">ROM सूची रीफ़्रेश करें</string>
     <string name="scanning_library">लाइब्रेरी स्कैन हो रही है...</string>
     <string name="empty_library_title">गेम लाइब्रेरी खाली है</string>
-    <string name="empty_library_desc">SNK Neo Geo AES, MVS, CD, Pocket या Pocket Color गेम वाला फ़ोल्डर चुनें (ZIP, 7Z, CHD और CUE समर्थित) या Storm Games World से खोलें।</string>
+    <string name="empty_library_desc">SNK Neo Geo AES, MVS, CD, Pocket या Pocket Color गेम वाला फ़ोल्डर चुनें (ZIP, 7Z, CHD और CUE समर्थित) या STORM GAMES WORLD से खोलें।</string>
     <string name="ctx_launch">गेम शुरू करें</string>
     <string name="ctx_fav_add">पसंदीदा में जोड़ें</string>
     <string name="ctx_fav_remove">पसंदीदा से हटाएँ</string>

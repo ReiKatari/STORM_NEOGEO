@@ -96,6 +96,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import ru.stormgames.neogeo.NativeCore
 import java.util.concurrent.ConcurrentHashMap
+import com.stormneogeo.emulator.data.StormUserStorage
 
 class MainActivity : AppCompatActivity() {
     private val json = Json { encodeDefaults = true }
@@ -637,6 +638,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        StormUserStorage.ensureAndMigrateAsync(this, force = true)
         supportActionBar?.hide()
         AppThemeManager.applyImmersiveFullscreen(this)
         StormUpdateSession.retryPendingInstallIfPermitted(this)

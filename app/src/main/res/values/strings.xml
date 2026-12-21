@@ -34,7 +34,7 @@
     <string name="refresh_library">Refresh ROM list</string>
     <string name="scanning_library">Scanning library...</string>
     <string name="empty_library_title">Game library is empty</string>
-    <string name="empty_library_desc">Select a folder with SNK Neo Geo AES, MVS, CD, Pocket or Pocket Color games (ZIP, 7Z, CHD and CUE supported) or open one from Storm Games World.</string>
+    <string name="empty_library_desc">Select a folder with SNK Neo Geo AES, MVS, CD, Pocket or Pocket Color games (ZIP, 7Z, CHD and CUE supported) or open one from STORM GAMES WORLD.</string>
     <string name="ctx_launch">Launch Game</string>
     <string name="ctx_fav_add">Add to Favorites</string>
     <string name="ctx_fav_remove">Remove from Favorites</string>

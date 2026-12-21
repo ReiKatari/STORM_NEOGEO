@@ -34,7 +34,7 @@
     <string name="refresh_library">ROM-Liste aktualisieren</string>
     <string name="scanning_library">Bibliothek wird gescannt...</string>
     <string name="empty_library_title">Spielebibliothek ist leer</string>
-    <string name="empty_library_desc">Waehlen Sie einen Ordner mit SNK Neo Geo AES, MVS, CD, Pocket oder Pocket Color Spielen (ZIP, 7Z, CHD und CUE) oder oeffnen Sie eines aus Storm Games World.</string>
+    <string name="empty_library_desc">Waehlen Sie einen Ordner mit SNK Neo Geo AES, MVS, CD, Pocket oder Pocket Color Spielen (ZIP, 7Z, CHD und CUE) oder oeffnen Sie eines aus STORM GAMES WORLD.</string>
     <string name="ctx_launch">Spiel starten</string>
     <string name="ctx_fav_add">Zu Favoriten hinzufügen</string>
     <string name="ctx_fav_remove">Aus Favoriten entfernen</string>

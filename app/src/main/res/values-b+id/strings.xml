@@ -34,7 +34,7 @@
     <string name="refresh_library">Segarkan daftar ROM</string>
     <string name="scanning_library">Memindai pustaka...</string>
     <string name="empty_library_title">Pustaka game kosong</string>
-    <string name="empty_library_desc">Pilih folder dengan game SNK Neo Geo AES, MVS, CD, Pocket, atau Pocket Color (mendukung ZIP, 7Z, CHD, dan CUE) atau buka dari Storm Games World.</string>
+    <string name="empty_library_desc">Pilih folder dengan game SNK Neo Geo AES, MVS, CD, Pocket, atau Pocket Color (mendukung ZIP, 7Z, CHD, dan CUE) atau buka dari STORM GAMES WORLD.</string>
     <string name="ctx_launch">Jalankan Game</string>
     <string name="ctx_fav_add">Tambah ke Favorit</string>
     <string name="ctx_fav_remove">Hapus dari Favorit</string>

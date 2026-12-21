@@ -12,6 +12,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import com.stormneogeo.emulator.data.NeogeoPrefs
 import com.stormneogeo.emulator.ui.theme.AppOrientationManager
 import com.stormneogeo.emulator.ui.theme.AppThemeManager
+import com.stormneogeo.emulator.data.StormUserStorage
 
 class StormNeogeoApplication : Application() {
     companion object {
@@ -42,6 +43,7 @@ class StormNeogeoApplication : Application() {
         super.onCreate()
         instance = this
         NeogeoPrefs.init(this)
+        StormUserStorage.ensureAndMigrateAsync(this)
         AppOrientationManager.registerLifecycleCallbacks(this)
         AppThemeManager.init(this)
         createNotificationChannels()

@@ -34,7 +34,7 @@
     <string name="refresh_library">Обновить список игр</string>
     <string name="scanning_library">Сканирование библиотеки...</string>
     <string name="empty_library_title">Библиотека игр пуста</string>
-    <string name="empty_library_desc">Выберите папку с играми SNK Neo Geo AES, MVS, CD, Pocket или Pocket Color (поддерживаются ZIP, 7Z, CHD и CUE) или откройте игру из Storm Games World.</string>
+    <string name="empty_library_desc">Выберите папку с играми SNK Neo Geo AES, MVS, CD, Pocket или Pocket Color (поддерживаются ZIP, 7Z, CHD и CUE) или откройте игру из STORM GAMES WORLD.</string>
     <string name="ctx_launch">Запустить игру</string>
     <string name="ctx_fav_add">В избранное</string>
     <string name="ctx_fav_remove">Убрать из избранного</string>

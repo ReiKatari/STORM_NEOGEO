@@ -34,7 +34,7 @@
     <string name="refresh_library">ROMリストを更新</string>
     <string name="scanning_library">ライブラリをスキャン中...</string>
     <string name="empty_library_title">ゲームライブラリは空です</string>
-    <string name="empty_library_desc">SNK Neo Geo AES / MVS / CD / Pocket / Pocket Colorのゲームフォルダ(ZIP, 7Z, CHD, CUE対応)を選択するか、Storm Games Worldから開いてください。</string>
+    <string name="empty_library_desc">SNK Neo Geo AES / MVS / CD / Pocket / Pocket Colorのゲームフォルダ(ZIP, 7Z, CHD, CUE対応)を選択するか、STORM GAMES WORLDから開いてください。</string>
     <string name="ctx_launch">ゲームを起動</string>
     <string name="ctx_fav_add">お気に入りに追加</string>
     <string name="ctx_fav_remove">お気に入りから削除</string>
