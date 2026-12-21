@@ -6,7 +6,7 @@
 #include <cstring>
 
 int main() {
-    assert(std::strcmp(storm_neogeo_version(), "1.0.0") == 0);
+    assert(std::strcmp(storm_neogeo_version(), "1.0.1") == 0);
     StormNeogeoContext* ctx = storm_neogeo_create();
     assert(ctx != nullptr);
 
@@ -36,6 +36,6 @@ int main() {
     storm::audio::storm_apply_stereo_panorama_s16(samples, 128, 6, 48000.0f, true, st);
 
     storm_neogeo_destroy(ctx);
-    std::printf("STORM NEOGEO 1.0.0 smoke test PASS\n");
+    std::printf("STORM NEOGEO 1.0.1 smoke test PASS\n");
     return 0;
 }

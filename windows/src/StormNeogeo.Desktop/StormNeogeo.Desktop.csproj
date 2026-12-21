@@ -8,9 +8,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>STORM NEOGEO</AssemblyName>
     <RootNamespace>StormNeogeo.Desktop</RootNamespace>
-    <Version>1.0.0</Version>
-    <AssemblyVersion>1.0.0.0</AssemblyVersion>
-    <FileVersion>1.0.0.0</FileVersion>
+    <Version>1.0.1</Version>
+    <AssemblyVersion>1.0.1.0</AssemblyVersion>
+    <FileVersion>1.0.1.0</FileVersion>
     <Company>STORM TEAM</Company>
     <Product>STORM NEOGEO</Product>
     <Description>STORM NEOGEO - SNK Neo Geo AES, MVS, CD, X, Pocket and Pocket Color Emulator</Description>
