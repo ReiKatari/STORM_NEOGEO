@@ -1,0 +1,195 @@
+{
+  "version": "1.0.0",
+  "family": "neogeo_family",
+  "platforms": {
+    "neogeo_aes": [
+      {
+        "id": "neogeo_aes_obsidian",
+        "name": "SNK NEO GEO AES - Obsidian",
+        "file": "neogeo_aes/neogeo_aes_obsidian.webp"
+      },
+      {
+        "id": "neogeo_aes_arcade_red",
+        "name": "SNK NEO GEO AES - Arcade Red",
+        "file": "neogeo_aes/neogeo_aes_arcade_red.webp"
+      },
+      {
+        "id": "neogeo_aes_champagne_gold",
+        "name": "SNK NEO GEO AES - Champagne Gold",
+        "file": "neogeo_aes/neogeo_aes_champagne_gold.webp"
+      },
+      {
+        "id": "neogeo_aes_platinum",
+        "name": "SNK NEO GEO AES - Platinum",
+        "file": "neogeo_aes/neogeo_aes_platinum.webp"
+      },
+      {
+        "id": "neogeo_aes_midnight",
+        "name": "SNK NEO GEO AES - Midnight",
+        "file": "neogeo_aes/neogeo_aes_midnight.webp"
+      }
+    ],
+    "neogeo_mvs": [
+      {
+        "id": "neogeo_mvs_obsidian",
+        "name": "SNK NEO GEO MVS - Obsidian",
+        "file": "neogeo_mvs/neogeo_mvs_obsidian.webp"
+      },
+      {
+        "id": "neogeo_mvs_arcade_red",
+        "name": "SNK NEO GEO MVS - Arcade Red",
+        "file": "neogeo_mvs/neogeo_mvs_arcade_red.webp"
+      },
+      {
+        "id": "neogeo_mvs_champagne_gold",
+        "name": "SNK NEO GEO MVS - Champagne Gold",
+        "file": "neogeo_mvs/neogeo_mvs_champagne_gold.webp"
+      },
+      {
+        "id": "neogeo_mvs_platinum",
+        "name": "SNK NEO GEO MVS - Platinum",
+        "file": "neogeo_mvs/neogeo_mvs_platinum.webp"
+      },
+      {
+        "id": "neogeo_mvs_midnight",
+        "name": "SNK NEO GEO MVS - Midnight",
+        "file": "neogeo_mvs/neogeo_mvs_midnight.webp"
+      }
+    ],
+    "neogeo_cd": [
+      {
+        "id": "neogeo_cd_obsidian",
+        "name": "SNK NEO GEO CD - Obsidian",
+        "file": "neogeo_cd/neogeo_cd_obsidian.webp"
+      },
+      {
+        "id": "neogeo_cd_arcade_red",
+        "name": "SNK NEO GEO CD - Arcade Red",
+        "file": "neogeo_cd/neogeo_cd_arcade_red.webp"
+      },
+      {
+        "id": "neogeo_cd_champagne_gold",
+        "name": "SNK NEO GEO CD - Champagne Gold",
+        "file": "neogeo_cd/neogeo_cd_champagne_gold.webp"
+      },
+      {
+        "id": "neogeo_cd_platinum",
+        "name": "SNK NEO GEO CD - Platinum",
+        "file": "neogeo_cd/neogeo_cd_platinum.webp"
+      },
+      {
+        "id": "neogeo_cd_midnight",
+        "name": "SNK NEO GEO CD - Midnight",
+        "file": "neogeo_cd/neogeo_cd_midnight.webp"
+      }
+    ],
+    "hyper_neogeo_64": [
+      {
+        "id": "hyper_neogeo_64_obsidian",
+        "name": "HYPER NEO GEO 64 - Obsidian",
+        "file": "hyper_neogeo_64/hyper_neogeo_64_obsidian.webp"
+      },
+      {
+        "id": "hyper_neogeo_64_arcade_red",
+        "name": "HYPER NEO GEO 64 - Arcade Red",
+        "file": "hyper_neogeo_64/hyper_neogeo_64_arcade_red.webp"
+      },
+      {
+        "id": "hyper_neogeo_64_champagne_gold",
+        "name": "HYPER NEO GEO 64 - Champagne Gold",
+        "file": "hyper_neogeo_64/hyper_neogeo_64_champagne_gold.webp"
+      },
+      {
+        "id": "hyper_neogeo_64_platinum",
+        "name": "HYPER NEO GEO 64 - Platinum",
+        "file": "hyper_neogeo_64/hyper_neogeo_64_platinum.webp"
+      },
+      {
+        "id": "hyper_neogeo_64_midnight",
+        "name": "HYPER NEO GEO 64 - Midnight",
+        "file": "hyper_neogeo_64/hyper_neogeo_64_midnight.webp"
+      }
+    ],
+    "ngp": [
+      {
+        "id": "ngp_obsidian",
+        "name": "NEO GEO POCKET - Obsidian",
+        "file": "ngp/ngp_obsidian.webp"
+      },
+      {
+        "id": "ngp_arcade_red",
+        "name": "NEO GEO POCKET - Arcade Red",
+        "file": "ngp/ngp_arcade_red.webp"
+      },
+      {
+        "id": "ngp_champagne_gold",
+        "name": "NEO GEO POCKET - Champagne Gold",
+        "file": "ngp/ngp_champagne_gold.webp"
+      },
+      {
+        "id": "ngp_platinum",
+        "name": "NEO GEO POCKET - Platinum",
+        "file": "ngp/ngp_platinum.webp"
+      },
+      {
+        "id": "ngp_midnight",
+        "name": "NEO GEO POCKET - Midnight",
+        "file": "ngp/ngp_midnight.webp"
+      }
+    ],
+    "ngpc": [
+      {
+        "id": "ngpc_obsidian",
+        "name": "NEO GEO POCKET COLOR - Obsidian",
+        "file": "ngpc/ngpc_obsidian.webp"
+      },
+      {
+        "id": "ngpc_arcade_red",
+        "name": "NEO GEO POCKET COLOR - Arcade Red",
+        "file": "ngpc/ngpc_arcade_red.webp"
+      },
+      {
+        "id": "ngpc_champagne_gold",
+        "name": "NEO GEO POCKET COLOR - Champagne Gold",
+        "file": "ngpc/ngpc_champagne_gold.webp"
+      },
+      {
+        "id": "ngpc_platinum",
+        "name": "NEO GEO POCKET COLOR - Platinum",
+        "file": "ngpc/ngpc_platinum.webp"
+      },
+      {
+        "id": "ngpc_midnight",
+        "name": "NEO GEO POCKET COLOR - Midnight",
+        "file": "ngpc/ngpc_midnight.webp"
+      }
+    ],
+    "neogeo_x": [
+      {
+        "id": "neogeo_x_obsidian",
+        "name": "SNK NEO GEO X - Obsidian",
+        "file": "neogeo_x/neogeo_x_obsidian.webp"
+      },
+      {
+        "id": "neogeo_x_arcade_red",
+        "name": "SNK NEO GEO X - Arcade Red",
+        "file": "neogeo_x/neogeo_x_arcade_red.webp"
+      },
+      {
+        "id": "neogeo_x_champagne_gold",
+        "name": "SNK NEO GEO X - Champagne Gold",
+        "file": "neogeo_x/neogeo_x_champagne_gold.webp"
+      },
+      {
+        "id": "neogeo_x_platinum",
+        "name": "SNK NEO GEO X - Platinum",
+        "file": "neogeo_x/neogeo_x_platinum.webp"
+      },
+      {
+        "id": "neogeo_x_midnight",
+        "name": "SNK NEO GEO X - Midnight",
+        "file": "neogeo_x/neogeo_x_midnight.webp"
+      }
+    ]
+  }
+}

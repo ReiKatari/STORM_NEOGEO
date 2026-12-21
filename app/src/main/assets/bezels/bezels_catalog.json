@@ -1,0 +1,215 @@
+{
+  "version": "1.0.0",
+  "items": [
+    {
+      "id": "neogeo_aes_cyber_arcade",
+      "platform": "neogeo_aes",
+      "name": "SNK NEO GEO AES - Cyber Arcade",
+      "file": "neogeo_aes/neogeo_aes_cyber_arcade.webp"
+    },
+    {
+      "id": "neogeo_aes_museum_dark",
+      "platform": "neogeo_aes",
+      "name": "SNK NEO GEO AES - Museum Dark",
+      "file": "neogeo_aes/neogeo_aes_museum_dark.webp"
+    },
+    {
+      "id": "neogeo_aes_hardware_art",
+      "platform": "neogeo_aes",
+      "name": "SNK NEO GEO AES - Hardware Art",
+      "file": "neogeo_aes/neogeo_aes_hardware_art.webp"
+    },
+    {
+      "id": "neogeo_aes_classic_cartridge",
+      "platform": "neogeo_aes",
+      "name": "SNK NEO GEO AES - Classic Cartridge",
+      "file": "neogeo_aes/neogeo_aes_classic_cartridge.webp"
+    },
+    {
+      "id": "neogeo_aes_snk_studio",
+      "platform": "neogeo_aes",
+      "name": "SNK NEO GEO AES - Snk Studio",
+      "file": "neogeo_aes/neogeo_aes_snk_studio.webp"
+    },
+    {
+      "id": "neogeo_mvs_cyber_arcade",
+      "platform": "neogeo_mvs",
+      "name": "SNK NEO GEO MVS - Cyber Arcade",
+      "file": "neogeo_mvs/neogeo_mvs_cyber_arcade.webp"
+    },
+    {
+      "id": "neogeo_mvs_museum_dark",
+      "platform": "neogeo_mvs",
+      "name": "SNK NEO GEO MVS - Museum Dark",
+      "file": "neogeo_mvs/neogeo_mvs_museum_dark.webp"
+    },
+    {
+      "id": "neogeo_mvs_hardware_art",
+      "platform": "neogeo_mvs",
+      "name": "SNK NEO GEO MVS - Hardware Art",
+      "file": "neogeo_mvs/neogeo_mvs_hardware_art.webp"
+    },
+    {
+      "id": "neogeo_mvs_classic_cartridge",
+      "platform": "neogeo_mvs",
+      "name": "SNK NEO GEO MVS - Classic Cartridge",
+      "file": "neogeo_mvs/neogeo_mvs_classic_cartridge.webp"
+    },
+    {
+      "id": "neogeo_mvs_snk_studio",
+      "platform": "neogeo_mvs",
+      "name": "SNK NEO GEO MVS - Snk Studio",
+      "file": "neogeo_mvs/neogeo_mvs_snk_studio.webp"
+    },
+    {
+      "id": "neogeo_cd_cyber_arcade",
+      "platform": "neogeo_cd",
+      "name": "SNK NEO GEO CD - Cyber Arcade",
+      "file": "neogeo_cd/neogeo_cd_cyber_arcade.webp"
+    },
+    {
+      "id": "neogeo_cd_museum_dark",
+      "platform": "neogeo_cd",
+      "name": "SNK NEO GEO CD - Museum Dark",
+      "file": "neogeo_cd/neogeo_cd_museum_dark.webp"
+    },
+    {
+      "id": "neogeo_cd_hardware_art",
+      "platform": "neogeo_cd",
+      "name": "SNK NEO GEO CD - Hardware Art",
+      "file": "neogeo_cd/neogeo_cd_hardware_art.webp"
+    },
+    {
+      "id": "neogeo_cd_classic_cartridge",
+      "platform": "neogeo_cd",
+      "name": "SNK NEO GEO CD - Classic Cartridge",
+      "file": "neogeo_cd/neogeo_cd_classic_cartridge.webp"
+    },
+    {
+      "id": "neogeo_cd_snk_studio",
+      "platform": "neogeo_cd",
+      "name": "SNK NEO GEO CD - Snk Studio",
+      "file": "neogeo_cd/neogeo_cd_snk_studio.webp"
+    },
+    {
+      "id": "hyper_neogeo_64_cyber_arcade",
+      "platform": "hyper_neogeo_64",
+      "name": "HYPER NEO GEO 64 - Cyber Arcade",
+      "file": "hyper_neogeo_64/hyper_neogeo_64_cyber_arcade.webp"
+    },
+    {
+      "id": "hyper_neogeo_64_museum_dark",
+      "platform": "hyper_neogeo_64",
+      "name": "HYPER NEO GEO 64 - Museum Dark",
+      "file": "hyper_neogeo_64/hyper_neogeo_64_museum_dark.webp"
+    },
+    {
+      "id": "hyper_neogeo_64_hardware_art",
+      "platform": "hyper_neogeo_64",
+      "name": "HYPER NEO GEO 64 - Hardware Art",
+      "file": "hyper_neogeo_64/hyper_neogeo_64_hardware_art.webp"
+    },
+    {
+      "id": "hyper_neogeo_64_classic_cartridge",
+      "platform": "hyper_neogeo_64",
+      "name": "HYPER NEO GEO 64 - Classic Cartridge",
+      "file": "hyper_neogeo_64/hyper_neogeo_64_classic_cartridge.webp"
+    },
+    {
+      "id": "hyper_neogeo_64_snk_studio",
+      "platform": "hyper_neogeo_64",
+      "name": "HYPER NEO GEO 64 - Snk Studio",
+      "file": "hyper_neogeo_64/hyper_neogeo_64_snk_studio.webp"
+    },
+    {
+      "id": "ngp_cyber_arcade",
+      "platform": "ngp",
+      "name": "NEO GEO POCKET - Cyber Arcade",
+      "file": "ngp/ngp_cyber_arcade.webp"
+    },
+    {
+      "id": "ngp_museum_dark",
+      "platform": "ngp",
+      "name": "NEO GEO POCKET - Museum Dark",
+      "file": "ngp/ngp_museum_dark.webp"
+    },
+    {
+      "id": "ngp_hardware_art",
+      "platform": "ngp",
+      "name": "NEO GEO POCKET - Hardware Art",
+      "file": "ngp/ngp_hardware_art.webp"
+    },
+    {
+      "id": "ngp_classic_cartridge",
+      "platform": "ngp",
+      "name": "NEO GEO POCKET - Classic Cartridge",
+      "file": "ngp/ngp_classic_cartridge.webp"
+    },
+    {
+      "id": "ngp_snk_studio",
+      "platform": "ngp",
+      "name": "NEO GEO POCKET - Snk Studio",
+      "file": "ngp/ngp_snk_studio.webp"
+    },
+    {
+      "id": "ngpc_cyber_arcade",
+      "platform": "ngpc",
+      "name": "NEO GEO POCKET COLOR - Cyber Arcade",
+      "file": "ngpc/ngpc_cyber_arcade.webp"
+    },
+    {
+      "id": "ngpc_museum_dark",
+      "platform": "ngpc",
+      "name": "NEO GEO POCKET COLOR - Museum Dark",
+      "file": "ngpc/ngpc_museum_dark.webp"
+    },
+    {
+      "id": "ngpc_hardware_art",
+      "platform": "ngpc",
+      "name": "NEO GEO POCKET COLOR - Hardware Art",
+      "file": "ngpc/ngpc_hardware_art.webp"
+    },
+    {
+      "id": "ngpc_classic_cartridge",
+      "platform": "ngpc",
+      "name": "NEO GEO POCKET COLOR - Classic Cartridge",
+      "file": "ngpc/ngpc_classic_cartridge.webp"
+    },
+    {
+      "id": "ngpc_snk_studio",
+      "platform": "ngpc",
+      "name": "NEO GEO POCKET COLOR - Snk Studio",
+      "file": "ngpc/ngpc_snk_studio.webp"
+    },
+    {
+      "id": "neogeo_x_cyber_arcade",
+      "platform": "neogeo_x",
+      "name": "SNK NEO GEO X - Cyber Arcade",
+      "file": "neogeo_x/neogeo_x_cyber_arcade.webp"
+    },
+    {
+      "id": "neogeo_x_museum_dark",
+      "platform": "neogeo_x",
+      "name": "SNK NEO GEO X - Museum Dark",
+      "file": "neogeo_x/neogeo_x_museum_dark.webp"
+    },
+    {
+      "id": "neogeo_x_hardware_art",
+      "platform": "neogeo_x",
+      "name": "SNK NEO GEO X - Hardware Art",
+      "file": "neogeo_x/neogeo_x_hardware_art.webp"
+    },
+    {
+      "id": "neogeo_x_classic_cartridge",
+      "platform": "neogeo_x",
+      "name": "SNK NEO GEO X - Classic Cartridge",
+      "file": "neogeo_x/neogeo_x_classic_cartridge.webp"
+    },
+    {
+      "id": "neogeo_x_snk_studio",
+      "platform": "neogeo_x",
+      "name": "SNK NEO GEO X - Snk Studio",
+      "file": "neogeo_x/neogeo_x_snk_studio.webp"
+    }
+  ]
+}

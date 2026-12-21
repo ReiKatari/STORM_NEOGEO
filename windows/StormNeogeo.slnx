@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Storm.AuroraFluid.Kit/Storm.AuroraFluid.Kit.csproj" />
+    <Project Path="src/StormNeogeo.Core/StormNeogeo.Core.csproj" />
+    <Project Path="src/StormNeogeo.UI/StormNeogeo.UI.csproj" />
+    <Project Path="src/StormNeogeo.Desktop/StormNeogeo.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/installer/">
+    <Project Path="installer/StormNeogeo.Installer.csproj" />
+  </Folder>
+</Solution>
