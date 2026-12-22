@@ -543,12 +543,12 @@ public sealed class CatalogView : Grid
         var items = new List<BitmapHelper.IconDropdownItem>
         {
             new((int)CatalogFilterKind.All, NeogeoLoc.T("FilterAllPlatforms"), "ic_plat_all"),
-            new((int)CatalogFilterKind.Gb, StormPlatform.Gb.GetDisplayName(), "ic_plat_gb"),
-            new((int)CatalogFilterKind.Sgb, StormPlatform.Sgb.GetDisplayName(), "ic_plat_sgb"),
-            new((int)CatalogFilterKind.AnaloguePocket, StormPlatform.AnaloguePocket.GetDisplayName(), "ic_plat_analogue_pocket"),
-            new((int)CatalogFilterKind.Gbc, StormPlatform.Gbc.GetDisplayName(), "ic_plat_gbc"),
-            new((int)CatalogFilterKind.Gba, StormPlatform.Gba.GetDisplayName(), "ic_plat_gba"),
-            new((int)CatalogFilterKind.PokemonMini, StormPlatform.PokemonMini.GetDisplayName(), "ic_plat_neogeo_family"),
+            new((int)CatalogFilterKind.Gb, StormPlatform.Gb.GetDisplayName(), "ic_plat_neogeo_mvs"),
+            new((int)CatalogFilterKind.Sgb, StormPlatform.Sgb.GetDisplayName(), "ic_plat_neogeo_aes"),
+            new((int)CatalogFilterKind.AnaloguePocket, StormPlatform.AnaloguePocket.GetDisplayName(), "ic_plat_neogeo_x"),
+            new((int)CatalogFilterKind.Gbc, StormPlatform.Gbc.GetDisplayName(), "ic_plat_neogeo_cd"),
+            new((int)CatalogFilterKind.Gba, StormPlatform.Gba.GetDisplayName(), "ic_plat_ngp"),
+            new((int)CatalogFilterKind.PokemonMini, StormPlatform.PokemonMini.GetDisplayName(), "ic_plat_ngpc"),
         };
         int curKey = _activeFilter is CatalogFilterKind.Gb or CatalogFilterKind.Sgb or CatalogFilterKind.AnaloguePocket or CatalogFilterKind.Gbc or CatalogFilterKind.Gba or CatalogFilterKind.PokemonMini
             ? (int)_activeFilter

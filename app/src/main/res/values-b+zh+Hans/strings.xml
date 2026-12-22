@@ -69,7 +69,7 @@
     <string name="set_controls_title">输入</string>
     <string name="set_controls_summary">分平台（6 款主机）屏幕尺寸、3D 外壳、按键皮肤与手柄</string>
     <string name="set_multiplayer_title">多人联机与连接线</string>
-    <string name="set_multiplayer_summary">局域网联机 (2P-4P)、GBA 无线适配器、红外、Dolphin JoyBus、GB 打印机</string>
+    <string name="set_multiplayer_summary">LAN/Wi-Fi 联机对战 (2P)、回滚同步与手柄槽位</string>
     <string name="set_ra_title">RetroAchievements</string>
     <string name="set_library_title">ROM</string>
     <string name="set_library_summary">独立开关 Libretro/RA 封面与平台/地区/硬件角标（默认关闭）</string>
@@ -83,7 +83,7 @@
     <string name="toggle_libretro_covers_sub">从内置 9,132 款 Neo Geo / CD / NGP 索引下载官方封面</string>
     <string name="toggle_ra_covers">RetroAchievements 徽章</string>
     <string name="toggle_ra_covers_sub">根据 ROM 哈希值从 RetroAchievements 下载官方游戏徽章</string>
-    <string name="toggle_platform_badge">平台角标 (GB / GBC / GBA / Mini)</string>
+    <string name="toggle_platform_badge">平台徽标 (MVS / AES / CD / NGP / NGPC)</string>
     <string name="toggle_region_badge">地区角标 (USA / EUR / JPN / RUS)</string>
     <string name="toggle_hw_badges">硬件特性角标 (RTC / SOLAR / RUMBLE / GYRO)</string>
     <string name="toggle_ra_badge">RetroAchievements 奖杯角标</string>
@@ -277,7 +277,7 @@
     <string name="toast_rewind_empty">没有可倒带的帧</string>
     <string name="toast_solar_fmt">光照强度: %d/10</string>
     <string name="overlay_title">屏幕、按键与着色器</string>
-    <string name="overlay_subtitle">GB、GBC、GBA 与 Neo Geo Pocket Color 各自独立配置</string>
+    <string name="overlay_subtitle">Neo Geo MVS、AES、CD、NGP 与 NGPC 的独立配置文件</string>
     <string name="overlay_editor_btn_fmt">屏幕与按键布局编辑器 (%s)</string>
     <string name="overlay_ra_shader_fmt">RetroArch .slangp 着色器 (%s)</string>
     <string name="overlay_librashader_active">librashader 已激活 (GLES3 + Vulkan)</string>
@@ -345,7 +345,7 @@
     <string name="ram_written_fmt">已将 %1$d 写入 %2$s</string>
     <string name="ram_cheat_added_fmt">已添加金手指: %s</string>
     <string name="skin_title">主机外壳 (3D 机身)</string>
-    <string name="skin_subtitle">GB、GBC、GBA 与 Neo Geo Pocket Color 各自独立配置</string>
+    <string name="skin_subtitle">Neo Geo MVS、AES、CD、NGP 与 NGPC 的独立配置文件</string>
     <string name="skin_brightness_fmt">机身亮度 (%s)</string>
     <string name="skin_none">无外壳（全屏）</string>
     <string name="boot_initializing">正在初始化 STORM NEOGEO...</string>
@@ -529,7 +529,7 @@
     <string name="retry">重试</string>
     <string name="no_roms_found">未找到 ROM</string>
     <string name="sgw_store_title">STORM GAMES WORLD</string>
-    <string name="sgw_store_subtitle">GB、GBC 与 GBA 游戏目录及汉/俄化</string>
+    <string name="sgw_store_subtitle">Neo Geo MVS / AES / CD / Pocket 游戏目录及汉/俄化</string>
     <string name="sgw_tab_translations">翻译</string>
     <string name="sgw_tab_updates">更新 (%1$d)</string>
     <string name="sgw_downloading_status">正在下载 ROM</string>
@@ -995,8 +995,8 @@
     <string name="err_rom_dir_readonly">ROM 文件夹只读或不可用</string>
     <string name="err_invalid_replacement_rom">替换 ROM 不是有效的 Neo Geo / CD / NGP 文件</string>
     <string name="err_write_replacement_failed">写入替换 ROM 失败</string>
-    <string name="err_zip_no_rom">ZIP 压缩包中没有 .gb/.gbc/.gba/.sgb ROM 文件</string>
-    <string name="err_7z_no_rom">7z 压缩包中没有 .gb/.gbc/.gba/.sgb ROM 文件</string>
+    <string name="err_zip_no_rom">ZIP 压缩包中未找到 .neo/.chd/.cue/.ngp/.ngc ROM 文件</string>
+    <string name="err_7z_no_rom">7z 压缩包中未找到 .neo/.chd/.cue/.ngp/.ngc ROM 文件</string>
     <string name="err_rar_unsupported">不支持解压此包的 RAR 格式</string>
     <string name="err_rom_too_small_fmt">ROM 数据缺失或小于 %d 字节</string>
     <string name="err_rom_still_archive">ROM 仍是未解压的压缩包</string>
@@ -1134,7 +1134,7 @@
     <string name="update_source_github">GitHub 发布页</string>
     <string name="use_global_setting">使用全局设置</string>
     <!-- 2.1.0 STORM NEOGEO 1:1 Parity -->
-    <string name="about_app_desc">旗舰级 GB / GBC / GBA / Neo Geo Pocket Color 模拟器</string>
+    <string name="about_app_desc">旗舰级 Neo Geo MVS / AES / CD / Pocket 模拟器</string>
     <string name="about_cat_credits">致谢与鸣谢</string>
     <string name="about_device_info_title">设备与硬件</string>
     <string name="about_version_title">版本</string>

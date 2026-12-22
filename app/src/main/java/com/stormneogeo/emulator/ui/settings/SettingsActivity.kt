@@ -1083,13 +1083,6 @@ private fun SettingsScreen(
                         checked = cfg.rewindEnabled,
                         onCheckedChange = { c -> NeogeoPrefs.updateCoreConfig { it.copy(rewindEnabled = c) } },
                     )
-                    if (cfg.rewindEnabled) {
-                        StormDsPreferenceCard(
-                            title = stringResource(R.string.sys_rewind_speed),
-                            summary = com.stormneogeo.emulator.ui.common.formatRewindSpeedLabel(cfg.rewindSpeedMultiplier),
-                            onClick = { activeChoiceDialog = SettingsChoiceKind.REWIND_SPEED },
-                        )
-                    }
 
                     StormDsPreferenceCategory(stringResource(R.string.sys_cat_bios))
                     StormDsSwitchPreferenceCard(
@@ -1692,6 +1685,12 @@ private fun SettingsScreen(
                                 it.copy(fastForwardMode = if (hold) com.stormneogeo.emulator.model.FastForwardMode.HOLD.prefValue else com.stormneogeo.emulator.model.FastForwardMode.TOGGLE.prefValue)
                             }
                         },
+                    )
+                    StormDsPreferenceCard(
+                        title = stringResource(R.string.sys_rewind_speed),
+                        summary = com.stormneogeo.emulator.ui.common.formatRewindSpeedLabel(cfg.rewindSpeedMultiplier),
+                        enabled = cfg.rewindEnabled,
+                        onClick = { activeChoiceDialog = SettingsChoiceKind.REWIND_SPEED },
                     )
 
                     StormDsPreferenceCategory(stringResource(R.string.ctrl_gamepad))

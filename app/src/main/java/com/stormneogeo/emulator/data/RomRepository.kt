@@ -43,14 +43,11 @@ object RomRepository {
     private val VALID_PLATFORMS = setOf(1, 2, 3, 4, 5, 6, 7)
 
     fun getDefaultFallbackRomsDir(context: Context): File =
-        StormUserStorage.resolveSubdir(context, "roms")
+        StormUserStorage.resolveSubdir(context, "roms").apply { mkdirs() }
 
     fun hasLocalFallbackRoms(context: Context): Boolean {
-        val dir = File(context.getExternalFilesDir(null) ?: context.filesDir, "roms")
-        if (!dir.isDirectory) return false
-        return dir.listFiles()?.any { f ->
-            f.isFile && f.extension.lowercase() in (ROM_EXTENSIONS + ARCHIVE_EXTENSIONS)
-        } == true
+        val dirs = listOf(getDefaultFallbackRomsDir(context), File(context.getExternalFilesDir(null) ?: context.filesDir, "roms"))
+        return dirs.any { dir -> dir.isDirectory && dir.listFiles()?.any { f -> f.isFile && f.extension.lowercase() in (ROM_EXTENSIONS + ARCHIVE_EXTENSIONS) } == true }
     }
 
     fun getAutoDiscoveredDirs(context: Context? = null): List<File> {
@@ -118,11 +115,12 @@ object RomRepository {
             )
         }
 
-        val fallbackDir = File(context.getExternalFilesDir(null) ?: context.filesDir, "roms")
-        if (fallbackDir.isDirectory && fallbackDir.canRead()) {
-            val canonical = runCatching { fallbackDir.canonicalPath }.getOrDefault(fallbackDir.absolutePath)
-            if (scannedLocalDirKeys.add(canonical)) {
-                scanLocalDir(context, fallbackDir, existingByUri, result, depth = 0, forceRescan = forceRescan)
+        for (fallbackDir in listOf(getDefaultFallbackRomsDir(context), File(context.getExternalFilesDir(null) ?: context.filesDir, "roms"))) {
+            if (fallbackDir.isDirectory && fallbackDir.canRead()) {
+                val canonical = runCatching { fallbackDir.canonicalPath }.getOrDefault(fallbackDir.absolutePath)
+                if (scannedLocalDirKeys.add(canonical)) {
+                    scanLocalDir(context, fallbackDir, existingByUri, result, depth = 0, forceRescan = forceRescan)
+                }
             }
         }
 
@@ -276,6 +274,97 @@ object RomRepository {
         return if (!parent.isNullOrBlank() && parent.lowercase() !in skipDirs) parent else rawTitle.ifBlank { base }
     }
 
+    private const val STREAM_COPY_BUF_BYTES = 64 * 1024
+    private const val HEADER_PEEK_BYTES = 64 * 1024
+
+    private fun streamCopyToFile(input: java.io.InputStream, outFile: File) {
+        val buf = ByteArray(STREAM_COPY_BUF_BYTES)
+        FileOutputStream(outFile, false).use { out ->
+            while (true) {
+                val n = input.read(buf)
+                if (n <= 0) break
+                out.write(buf, 0, n)
+            }
+            out.flush()
+        }
+    }
+
+    private fun readHeaderSlice(context: Context, uri: Uri, maxBytes: Int = HEADER_PEEK_BYTES): ByteArray? {
+        return runCatching {
+            context.contentResolver.openInputStream(uri)?.use { input ->
+                val out = ByteArray(maxBytes)
+                var total = 0
+                while (total < maxBytes) {
+                    val n = input.read(out, total, maxBytes - total)
+                    if (n <= 0) break
+                    total += n
+                }
+                if (total <= 0) null else if (total == out.size) out else out.copyOf(total)
+            }
+        }.getOrNull()
+    }
+
+    private fun peekArchiveHeader(context: Context, uri: Uri, ext: String): Triple<ByteArray, String, Long>? {
+        if (ext == "zip") {
+            return runCatching {
+                context.contentResolver.openInputStream(uri)?.use { stream ->
+                    ZipInputStream(stream.buffered(STREAM_COPY_BUF_BYTES)).use { zis ->
+                        while (true) {
+                            val entry = zis.nextEntry ?: break
+                            if (entry.isDirectory) continue
+                            val innerName = entry.name.substringAfterLast('/')
+                            val eExt = innerName.substringAfterLast('.', "").lowercase()
+                            if (eExt in ROM_EXTENSIONS) {
+                                val out = ByteArray(HEADER_PEEK_BYTES)
+                                var total = 0
+                                while (total < HEADER_PEEK_BYTES) {
+                                    val n = zis.read(out, total, HEADER_PEEK_BYTES - total)
+                                    if (n <= 0) break
+                                    total += n
+                                }
+                                if (total > 0) {
+                                    val slice = if (total == out.size) out else out.copyOf(total)
+                                    return@use Triple(slice, innerName, entry.size.coerceAtLeast(total.toLong()))
+                                }
+                            }
+                        }
+                        null
+                    }
+                }
+            }.getOrNull()
+        }
+        if (ext == "7z") {
+            val tmpArchive = File.createTempFile("storm_neogeo_hdr_", ".7z", context.cacheDir)
+            try {
+                context.contentResolver.openInputStream(uri)?.use { input -> streamCopyToFile(input, tmpArchive) } ?: return null
+                SevenZFile.builder().setFile(tmpArchive).get().use { sz ->
+                    while (true) {
+                        val entry = sz.nextEntry ?: break
+                        if (entry.isDirectory) continue
+                        val innerName = entry.name.substringAfterLast('/')
+                        val eExt = innerName.substringAfterLast('.', "").lowercase()
+                        if (eExt in ROM_EXTENSIONS) {
+                            val out = ByteArray(HEADER_PEEK_BYTES)
+                            var total = 0
+                            while (total < HEADER_PEEK_BYTES) {
+                                val n = sz.read(out, total, HEADER_PEEK_BYTES - total)
+                                if (n <= 0) break
+                                total += n
+                            }
+                            if (total > 0) {
+                                val slice = if (total == out.size) out else out.copyOf(total)
+                                return Triple(slice, innerName, entry.size.coerceAtLeast(total.toLong()))
+                            }
+                        }
+                    }
+                }
+            } finally {
+                tmpArchive.delete()
+            }
+        }
+        return null
+    }
+
     fun inspectUri(
         context: Context,
         uri: Uri,
@@ -283,9 +372,31 @@ object RomRepository {
     ): RomEntry? {
         val name = fileNameHint ?: resolveFileName(context, uri)
         val ext = name.substringAfterLast('.', "").lowercase()
-        val romBytesPair = runCatching { extractRomBytes(context, uri, name, ext) }.getOrNull() ?: return null
-        val (bytes, innerName) = romBytesPair
-        val info = NativeCore.inspectRomBuffer(bytes, innerName) ?: return null
+        val info: ru.stormgames.neogeo.RomInfo
+        val resolvedSize: Long
+        if (ext in ROM_EXTENSIONS) {
+            val directPath = when (uri.scheme) {
+                "file" -> uri.path?.takeIf { File(it).isFile }
+                else -> resolvePhysicalPathKey(context, uri.toString())?.takeIf { File(it).isFile }
+            }
+            if (directPath != null) {
+                val directFile = File(directPath)
+                info = NativeCore.inspectRomFile(directPath) ?: return null
+                resolvedSize = directFile.length().coerceAtLeast(info.romSize)
+            } else {
+                val header = readHeaderSlice(context, uri) ?: return null
+                info = NativeCore.inspectRomBuffer(header, name) ?: return null
+                val docSize = runCatching { DocumentFile.fromSingleUri(context, uri)?.length() ?: 0L }.getOrDefault(0L)
+                resolvedSize = if (docSize > 0L) docSize else info.romSize
+            }
+        } else if (ext in ARCHIVE_EXTENSIONS) {
+            val peeked = peekArchiveHeader(context, uri, ext) ?: return null
+            val (header, innerName, entrySize) = peeked
+            info = NativeCore.inspectRomBuffer(header, innerName) ?: return null
+            resolvedSize = entrySize
+        } else {
+            return null
+        }
         if (info.platform == NativeCore.PLATFORM_NONE) return null
 
         return RomEntry(
@@ -297,7 +408,7 @@ object RomRepository {
             region = resolveNormalizedRomRegion(info.region, name),
             crc32 = info.crc32,
             md5 = info.md5,
-            romSize = info.romSize,
+            romSize = resolvedSize,
             hwFlags = info.hwFlags,
         )
     }
@@ -313,13 +424,73 @@ object RomRepository {
         }
         val uri = Uri.parse(rom.uriString)
         val ext = rom.fileName.substringAfterLast('.', "").lowercase()
-        val pair = runCatching { extractRomBytes(context, uri, rom.fileName, ext) }.getOrNull() ?: return@withContext null
-        val (bytes, innerName) = pair
+        if (ext in ROM_EXTENSIONS) {
+            if (uri.scheme == "file") {
+                val direct = uri.path?.let(::File)
+                if (direct != null && direct.isFile && direct.canRead()) return@withContext direct
+            }
+            val phys = resolvePhysicalPathKey(context, rom.uriString)
+            if (phys != null) {
+                val direct = File(phys)
+                if (direct.isFile && direct.canRead()) return@withContext direct
+            }
+            val cacheDir = File(context.cacheDir, "active_roms").apply { mkdirs() }
+            val safeName = rom.fileName.replace(Regex("[^A-Za-z0-9._-]"), "_")
+            val outFile = File(cacheDir, safeName)
+            val copied = runCatching {
+                context.contentResolver.openInputStream(uri)?.use { input -> streamCopyToFile(input, outFile); true } ?: false
+            }.getOrDefault(false)
+            return@withContext if (copied && outFile.isFile && outFile.length() > 0L) outFile else null
+        }
         val cacheDir = File(context.cacheDir, "active_roms").apply { mkdirs() }
-        val safeName = innerName.replace(Regex("[^A-Za-z0-9._-]"), "_")
-        val outFile = File(cacheDir, safeName)
-        FileOutputStream(outFile).use { it.write(bytes) }
-        outFile
+        streamExtractArchiveToDir(context, uri, ext, cacheDir)
+    }
+
+    private fun streamExtractArchiveToDir(context: Context, uri: Uri, ext: String, outDir: File, prefix: String = ""): File? {
+        if (ext == "zip") {
+            return runCatching {
+                context.contentResolver.openInputStream(uri)?.use { stream ->
+                    ZipInputStream(stream.buffered(STREAM_COPY_BUF_BYTES)).use { zis ->
+                        while (true) {
+                            val entry = zis.nextEntry ?: break
+                            if (entry.isDirectory) continue
+                            val innerName = entry.name.substringAfterLast('/')
+                            val eExt = innerName.substringAfterLast('.', "").lowercase()
+                            if (eExt in ROM_EXTENSIONS) {
+                                val safeName = innerName.replace(Regex("[^A-Za-z0-9._-]"), "_")
+                                val outFile = File(outDir, "$prefix$safeName")
+                                streamCopyToFile(zis, outFile)
+                                if (outFile.length() > 0L) return@use outFile
+                            }
+                        }
+                        null
+                    }
+                }
+            }.getOrNull()
+        }
+        if (ext == "7z") {
+            val tmpArchive = File.createTempFile("storm_neogeo_", ".7z", context.cacheDir)
+            try {
+                context.contentResolver.openInputStream(uri)?.use { input -> streamCopyToFile(input, tmpArchive) } ?: return null
+                SevenZFile.builder().setFile(tmpArchive).get().use { sz ->
+                    while (true) {
+                        val entry = sz.nextEntry ?: break
+                        if (entry.isDirectory) continue
+                        val innerName = entry.name.substringAfterLast('/')
+                        val eExt = innerName.substringAfterLast('.', "").lowercase()
+                        if (eExt in ROM_EXTENSIONS) {
+                            val safeName = innerName.replace(Regex("[^A-Za-z0-9._-]"), "_")
+                            val outFile = File(outDir, "$prefix$safeName")
+                            sz.getInputStream(entry).use { input -> streamCopyToFile(input, outFile) }
+                            if (outFile.length() > 0L) return outFile
+                        }
+                    }
+                }
+            } finally {
+                tmpArchive.delete()
+            }
+        }
+        return null
     }
 
     private suspend fun materializeCloudSgwRom(context: Context, rom: RomEntry): File? {
@@ -373,16 +544,21 @@ object RomRepository {
 
         val resolvedName = outcome.suggestedFileName?.takeIf { it.isNotBlank() } ?: rom.fileName
         val ext = resolvedName.substringAfterLast('.', "").lowercase()
-        val pair = runCatching {
-            extractRomBytes(context, Uri.fromFile(partFile), resolvedName, ext)
-        }.getOrNull()
-        partFile.delete()
-        if (pair == null) return null
-
-        val (bytes, innerName) = pair
-        val safeInner = innerName.replace(Regex("[^A-Za-z0-9._-]"), "_")
-        val outFile = File(cacheDir, "${cacheKey}_${safeInner}")
-        FileOutputStream(outFile).use { it.write(bytes) }
+        val outFile: File? = if (ext in ARCHIVE_EXTENSIONS) {
+            val extracted = streamExtractArchiveToDir(context, Uri.fromFile(partFile), ext, cacheDir, prefix = "${cacheKey}_")
+            partFile.delete()
+            extracted
+        } else {
+            val safeInner = resolvedName.replace(Regex("[^A-Za-z0-9._-]"), "_")
+            val dest = File(cacheDir, "${cacheKey}_${safeInner}")
+            if (dest.exists()) dest.delete()
+            if (partFile.renameTo(dest)) dest else {
+                partFile.inputStream().use { inp -> streamCopyToFile(inp, dest) }
+                partFile.delete()
+                dest
+            }
+        }
+        if (outFile == null || !outFile.isFile || outFile.length() <= 0L) return null
         runCatching { outFile.setLastModified(System.currentTimeMillis()) }
         trimSgwStreamCache(cacheDir, protectedFile = outFile)
         return outFile
@@ -442,60 +618,10 @@ object RomRepository {
         val outFile = File(dir, name)
         runCatching {
             context.contentResolver.openInputStream(uri)?.use { input ->
-                FileOutputStream(outFile).use { output -> input.copyTo(output) }
+                streamCopyToFile(input, outFile)
             } ?: return@withContext null
             outFile
         }.getOrNull()
-    }
-
-    private fun extractRomBytes(context: Context, uri: Uri, name: String, ext: String): Pair<ByteArray, String>? {
-        if (ext == "zip") {
-            context.contentResolver.openInputStream(uri)?.use { stream ->
-                ZipInputStream(stream).use { zis ->
-                    while (true) {
-                        val entry = zis.nextEntry ?: break
-                        if (entry.isDirectory) continue
-                        val eExt = entry.name.substringAfterLast('.', "").lowercase()
-                        if (eExt in ROM_EXTENSIONS) {
-                            return zis.readBytes() to entry.name.substringAfterLast('/')
-                        }
-                    }
-                }
-            }
-            return null
-        }
-
-        if (ext == "7z") {
-            val tmpArchive = File.createTempFile("storm_neogeo_", ".7z", context.cacheDir)
-            try {
-                context.contentResolver.openInputStream(uri)?.use { input ->
-                    FileOutputStream(tmpArchive).use { output -> input.copyTo(output) }
-                } ?: return null
-                SevenZFile.builder().setFile(tmpArchive).get().use { sz ->
-                    while (true) {
-                        val entry = sz.nextEntry ?: break
-                        if (entry.isDirectory) continue
-                        val eExt = entry.name.substringAfterLast('.', "").lowercase()
-                        if (eExt in ROM_EXTENSIONS) {
-                            val bytes = ByteArray(entry.size.toInt())
-                            var offset = 0
-                            while (offset < bytes.size) {
-                                val rd = sz.read(bytes, offset, bytes.size - offset)
-                                if (rd <= 0) break
-                                offset += rd
-                            }
-                            return bytes to entry.name.substringAfterLast('/')
-                        }
-                    }
-                }
-            } finally {
-                tmpArchive.delete()
-            }
-            return null
-        }
-
-        val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return null
-        return bytes to name
     }
 
     fun getRomStorageKey(rom: RomEntry): String {

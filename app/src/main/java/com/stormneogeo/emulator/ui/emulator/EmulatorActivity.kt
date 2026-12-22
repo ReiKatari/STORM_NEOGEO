@@ -125,7 +125,7 @@ import androidx.compose.animation.core.tween
 class EmulatorActivity : AppCompatActivity(), SensorEventListener {
     companion object {
         const val EXTRA_ROM_JSON = "extra_rom_json"
-        private const val FRAME_DURATION_NS = 16_742_706L // 59.7275 Hz exact GB/GBA refresh
+        private const val FRAME_DURATION_NS = 16_895_999L // 59.185606 Hz Neo Geo refresh
     }
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -247,8 +247,8 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
     private var raBannerJob: Job? = null
     private var raUnlockToastJob: Job? = null
     private var raMeasuredPillJob: Job? = null
-    private val videoWidthState = androidx.compose.runtime.mutableIntStateOf(240)
-    private val videoHeightState = androidx.compose.runtime.mutableIntStateOf(160)
+    private val videoWidthState = androidx.compose.runtime.mutableIntStateOf(320)
+    private val videoHeightState = androidx.compose.runtime.mutableIntStateOf(224)
     private val fpsValueState = androidx.compose.runtime.mutableIntStateOf(60)
 
     private val patchPickerLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -1657,7 +1657,9 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
             cfg.audioHighpassMode, cfg.audioInterpMode,
             cfg.channelVolumes.toFloatArray(), cfg.masterVolume,
             effRunAhead, effRewindEnabled, cfg.rewindBufferMb, cfg.rewindInterval,
-            cfg.biosGbPath, cfg.biosGbcPath, cfg.biosGbaPath, cfg.biosSgbPath,
+            cfg.biosGbPath.ifBlank { com.stormneogeo.emulator.data.StormUserStorage.resolveSubdir(this, "bios").apply { mkdirs() }.absolutePath },
+            cfg.biosGbcPath.ifBlank { com.stormneogeo.emulator.data.StormUserStorage.resolveSubdir(this, "saves").apply { mkdirs() }.absolutePath },
+            cfg.biosGbaPath, cfg.biosSgbPath,
             cfg.skipBiosIntro, cfg.dynamicRateControl, cfg.drcMaxSkew,
         )
         NativeCore.nativeSetPokemonMiniConfig(h, cfg.biosMinPath, cfg.pokeminiPaletteIndex)

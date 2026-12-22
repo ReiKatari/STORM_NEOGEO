@@ -658,8 +658,14 @@ Java_ru_stormgames_neogeo_NativeCore_nativeGlesRender(
         }
     }
     int w = 0, h = 0;
+    int rw = 0, rh = 0;
+    storm_neogeo_get_video_info(ctx, &rw, &rh, nullptr);
+    const size_t need_px = std::max<size_t>(
+        640u * 480u,
+        (rw > 0 && rh > 0) ? (static_cast<size_t>(rw) * static_cast<size_t>(rh)) : 0u
+    );
     static thread_local std::vector<uint32_t> raw_buf;
-    if (raw_buf.size() < 256u * 256u) raw_buf.resize(256u * 256u);
+    if (raw_buf.size() < need_px) raw_buf.resize(need_px);
     if (storm_neogeo_copy_raw_frame_rgba(ctx, raw_buf.data(), static_cast<int>(raw_buf.size()), &w, &h) != 0) {
         storm::gles_render(nullptr, 0, 0, vpX, vpY, vpW, vpH, displayMode, ghosting, ccStrength, isGrayscale == JNI_TRUE, integerScaling == JNI_TRUE);
         return;
@@ -917,8 +923,14 @@ Java_ru_stormgames_neogeo_NativeCore_nativeVkRender(
         }
     }
     int w = 0, h = 0;
+    int rw = 0, rh = 0;
+    storm_neogeo_get_video_info(ctx, &rw, &rh, nullptr);
+    const size_t need_px = std::max<size_t>(
+        640u * 480u,
+        (rw > 0 && rh > 0) ? (static_cast<size_t>(rw) * static_cast<size_t>(rh)) : 0u
+    );
     static thread_local std::vector<uint32_t> vk_raw_buf;
-    if (vk_raw_buf.size() < 256u * 256u) vk_raw_buf.resize(256u * 256u);
+    if (vk_raw_buf.size() < need_px) vk_raw_buf.resize(need_px);
     if (storm_neogeo_copy_raw_frame_rgba(ctx, vk_raw_buf.data(), static_cast<int>(vk_raw_buf.size()), &w, &h) == 0) {
         return storm::vk_render(vk_raw_buf.data(), w, h, vpX, vpY, vpW, vpH,
                                 displayMode, rotDeg, ghosting, ccStrength, g_gray, g_int)

@@ -452,7 +452,7 @@ public class StormNeogeoMainView : Grid
             AllowMultiple = false,
             FileTypeFilter =
             [
-                new FilePickerFileType(NeogeoLoc.T("DialogRomFilterName")) { Patterns = ["*.gb", "*.gbc", "*.gba", "*.sgb", "*.min", "*.pocket", "*.zip", "*.7z"] },
+                new FilePickerFileType(NeogeoLoc.T("DialogRomFilterName")) { Patterns = ["*.neo", "*.chd", "*.cue", "*.iso", "*.ngp", "*.ngc", "*.ngpc", "*.npc", "*.zip", "*.7z"] },
                 FilePickerFileTypes.All
             ]
         });

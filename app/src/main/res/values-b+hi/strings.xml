@@ -69,7 +69,7 @@
     <string name="set_controls_title">इनपुट</string>
     <string name="set_controls_summary">सभी 6 कंसोल के लिए अलग स्क्रीन आकार, 3D स्किन, ओवरले और गेमपैड</string>
     <string name="set_multiplayer_title">मल्टीप्लेयर और लिंक केबल</string>
-    <string name="set_multiplayer_summary">LAN/Wi-Fi लिंक केबल (2P-4P), GBA वायरलेस RFU, IR, Dolphin JoyBus, GB प्रिंटर</string>
+    <string name="set_multiplayer_summary">LAN/Wi-Fi नेटप्ले (2P), रोलबैक सिंक और कंट्रोलर स्लॉट</string>
     <string name="set_ra_title">RetroAchievements</string>
     <string name="set_library_title">ROM और लाइब्रेरी</string>
     <string name="set_library_summary">Libretro और RA कवर, प्लेटफ़ॉर्म/क्षेत्र/हार्डवेयर बैज टॉगल करें</string>
@@ -83,7 +83,7 @@
     <string name="toggle_libretro_covers_sub">9,132 Neo Geo / CD / NGP शीर्षकों के इंडेक्स से आधिकारिक बॉक्सआर्ट (GitHub + jsDelivr)</string>
     <string name="toggle_ra_covers">RetroAchievements बैज</string>
     <string name="toggle_ra_covers_sub">ROM हैश द्वारा RetroAchievements से आधिकारिक गेम बैज डाउनलोड करें</string>
-    <string name="toggle_platform_badge">प्लेटफ़ॉर्म बैज (GB / GBC / GBA / Mini)</string>
+    <string name="toggle_platform_badge">प्लेटफ़ॉर्म बैज (MVS / AES / CD / NGP / NGPC)</string>
     <string name="toggle_region_badge">क्षेत्र बैज (USA / EUR / JPN / RUS)</string>
     <string name="toggle_hw_badges">हार्डवेयर बैज (RTC / SOLAR / RUMBLE / GYRO)</string>
     <string name="toggle_ra_badge">RetroAchievements ट्रॉफ़ी बैज</string>
@@ -277,7 +277,7 @@
     <string name="toast_rewind_empty">रिवाइंड के लिए कोई फ़्रेम उपलब्ध नहीं</string>
     <string name="toast_solar_fmt">सौर सेंसर: %d/10</string>
     <string name="overlay_title">स्क्रीन, ओवरले और शेडर्स</string>
-    <string name="overlay_subtitle">GB, GBC, GBA और Neo Geo Pocket Color के लिए स्वतंत्र प्रोफ़ाइल</string>
+    <string name="overlay_subtitle">Neo Geo MVS, AES, CD, NGP और NGPC के लिए स्वतंत्र प्रोफ़ाइल</string>
     <string name="overlay_editor_btn_fmt">स्क्रीन और बटन संपादक (%s)</string>
     <string name="overlay_ra_shader_fmt">RetroArch .slangp शेडर (%s)</string>
     <string name="overlay_librashader_active">librashader सक्रिय (GLES3 + Vulkan)</string>
@@ -345,7 +345,7 @@
     <string name="ram_written_fmt">%2$s पर %1$d लिखा गया</string>
     <string name="ram_cheat_added_fmt">चीट जोड़ा गया: %s</string>
     <string name="skin_title">कंसोल शेल (3D स्किन)</string>
-    <string name="skin_subtitle">GB, GBC, GBA और Neo Geo Pocket Color के लिए स्वतंत्र प्रोफ़ाइल</string>
+    <string name="skin_subtitle">Neo Geo MVS, AES, CD, NGP और NGPC के लिए स्वतंत्र प्रोफ़ाइल</string>
     <string name="skin_brightness_fmt">शेल चमक (%s)</string>
     <string name="skin_none">बिना स्किन (पूर्ण स्क्रीन)</string>
     <string name="boot_initializing">STORM NEOGEO प्रारंभ हो रहा है...</string>
@@ -529,7 +529,7 @@
     <string name="retry">पुनः प्रयास</string>
     <string name="no_roms_found">कोई ROM नहीं मिला</string>
     <string name="sgw_store_title">STORM GAMES WORLD</string>
-    <string name="sgw_store_subtitle">GB, GBC और GBA कैटलॉग तथा रूसी अनुवाद</string>
+    <string name="sgw_store_subtitle">Neo Geo MVS / AES / CD / Pocket कैटलॉग तथा अनुवाद</string>
     <string name="sgw_tab_translations">अनुवाद</string>
     <string name="sgw_tab_updates">अपडेट (%1$d)</string>
     <string name="sgw_downloading_status">ROM डाउनलोड हो रहा है</string>
@@ -991,8 +991,8 @@
     <string name="err_rom_dir_readonly">ROM फ़ोल्डर केवल-पठनीय या अनुपलब्ध है</string>
     <string name="err_invalid_replacement_rom">प्रतिस्थापन ROM मान्य Neo Geo / CD / NGP फ़ाइल नहीं है</string>
     <string name="err_write_replacement_failed">प्रतिस्थापन ROM लिखने में विफल</string>
-    <string name="err_zip_no_rom">ZIP संग्रह में कोई .gb/.gbc/.gba/.sgb ROM फ़ाइल नहीं है</string>
-    <string name="err_7z_no_rom">7z संग्रह में कोई .gb/.gbc/.gba/.sgb ROM फ़ाइल नहीं है</string>
+    <string name="err_zip_no_rom">ZIP संग्रह में कोई .neo/.chd/.cue/.ngp/.ngc ROM फ़ाइल नहीं है</string>
+    <string name="err_7z_no_rom">7z संग्रह में कोई .neo/.chd/.cue/.ngp/.ngc ROM फ़ाइल नहीं है</string>
     <string name="err_rar_unsupported">इस पैकेज के लिए RAR निष्कर्षण समर्थित नहीं है</string>
     <string name="err_rom_too_small_fmt">ROM डेटा अनुपस्थित है या %d बाइट्स से छोटा है</string>
     <string name="err_rom_still_archive">ROM अभी भी एक असंकुलित संग्रह है</string>
@@ -1130,7 +1130,7 @@
     <string name="update_source_github">GitHub रिलीज़</string>
     <string name="use_global_setting">ग्लोबल सेटिंग का उपयोग करें</string>
     <!-- 2.1.0 STORM NEOGEO 1:1 Parity -->
-    <string name="about_app_desc">फ्लैगशिप GB / GBC / GBA / Neo Geo Pocket Color एमुलेटर</string>
+    <string name="about_app_desc">फ्लैगशिप Neo Geo MVS / AES / CD / Pocket एमुलेटर</string>
     <string name="about_cat_credits">श्रेय और आभार</string>
     <string name="about_device_info_title">डिवाइस और हार्डवेयर</string>
     <string name="about_version_title">संस्करण</string>

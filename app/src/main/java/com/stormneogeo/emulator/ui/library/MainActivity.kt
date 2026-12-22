@@ -1,5 +1,11 @@
 package com.stormneogeo.emulator.ui.library
 
+import androidx.core.app.ActivityCompat
+import android.provider.Settings
+import android.os.Environment
+import android.os.Build
+import android.content.ActivityNotFoundException
+import android.Manifest
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -197,11 +203,17 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+        private var hadStoragePermissionOnPause = false
+    private val REQUEST_CODE_LEGACY_STORAGE = 4201
+
+        private val showStoragePermissionDialogState = mutableStateOf(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         AppThemeManager.init(this)
         setTheme(AppThemeManager.themeState.value.getThemeResId())
         super.onCreate(savedInstanceState)
-        supportActionBar?.hide()
+                hadStoragePermissionOnPause = StormUserStorage.hasStoragePermission(this)
+supportActionBar?.hide()
         AppThemeManager.applyEdgeToEdgeTheme(this)
 
         checkAndRequestStoragePermission()
@@ -219,6 +231,17 @@ class MainActivity : AppCompatActivity() {
 
         setContent {
             StormWatermelonTheme {
+                    if (showStoragePermissionDialogState.value) {
+                        val markPrompted = {
+                            getSharedPreferences("storm_storage_prefs", MODE_PRIVATE)
+                                .edit().putBoolean("storage_all_files_prompted", true).commit()
+                            showStoragePermissionDialogState.value = false
+                        }
+                        StoragePermissionPromptDialog(
+                            onAllow = { showStoragePermissionDialogState.value = false; launchStoragePermissionRequest() },
+                            onLater = { markPrompted() },
+                        )
+                    }
                 val coreCfg = NeogeoPrefs.coreConfigState.value
                 var showMultiplayerHub by remember { mutableStateOf(false) }
                 var hasNearbyRooms by remember { mutableStateOf(false) }
@@ -638,7 +661,11 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        val hasStoragePerm = StormUserStorage.hasStoragePermission(this)
+        val storageNewlyGranted = hasStoragePerm && !hadStoragePermissionOnPause
+        hadStoragePermissionOnPause = hasStoragePerm
         StormUserStorage.ensureAndMigrateAsync(this, force = true)
+        if (storageNewlyGranted) { rescanLibrary(forceRescan = true) }
         supportActionBar?.hide()
         AppThemeManager.applyImmersiveFullscreen(this)
         StormUpdateSession.retryPendingInstallIfPermitted(this)
@@ -688,56 +715,66 @@ class MainActivity : AppCompatActivity() {
 
 
     private fun checkAndRequestStoragePermission() {
-        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.R) return
-        if (android.os.Environment.isExternalStorageManager()) return
+        if (StormUserStorage.hasStoragePermission(this)) return
         val prefs = getSharedPreferences("storm_storage_prefs", MODE_PRIVATE)
-        if (prefs.getBoolean("storage_all_files_prompted", false)) return
-        window?.decorView?.post {
-            if (isFinishing || isDestroyed) return@post
-            if (android.os.Environment.isExternalStorageManager()) return@post
-            if (prefs.getBoolean("storage_all_files_prompted", false)) return@post
-            val markPrompted = {
-                prefs.edit().putBoolean("storage_all_files_prompted", true).commit()
+        if (!prefs.getBoolean("storage_all_files_prompted", false)) {
+            window?.decorView?.post {
+                if (!isFinishing && !isDestroyed && !StormUserStorage.hasStoragePermission(this)) {
+                    showStoragePermissionDialogState.value = true
+                }
             }
-            android.app.AlertDialog.Builder(this, R.style.Theme_StormDarkDialog)
-                .setTitle(R.string.storage_all_files_dialog_title)
-                .setMessage(R.string.storage_all_files_dialog_message)
-                .setCancelable(true)
-                .setNegativeButton(R.string.storage_all_files_dialog_later) { d, _ ->
-                    markPrompted()
-                    d.dismiss()
+        }
+    }
+
+    private fun launchStoragePermissionRequest() {
+        val prefs = getSharedPreferences("storm_storage_prefs", MODE_PRIVATE)
+        prefs.edit().putBoolean("storage_all_files_prompted", true).commit()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val intent = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION).apply {
+                data = Uri.parse("package:$packageName")
+                addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY)
+            }
+            try {
+                startActivity(intent)
+            } catch (_: ActivityNotFoundException) {
+                runCatching {
+                    startActivity(
+                        Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION).apply {
+                            addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY)
+                        },
+                    )
                 }
-                .setPositiveButton(R.string.storage_all_files_dialog_grant) { d, _ ->
-                    markPrompted()
-                    d.dismiss()
-                    val intent = Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION).apply {
-                        data = Uri.parse("package:$packageName")
-                        addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY)
-                    }
-                    try {
-                        startActivity(intent)
-                    } catch (_: android.content.ActivityNotFoundException) {
-                        runCatching {
-                            startActivity(
-                                Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION).apply {
-                                    addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY)
-                                }
-                            )
-                        }
-                    } catch (_: Exception) {
-                        runCatching {
-                            startActivity(
-                                Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION).apply {
-                                    addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY)
-                                }
-                            )
-                        }
-                    }
+            } catch (_: Exception) {
+                runCatching {
+                    startActivity(
+                        Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION).apply {
+                            addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY)
+                        },
+                    )
                 }
-                .setOnCancelListener {
-                    markPrompted()
-                }
-                .show()
+            }
+        } else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            ActivityCompat.requestPermissions(
+                this,
+                arrayOf(
+                    Manifest.permission.READ_EXTERNAL_STORAGE,
+                    Manifest.permission.WRITE_EXTERNAL_STORAGE,
+                ),
+                REQUEST_CODE_LEGACY_STORAGE,
+            )
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQUEST_CODE_LEGACY_STORAGE && StormUserStorage.hasStoragePermission(this)) {
+            hadStoragePermissionOnPause = true
+            StormUserStorage.ensureAndMigrateAsync(this, force = true)
+            rescanLibrary(forceRescan = true)
         }
     }
 

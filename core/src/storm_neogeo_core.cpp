@@ -17,6 +17,11 @@
 #include <mutex>
 #include <string>
 #include <vector>
+#if defined(__ARM_NEON)
+#include <arm_neon.h>
+#elif defined(__SSE2__) || defined(_M_X64) || defined(_M_IX86)
+#include <emmintrin.h>
+#endif
 
 #if defined(_WIN32)
 #include <windows.h>
@@ -65,6 +70,8 @@ int detect_platform_from_name(const std::string& path_or_name) {
         return NG_PLAT_HYPER64;
     }
     if (low.find(".neo") != std::string::npos || low.find(".zip") != std::string::npos) {
+        if (low.find("pocket color") != std::string::npos || low.find("ngpc") != std::string::npos || low.find("color - pocket") != std::string::npos) return NG_PLAT_NGPC;
+        if (low.find("pocket fighting") != std::string::npos || low.find("pocket sports") != std::string::npos || low.find("neo geo pocket") != std::string::npos || low.find("ngp") != std::string::npos) return NG_PLAT_NGP;
         if (low.find("mvs") != std::string::npos) return NG_PLAT_MVS;
         if (low.find("neogeox") != std::string::npos || low.find("neo geo x") != std::string::npos) return NG_PLAT_X;
         return NG_PLAT_AES;
@@ -343,6 +350,86 @@ static bool RETRO_CALLCONV cb_environment(unsigned cmd, void* data) {
     }
 }
 
+static inline void storm_convert_xrgb8888_row_simd(const uint32_t* p32, uint32_t* dst, unsigned width) {
+    unsigned x = 0;
+#if defined(__ARM_NEON)
+    const uint32x4_t alpha_mask = vdupq_n_u32(0xFF000000u);
+    const uint32x4_t byte_mask = vdupq_n_u32(0x000000FFu);
+    const uint32x4_t g_mask = vdupq_n_u32(0x0000FF00u);
+    for (; x + 4 <= width; x += 4) {
+        uint32x4_t v = vld1q_u32(p32 + x);
+        uint32x4_t r = vandq_u32(vshrq_n_u32(v, 16), byte_mask);
+        uint32x4_t g = vandq_u32(v, g_mask);
+        uint32x4_t b = vshlq_n_u32(vandq_u32(v, byte_mask), 16);
+        vst1q_u32(dst + x, vorrq_u32(vorrq_u32(alpha_mask, b), vorrq_u32(g, r)));
+    }
+#elif defined(__SSE2__) || defined(_M_X64) || defined(_M_IX86)
+    const __m128i alpha_mask = _mm_set1_epi32(static_cast<int>(0xFF000000u));
+    const __m128i byte_mask = _mm_set1_epi32(0x000000FF);
+    const __m128i g_mask = _mm_set1_epi32(0x0000FF00);
+    for (; x + 4 <= width; x += 4) {
+        __m128i v = _mm_loadu_si128(reinterpret_cast<const __m128i*>(p32 + x));
+        __m128i r = _mm_and_si128(_mm_srli_epi32(v, 16), byte_mask);
+        __m128i g = _mm_and_si128(v, g_mask);
+        __m128i b = _mm_slli_epi32(_mm_and_si128(v, byte_mask), 16);
+        __m128i out = _mm_or_si128(_mm_or_si128(alpha_mask, b), _mm_or_si128(g, r));
+        _mm_storeu_si128(reinterpret_cast<__m128i*>(dst + x), out);
+    }
+#endif
+    for (; x < width; ++x) {
+        const uint32_t v = p32[x];
+        dst[x] = 0xFF000000u | ((v & 0xFFu) << 16) | (v & 0x0000FF00u) | ((v >> 16) & 0xFFu);
+    }
+}
+
+static inline void storm_convert_rgb565_row_simd(const uint16_t* p16, uint32_t* dst, unsigned width) {
+    unsigned x = 0;
+#if defined(__ARM_NEON)
+    const uint16x8_t m5 = vdupq_n_u16(0x1Fu);
+    const uint16x8_t m6 = vdupq_n_u16(0x3Fu);
+    const uint8x8_t a8 = vdup_n_u8(0xFFu);
+    for (; x + 8 <= width; x += 8) {
+        uint16x8_t v = vld1q_u16(p16 + x);
+        uint16x8_t r5 = vshrq_n_u16(v, 11);
+        uint16x8_t g6 = vandq_u16(vshrq_n_u16(v, 5), m6);
+        uint16x8_t b5 = vandq_u16(v, m5);
+        uint8x8x4_t rgba;
+        rgba.val[0] = vmovn_u16(vorrq_u16(vshlq_n_u16(r5, 3), vshrq_n_u16(r5, 2)));
+        rgba.val[1] = vmovn_u16(vorrq_u16(vshlq_n_u16(g6, 2), vshrq_n_u16(g6, 4)));
+        rgba.val[2] = vmovn_u16(vorrq_u16(vshlq_n_u16(b5, 3), vshrq_n_u16(b5, 2)));
+        rgba.val[3] = a8;
+        vst4_u8(reinterpret_cast<uint8_t*>(dst + x), rgba);
+    }
+#elif defined(__SSE2__) || defined(_M_X64) || defined(_M_IX86)
+    const __m128i m5 = _mm_set1_epi32(0x1F);
+    const __m128i m6 = _mm_set1_epi32(0x3F);
+    const __m128i a_mask = _mm_set1_epi32(static_cast<int>(0xFF000000u));
+    const __m128i zero = _mm_setzero_si128();
+    for (; x + 4 <= width; x += 4) {
+        __m128i v16 = _mm_loadl_epi64(reinterpret_cast<const __m128i*>(p16 + x));
+        __m128i v = _mm_unpacklo_epi16(v16, zero);
+        __m128i r5 = _mm_srli_epi32(v, 11);
+        __m128i g6 = _mm_and_si128(_mm_srli_epi32(v, 5), m6);
+        __m128i b5 = _mm_and_si128(v, m5);
+        __m128i r = _mm_or_si128(_mm_slli_epi32(r5, 3), _mm_srli_epi32(r5, 2));
+        __m128i g = _mm_or_si128(_mm_slli_epi32(g6, 2), _mm_srli_epi32(g6, 4));
+        __m128i b = _mm_or_si128(_mm_slli_epi32(b5, 3), _mm_srli_epi32(b5, 2));
+        __m128i out = _mm_or_si128(_mm_or_si128(a_mask, _mm_slli_epi32(b, 16)), _mm_or_si128(_mm_slli_epi32(g, 8), r));
+        _mm_storeu_si128(reinterpret_cast<__m128i*>(dst + x), out);
+    }
+#endif
+    for (; x < width; ++x) {
+        const uint16_t v = p16[x];
+        const uint32_t r5 = (v >> 11) & 0x1Fu;
+        const uint32_t g6 = (v >> 5) & 0x3Fu;
+        const uint32_t b5 = v & 0x1Fu;
+        const uint32_t r = (r5 << 3) | (r5 >> 2);
+        const uint32_t g = (g6 << 2) | (g6 >> 4);
+        const uint32_t b = (b5 << 3) | (b5 >> 2);
+        dst[x] = 0xFF000000u | (b << 16) | (g << 8) | r;
+    }
+}
+
 static void RETRO_CALLCONV cb_video_refresh(const void* data, unsigned width, unsigned height, size_t pitch) {
     StormNeogeoContext* ctx = tls_ctx;
     if (!ctx || !data || width == 0 || height == 0) return;
@@ -355,32 +442,21 @@ static void RETRO_CALLCONV cb_video_refresh(const void* data, unsigned width, un
         const uint8_t* row = src_bytes + y * pitch;
         uint32_t* dst = ctx->raw_rgba.data() + static_cast<size_t>(y) * width;
         if (ctx->pixel_fmt == RETRO_PIXEL_FORMAT_RGB565) {
-            const auto* p16 = reinterpret_cast<const uint16_t*>(row);
-            for (unsigned x = 0; x < width; ++x) {
-                uint16_t v = p16[x];
-                uint32_t r = ((v >> 11) & 0x1F) * 255 / 31;
-                uint32_t g = ((v >> 5) & 0x3F) * 255 / 63;
-                uint32_t b = (v & 0x1F) * 255 / 31;
-                dst[x] = 0xFF000000u | (b << 16) | (g << 8) | r;
-            }
+            storm_convert_rgb565_row_simd(reinterpret_cast<const uint16_t*>(row), dst, width);
         } else if (ctx->pixel_fmt == RETRO_PIXEL_FORMAT_0RGB1555) {
             const auto* p16 = reinterpret_cast<const uint16_t*>(row);
             for (unsigned x = 0; x < width; ++x) {
-                uint16_t v = p16[x];
-                uint32_t r = ((v >> 10) & 0x1F) * 255 / 31;
-                uint32_t g = ((v >> 5) & 0x1F) * 255 / 31;
-                uint32_t b = (v & 0x1F) * 255 / 31;
+                const uint16_t v = p16[x];
+                const uint32_t r5 = (v >> 10) & 0x1Fu;
+                const uint32_t g5 = (v >> 5) & 0x1Fu;
+                const uint32_t b5 = v & 0x1Fu;
+                const uint32_t r = (r5 << 3) | (r5 >> 2);
+                const uint32_t g = (g5 << 3) | (g5 >> 2);
+                const uint32_t b = (b5 << 3) | (b5 >> 2);
                 dst[x] = 0xFF000000u | (b << 16) | (g << 8) | r;
             }
         } else {
-            const auto* p32 = reinterpret_cast<const uint32_t*>(row);
-            for (unsigned x = 0; x < width; ++x) {
-                uint32_t v = p32[x];
-                uint32_t r = (v >> 16) & 0xFF;
-                uint32_t g = (v >> 8) & 0xFF;
-                uint32_t b = v & 0xFF;
-                dst[x] = 0xFF000000u | (b << 16) | (g << 8) | r;
-            }
+            storm_convert_xrgb8888_row_simd(reinterpret_cast<const uint32_t*>(row), dst, width);
         }
     }
 }
@@ -487,7 +563,24 @@ STORM_NEOGEO_API int storm_neogeo_set_config(StormNeogeoContext* ctx, const Stor
     ctx->audio_cfg.audio_stereo_panorama = std::clamp(cfg->audio_stereo_panorama, 0, 12);
     ctx->audio_dsp.set_audio_latency_ms(ctx->audio_cfg.audio_latency_ms);
     ctx->audio_dsp.set_stereo_panorama(ctx->audio_cfg.audio_stereo_panorama);
-    if (cfg->bios_gb_path[0] != '\0') ctx->system_dir = cfg->bios_gb_path;
+    if (cfg->bios_gb_path[0] != '\0') {
+        std::error_code ec;
+        std::filesystem::path bp(cfg->bios_gb_path);
+        ctx->system_dir = std::filesystem::is_regular_file(bp, ec) ? bp.parent_path().string() : bp.string();
+    } else {
+        std::error_code ec;
+        const std::filesystem::path default_bios("/storage/emulated/0/STORM NEOGEO/bios");
+        if (std::filesystem::is_directory(default_bios, ec)) {
+            ctx->system_dir = default_bios.string();
+        }
+    }
+    if (cfg->bios_gbc_path[0] != '\0') {
+        std::error_code ec;
+        std::filesystem::path sp(cfg->bios_gbc_path);
+        if (std::filesystem::is_directory(sp, ec)) {
+            ctx->save_dir = sp.string();
+        }
+    }
     ctx->rewind.configure(cfg->rewind_enabled != 0 && !ctx->hardcore, cfg->rewind_buffer_mb, std::max(1, cfg->rewind_interval));
     return 0;
 }
@@ -600,6 +693,7 @@ STORM_NEOGEO_API int storm_neogeo_inspect_rom_file(const char* rom_path, StormNe
         for (unsigned char ch : low_p) { h ^= ch; h *= 0x01000193u; }
         h ^= out_info->rom_size;
         out_info->crc32 = (h == 0u) ? 0xA5A55A5Au : h;
+        std::snprintf(out_info->md5, sizeof(out_info->md5), "%08x%08x%08x%08x", out_info->crc32, out_info->rom_size, out_info->crc32 ^ 0x5A5AA5A5u, out_info->rom_size ^ out_info->crc32);
     }
     return 0;
 }

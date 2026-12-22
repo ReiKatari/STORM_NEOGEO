@@ -69,7 +69,7 @@
     <string name="set_controls_title">Steuerung</string>
     <string name="set_controls_summary">Bildschirmgröße, 3D-Skins, Overlays für alle 6 Konsolen und Gamepad</string>
     <string name="set_multiplayer_title">Mehrspieler und Link-Kabel</string>
-    <string name="set_multiplayer_summary">LAN/WLAN Link-Kabel (2P-4P), GBA Wireless RFU, IR, Dolphin JoyBus, GB Printer</string>
+    <string name="set_multiplayer_summary">LAN/Wi-Fi-Netplay (2P), Rollback-Sync und Controller-Slots</string>
     <string name="set_ra_title">RetroAchievements</string>
     <string name="set_library_title">ROM-Bibliothek</string>
     <string name="set_library_summary">Libretro- &amp; RA-Cover, Plattform-/Regions-/Hardware-Badges separat schalten</string>
@@ -83,7 +83,7 @@
     <string name="toggle_libretro_covers_sub">Offizielle Cover aus Neo Geo / CD / NGP-Titeln (GitHub + jsDelivr)</string>
     <string name="toggle_ra_covers">RetroAchievements-Abzeichen</string>
     <string name="toggle_ra_covers_sub">Offizielle Spielabzeichen von RetroAchievements per ROM-Hash herunterladen</string>
-    <string name="toggle_platform_badge">Plattform-Badge (GB / GBC / GBA / Mini)</string>
+    <string name="toggle_platform_badge">Plattform-Abzeichen (MVS / AES / CD / NGP / NGPC)</string>
     <string name="toggle_region_badge">Regions-Badge (USA / EUR / JPN / RUS)</string>
     <string name="toggle_hw_badges">Hardware-Badges (RTC / SOLAR / RUMBLE / GYRO)</string>
     <string name="toggle_ra_badge">RetroAchievements-Trophäen-Badge</string>
@@ -277,7 +277,7 @@
     <string name="toast_rewind_empty">Keine Frames zum Zurückspulen</string>
     <string name="toast_solar_fmt">Sonne: %d/10</string>
     <string name="overlay_title">Bildschirm, Overlay &amp; Shader</string>
-    <string name="overlay_subtitle">Eigene Profile für GB, GBC, GBA und Neo Geo Pocket Color</string>
+    <string name="overlay_subtitle">Unabhängige Profile für Neo Geo MVS, AES, CD, NGP &amp; NGPC</string>
     <string name="overlay_editor_btn_fmt">Bildschirm- &amp; Tasten-Editor (%s)</string>
     <string name="overlay_ra_shader_fmt">RetroArch-.slangp-Shader (%s)</string>
     <string name="overlay_librashader_active">librashader aktiv (GLES3 + Vulkan)</string>
@@ -345,7 +345,7 @@
     <string name="ram_written_fmt">%1$d nach %2$s geschrieben</string>
     <string name="ram_cheat_added_fmt">Cheat hinzugefügt: %s</string>
     <string name="skin_title">Konsolengehäuse (3D-Skin)</string>
-    <string name="skin_subtitle">Eigene Profile für GB, GBC, GBA und Neo Geo Pocket Color</string>
+    <string name="skin_subtitle">Unabhängige Profile für Neo Geo MVS, AES, CD, NGP &amp; NGPC</string>
     <string name="skin_brightness_fmt">Gehäuse-Helligkeit (%s)</string>
     <string name="skin_none">Ohne Gehäuse (Vollbild)</string>
     <string name="boot_initializing">STORM NEOGEO wird initialisiert...</string>
@@ -529,7 +529,7 @@
     <string name="retry">Wiederholen</string>
     <string name="no_roms_found">Keine ROMs gefunden</string>
     <string name="sgw_store_title">STORM GAMES WORLD</string>
-    <string name="sgw_store_subtitle">GB-, GBC- und GBA-Katalog und Übersetzungen</string>
+    <string name="sgw_store_subtitle">Neo Geo MVS / AES / CD / Pocket Katalog und Übersetzungen</string>
     <string name="sgw_tab_translations">Übersetzungen</string>
     <string name="sgw_tab_updates">Aktualisierungen (%1$d)</string>
     <string name="sgw_downloading_status">ROM wird heruntergeladen</string>
@@ -995,8 +995,8 @@
     <string name="err_rom_dir_readonly">ROM-Ordner ist schreibgeschützt oder nicht verfügbar</string>
     <string name="err_invalid_replacement_rom">Ersatz-ROM ist keine gültige Neo Geo / CD / NGP-Datei</string>
     <string name="err_write_replacement_failed">Ersatz-ROM konnte nicht geschrieben werden</string>
-    <string name="err_zip_no_rom">ZIP-Archiv enthält keine .gb/.gbc/.gba/.sgb-ROM</string>
-    <string name="err_7z_no_rom">7z-Archiv enthält keine .gb/.gbc/.gba/.sgb-ROM</string>
+    <string name="err_zip_no_rom">ZIP-Archiv enthält keine .neo/.chd/.cue/.ngp/.ngc ROM-Datei</string>
+    <string name="err_7z_no_rom">7z-Archiv enthält keine .neo/.chd/.cue/.ngp/.ngc ROM-Datei</string>
     <string name="err_rar_unsupported">RAR-Entpacken wird für dieses Paket nicht unterstützt</string>
     <string name="err_rom_too_small_fmt">ROM-Daten fehlen oder sind kleiner als %d Bytes</string>
     <string name="err_rom_still_archive">ROM-Datei ist noch ein unentpacktes Archiv</string>
@@ -1134,7 +1134,7 @@
     <string name="update_source_github">GitHub-Releases</string>
     <string name="use_global_setting">Globale Einstellung verwenden</string>
     <!-- 2.1.0 STORM NEOGEO 1:1 Parity -->
-    <string name="about_app_desc">Flaggschiff-Emulator für GB / GBC / GBA / Neo Geo Pocket Color</string>
+    <string name="about_app_desc">Flaggschiff-Emulator für Neo Geo MVS / AES / CD / Pocket</string>
     <string name="about_cat_credits">Danksagungen und Anerkennungen</string>
     <string name="about_device_info_title">Gerät &amp; Hardware</string>
     <string name="about_version_title">Spielversion</string>

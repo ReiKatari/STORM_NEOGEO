@@ -69,7 +69,7 @@
     <string name="set_controls_title">Masukan</string>
     <string name="set_controls_summary">Ukuran layar per sistem, skin konsol 3D, overlay, dan gamepad (6 konsol)</string>
     <string name="set_multiplayer_title">Multipemain dan Kabel Tautan</string>
-    <string name="set_multiplayer_summary">LAN/Wi-Fi Link Cable (2P-4P), GBA Wireless RFU, IR, Dolphin JoyBus, GB Printer</string>
+    <string name="set_multiplayer_summary">Netplay LAN/Wi-Fi (2P), sinkronisasi rollback, dan slot kontroler</string>
     <string name="set_ra_title">RETROACHIEVEMENTS</string>
     <string name="set_library_title">ROM</string>
     <string name="set_library_summary">Sampul Libretro &amp; RA, lencana platform/wilayah/perangkat keras</string>
@@ -83,7 +83,7 @@
     <string name="toggle_libretro_covers_sub">Official boxart from Neo Geo / CD / NGP index (GitHub + jsDelivr)</string>
     <string name="toggle_ra_covers">Lencana RetroAchievements</string>
     <string name="toggle_ra_covers_sub">Unduh lencana game resmi dari RetroAchievements berdasarkan hash ROM</string>
-    <string name="toggle_platform_badge">Lencana Platform (GB / GBC / GBA / Mini)</string>
+    <string name="toggle_platform_badge">Lencana Platform (MVS / AES / CD / NGP / NGPC)</string>
     <string name="toggle_region_badge">Lencana Wilayah (USA / EUR / JPN / RUS)</string>
     <string name="toggle_hw_badges">Lencana Perangkat Keras (RTC / SOLAR / RUMBLE / GYRO)</string>
     <string name="toggle_ra_badge">Lencana Trofi RetroAchievements</string>
@@ -277,7 +277,7 @@
     <string name="toast_rewind_empty">Tidak ada bingkai untuk diputar ulang</string>
     <string name="toast_solar_fmt">Surya: %d/10</string>
     <string name="overlay_title">Layar, Hamparan, dan Shader</string>
-    <string name="overlay_subtitle">Independent profiles for GB, GBC, GBA &amp; Neo Geo Pocket Color</string>
+    <string name="overlay_subtitle">Profil independen untuk Neo Geo MVS, AES, CD, NGP &amp; NGPC</string>
     <string name="overlay_editor_btn_fmt">Editor Layar &amp; Tombol (%s)</string>
     <string name="overlay_ra_shader_fmt">Shader RetroArch .slangp (%s)</string>
     <string name="overlay_librashader_active">librashader aktif (GLES3 + Vulkan)</string>
@@ -345,7 +345,7 @@
     <string name="ram_written_fmt">Menulis %1$d ke %2$s</string>
     <string name="ram_cheat_added_fmt">Cheat ditambahkan: %s</string>
     <string name="skin_title">Cangkang Konsol (Skin 3D)</string>
-    <string name="skin_subtitle">Independent profiles for GB, GBC, GBA &amp; Neo Geo Pocket Color</string>
+    <string name="skin_subtitle">Profil independen untuk Neo Geo MVS, AES, CD, NGP &amp; NGPC</string>
     <string name="skin_brightness_fmt">Kecerahan Cangkang (%s)</string>
     <string name="skin_none">Tanpa Skin (Layar Penuh)</string>
     <string name="boot_initializing">Initializing STORM NEOGEO...</string>
@@ -529,7 +529,7 @@
     <string name="retry">Coba lagi</string>
     <string name="no_roms_found">Tidak ada ROM yang ditemukan</string>
     <string name="sgw_store_title">STORM GAMES WORLD</string>
-    <string name="sgw_store_subtitle">Katalog DS dan DSi serta terjemahan</string>
+    <string name="sgw_store_subtitle">Katalog Neo Geo MVS / AES / CD / Pocket dan terjemahan</string>
     <string name="sgw_tab_translations">Terjemahan</string>
     <string name="sgw_tab_updates">Pembaruan (%1$d)</string>
     <string name="sgw_downloading_status">Mengunduh ROM</string>
@@ -991,8 +991,8 @@
     <string name="err_rom_dir_readonly">Folder ROM hanya baca atau tidak tersedia</string>
     <string name="err_invalid_replacement_rom">Replacement ROM is not a valid Neo Geo / CD / NGP file</string>
     <string name="err_write_replacement_failed">Gagal menulis ROM pengganti</string>
-    <string name="err_zip_no_rom">ZIP archive contains no .gb/.gbc/.gba/.sgb ROM file</string>
-    <string name="err_7z_no_rom">7z archive contains no .gb/.gbc/.gba/.sgb ROM file</string>
+    <string name="err_zip_no_rom">Arsip ZIP tidak berisi file ROM .neo/.chd/.cue/.ngp/.ngc</string>
+    <string name="err_7z_no_rom">Arsip 7z tidak berisi file ROM .neo/.chd/.cue/.ngp/.ngc</string>
     <string name="err_rar_unsupported">Ekstraksi arsip RAR tidak didukung untuk paket ini</string>
     <string name="err_rom_too_small_fmt">Payload ROM hilang atau kurang dari %d byte</string>
     <string name="err_rom_still_archive">Payload ROM masih berupa arsip terkompresi</string>
@@ -1128,7 +1128,7 @@
     <string name="stats_total_playtime">Total Waktu Bermain</string>
     <string name="update_source_github">Rilis GitHub</string>
     <string name="use_global_setting">Gunakan Pengaturan Global</string>
-    <string name="about_app_desc">Flagship GB / GBC / GBA / Neo Geo Pocket Color emulator</string>
+    <string name="about_app_desc">Emulator unggulan Neo Geo MVS / AES / CD / Pocket</string>
     <string name="about_cat_credits">Kredit dan ucapan terima kasih</string>
     <string name="about_device_info_title">Perangkat &amp; Perangkat Keras</string>
     <string name="about_version_title">Versi</string>

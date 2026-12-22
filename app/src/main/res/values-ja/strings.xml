@@ -69,7 +69,7 @@
     <string name="set_controls_title">操作</string>
     <string name="set_controls_summary">6機種ごとの画面サイズ・3Dスキン・オーバーレイ・ゲームパッド</string>
     <string name="set_multiplayer_title">マルチプレイヤーと通信ケーブル</string>
-    <string name="set_multiplayer_summary">LAN/Wi-Fi通信 (2P-4P)・ワイヤレスアダプタ・赤外線・Dolphin・GBプリンタ</string>
+    <string name="set_multiplayer_summary">LAN/Wi-Fi ネットプレイ (2P)、ロールバック同期、コントローラースロット</string>
     <string name="set_ra_title">RetroAchievements</string>
     <string name="set_library_title">ROM</string>
     <string name="set_library_summary">Libretro/RAカバー・各種バッジの個別ON/OFF（初期値OFF）</string>
@@ -83,7 +83,7 @@
     <string name="toggle_libretro_covers_sub">9,132タイトル収録のNeo Geo / CD / NGP公式カバーを取得</string>
     <string name="toggle_ra_covers">RetroAchievementsバッジ</string>
     <string name="toggle_ra_covers_sub">ROMハッシュでRetroAchievementsから公式ゲームバッジをダウンロード</string>
-    <string name="toggle_platform_badge">機種バッジ (GB / GBC / GBA / Mini)</string>
+    <string name="toggle_platform_badge">プラットフォームバッジ (MVS / AES / CD / NGP / NGPC)</string>
     <string name="toggle_region_badge">リージョンバッジ (USA / EUR / JPN / RUS)</string>
     <string name="toggle_hw_badges">ハードウェアバッジ (RTC / SOLAR / RUMBLE / GYRO)</string>
     <string name="toggle_ra_badge">RetroAchievements トロフィーバッジ</string>
@@ -277,7 +277,7 @@
     <string name="toast_rewind_empty">巻き戻し可能なフレームがありません</string>
     <string name="toast_solar_fmt">太陽光: %d/10</string>
     <string name="overlay_title">画面・オーバーレイ・シェーダー</string>
-    <string name="overlay_subtitle">GB・GBC・GBA・Neo Geo Pocket Colorごとに独立設定</string>
+    <string name="overlay_subtitle">Neo Geo MVS / AES / CD / NGP / NGPC 用の個別プロファイル</string>
     <string name="overlay_editor_btn_fmt">画面・ボタン配置エディタ (%s)</string>
     <string name="overlay_ra_shader_fmt">RetroArch .slangp シェーダー (%s)</string>
     <string name="overlay_librashader_active">librashader 有効 (GLES3 + Vulkan)</string>
@@ -345,7 +345,7 @@
     <string name="ram_written_fmt">%2$s に %1$d を書込</string>
     <string name="ram_cheat_added_fmt">チート追加: %s</string>
     <string name="skin_title">コンソール本体 (3Dスキン)</string>
-    <string name="skin_subtitle">GB・GBC・GBA・Neo Geo Pocket Colorごとに独立設定</string>
+    <string name="skin_subtitle">Neo Geo MVS / AES / CD / NGP / NGPC 用の個別プロファイル</string>
     <string name="skin_brightness_fmt">本体の明るさ (%s)</string>
     <string name="skin_none">スキンなし (全画面)</string>
     <string name="boot_initializing">STORM NEOGEO を初期化中...</string>
@@ -529,7 +529,7 @@
     <string name="retry">再試行</string>
     <string name="no_roms_found">ROMが見つかりません</string>
     <string name="sgw_store_title">STORM GAMES WORLD</string>
-    <string name="sgw_store_subtitle">GB・GBC・GBA カタログおよび翻訳</string>
+    <string name="sgw_store_subtitle">Neo Geo MVS / AES / CD / Pocket カタログおよび翻訳</string>
     <string name="sgw_tab_translations">翻訳</string>
     <string name="sgw_tab_updates">更新 (%1$d)</string>
     <string name="sgw_downloading_status">ROM ダウンロード中</string>
@@ -995,8 +995,8 @@
     <string name="err_rom_dir_readonly">ROM フォルダが読み取り専用か利用不可です</string>
     <string name="err_invalid_replacement_rom">置換 ROM が有効な Neo Geo / CD / NGP ファイルではありません</string>
     <string name="err_write_replacement_failed">置換 ROM の書き込みに失敗しました</string>
-    <string name="err_zip_no_rom">ZIP に .gb/.gbc/.gba/.sgb ROM が含まれていません</string>
-    <string name="err_7z_no_rom">7z に .gb/.gbc/.gba/.sgb ROM が含まれていません</string>
+    <string name="err_zip_no_rom">ZIP アーカイブに .neo/.chd/.cue/.ngp/.ngc ROM がありません</string>
+    <string name="err_7z_no_rom">7z アーカイブに .neo/.chd/.cue/.ngp/.ngc ROM がありません</string>
     <string name="err_rar_unsupported">このパッケージの RAR 展開には対応していません</string>
     <string name="err_rom_too_small_fmt">ROM データが不足または %d バイト未満です</string>
     <string name="err_rom_still_archive">ROM が展開されていないアーカイブのままです</string>
@@ -1134,7 +1134,7 @@
     <string name="update_source_github">GitHub リリース</string>
     <string name="use_global_setting">グローバル設定を使用</string>
     <!-- 2.1.0 STORM NEOGEO 1:1 Parity -->
-    <string name="about_app_desc">フラッグシップ GB / GBC / GBA / Neo Geo Pocket Color エミュレーター</string>
+    <string name="about_app_desc">フラッグシップ Neo Geo MVS / AES / CD / Pocket エミュレーター</string>
     <string name="about_cat_credits">謝辞とクレジット</string>
     <string name="about_device_info_title">デバイスとハードウェア</string>
     <string name="about_version_title">バージョン</string>

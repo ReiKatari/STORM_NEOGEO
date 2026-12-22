@@ -1361,32 +1361,32 @@ private fun LibraryPlatformDropdown(
             com.stormneogeo.emulator.ui.common.StormDropdownItem(
                 value = RomFilter.GB,
                 label = com.stormneogeo.emulator.model.ConsoleSystem.GB.label,
-                iconRes = R.drawable.ic_plat_gb,
+                iconRes = R.drawable.ic_plat_neogeo_mvs,
             ),
             com.stormneogeo.emulator.ui.common.StormDropdownItem(
                 value = RomFilter.SGB,
                 label = com.stormneogeo.emulator.model.ConsoleSystem.SGB.label,
-                iconRes = R.drawable.ic_plat_sgb,
+                iconRes = R.drawable.ic_plat_neogeo_aes,
             ),
             com.stormneogeo.emulator.ui.common.StormDropdownItem(
                 value = RomFilter.ANALOGUE_POCKET,
                 label = com.stormneogeo.emulator.model.ConsoleSystem.ANALOGUE_POCKET.label,
-                iconRes = R.drawable.ic_plat_analogue_pocket,
+                iconRes = R.drawable.ic_plat_neogeo_x,
             ),
             com.stormneogeo.emulator.ui.common.StormDropdownItem(
                 value = RomFilter.GBC,
                 label = com.stormneogeo.emulator.model.ConsoleSystem.GBC.label,
-                iconRes = R.drawable.ic_plat_gbc,
+                iconRes = R.drawable.ic_plat_neogeo_cd,
             ),
             com.stormneogeo.emulator.ui.common.StormDropdownItem(
                 value = RomFilter.GBA,
                 label = com.stormneogeo.emulator.model.ConsoleSystem.GBA.label,
-                iconRes = R.drawable.ic_plat_gba,
+                iconRes = R.drawable.ic_plat_ngp,
             ),
             com.stormneogeo.emulator.ui.common.StormDropdownItem(
                 value = RomFilter.POKEMON_MINI,
                 label = com.stormneogeo.emulator.model.ConsoleSystem.POKEMON_MINI.label,
-                iconRes = R.drawable.ic_plat_neogeo_family,
+                iconRes = R.drawable.ic_plat_ngpc,
             ),
         )
     }

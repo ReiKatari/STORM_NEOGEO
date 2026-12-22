@@ -380,7 +380,13 @@ object RomFileReplacementManager {
             ?: entry.fileName?.trim()?.takeIf { it.isNotBlank() }
             ?: "${entry.title}.$defaultExt"
         val cleanTargetName = normalizeRomFilename(rawCandidate, defaultExt)
-        return partFile to cleanTargetName
+        val ext = cleanTargetName.substringAfterLast('.', defaultExt).lowercase(Locale.ROOT)
+        val stagedFile = File(partFile.parentFile, "staged_${entry.id}_${entry.translationReleaseId ?: 0}.$ext")
+        if (stagedFile.exists()) stagedFile.delete()
+        if (!partFile.renameTo(stagedFile)) {
+            partFile.inputStream().use { inp -> FileOutputStream(stagedFile, false).use { out -> inp.copyTo(out, 64 * 1024); out.flush() } }
+        }
+        return stagedFile to cleanTargetName
     }
 
     private fun extractRarPayloadIfSupported(partFile: File, entry: SgwGameEntry): Pair<File, String>? {
@@ -431,10 +437,10 @@ object RomFileReplacementManager {
     }
 
     private fun defaultExtFor(platform: SgwPlatform): String = when (platform) {
-        SgwPlatform.GB, SgwPlatform.SGB, SgwPlatform.ANALOGUE_POCKET -> "gb"
-        SgwPlatform.GBC -> "gbc"
-        SgwPlatform.GBA -> "gba"
-        SgwPlatform.POKEMON_MINI -> "min"
+        SgwPlatform.GB, SgwPlatform.SGB, SgwPlatform.ANALOGUE_POCKET -> "neo"
+        SgwPlatform.GBC -> "chd"
+        SgwPlatform.GBA -> "ngp"
+        SgwPlatform.POKEMON_MINI -> "ngc"
     }
 
     private fun sanitizeArchiveRomEntryName(rawEntryName: String): String? {
@@ -619,7 +625,7 @@ object RomFileReplacementManager {
             val doc = resolveDirectoryDocumentAccurately(context, dirUri)
             if (doc != null && doc.exists() && doc.canWrite()) return doc
         }
-        val fallbackDir = RomRepository.getDefaultFallbackRomsDir(context)
+        val fallbackDir = RomRepository.getDefaultFallbackRomsDir(context).apply { mkdirs() }
         if (fallbackDir.isDirectory && fallbackDir.canWrite()) {
             return DocumentFile.fromFile(fallbackDir)
         }
@@ -787,10 +793,6 @@ object RomFileReplacementManager {
                     val oldSidecar = children.firstOrNull {
                         !it.isDirectory && it.name?.equals(oldName, ignoreCase = true) == true
                     } ?: continue
-                    val bytes = runCatching {
-                        context.contentResolver.openInputStream(oldSidecar.uri)?.use { it.readBytes() }
-                    }.getOrNull() ?: continue
-                    if (bytes.isEmpty()) continue
                     deleteMatchingFilesIgnoreCase(context, parentDirDoc, newName)
                     val newSidecar = parentDirDoc.createFile("application/octet-stream", newName) ?: continue
                     val out = runCatching { context.contentResolver.openOutputStream(newSidecar.uri, "wt") }.getOrNull()
@@ -798,9 +800,12 @@ object RomFileReplacementManager {
                         ?: runCatching { context.contentResolver.openOutputStream(newSidecar.uri, "rwt") }.getOrNull()
                     val copied = out?.use { stream ->
                         runCatching {
-                            stream.write(bytes)
-                            stream.flush()
-                            true
+                            val total = context.contentResolver.openInputStream(oldSidecar.uri)?.use { inp ->
+                                val c = inp.copyTo(stream, 64 * 1024)
+                                stream.flush()
+                                c
+                            } ?: 0L
+                            total > 0L
                         }.getOrDefault(false)
                     } ?: false
                     if (copied) {

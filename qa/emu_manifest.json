@@ -1,23 +1,28 @@
 {
   "schema": "storm.emu.qa/1",
   "emulator": "STORM NEOGEO",
-  "version": "1.0.3",
-  "version_code": 10003,
-  "previous_version": "0.0.0",
-  "rules_version_audited": 317,
+  "version": "1.0.4",
+  "version_code": 10004,
+  "previous_version": "1.0.3",
+  "rules_version_audited": 329,
   "platforms_verified": [
-    "neogeo_aes",
-    "neogeo_mvs",
-    "neogeo_cd",
-    "hyper_neogeo_64",
-    "ngp",
-    "ngpc",
-    "neogeo_x"
+    {
+      "platform": "ngpc",
+      "boot": "PASS",
+      "rom": "Baseball Stars Color - Pocket Sports Series (World) (En,Ja).zip",
+      "device": "SM-S938B"
+    },
+    {
+      "platform": "ngp",
+      "boot": "PASS",
+      "rom": "King of Fighters R-1 - Pocket Fighting Series (Japan, Europe) (En,Ja).zip",
+      "device": "SM-S938B"
+    }
   ],
-  "artifact_path": "releases/STORM_NEOGEO_1.0.3.apk",
+  "artifact_path": "releases/STORM_NEOGEO_1.0.4.apk",
   "notes": "Initial EQ8 316-rule release (Geolith, NeoCD, Beetle NeoPop, Hyper Neo Geo 64 stub; Block 24 E309-E316).",
   "package": "com.stormneogeo.emulator",
-  "verified_at_utc": "2026-12-21T12:10:45Z",
+  "verified_at_utc": "2026-12-22T07:02:21Z",
   "screen_categories_verified": [
     "about_credits",
     "ingame_hud",
@@ -26,22 +31,22 @@
     "shader_preview",
     "sgw_store"
   ],
-  "artifact_sha256": "31c079f13741cfd7476b7cde9a04b2716bb52c5384f0baafa7f8f21ea2c774f3",
+  "artifact_sha256": "26d2dfd03f3b258263a2150f7a589f68d29bb1ea4c6a5846c5b3c28520544e84",
   "release_artifacts": {
     "android_apk": {
-      "path": "releases/STORM_NEOGEO_1.0.3.apk",
-      "sha256": "31c079f13741cfd7476b7cde9a04b2716bb52c5384f0baafa7f8f21ea2c774f3",
-      "size_bytes": 24153418
+      "path": "releases/STORM_NEOGEO_1.0.4.apk",
+      "sha256": "26d2dfd03f3b258263a2150f7a589f68d29bb1ea4c6a5846c5b3c28520544e84",
+      "size_bytes": 24079054
     },
     "windows_setup": {
-      "path": "releases/STORM_NEOGEO_1.0.3_Setup.exe",
-      "sha256": "28e450a2cbda8f03823a07ea430f8dde758a24cbb26ee8b1b5b5253c29886b4e",
+      "path": "releases/STORM_NEOGEO_1.0.4_Setup.exe",
+      "sha256": "4971786f6c7eabd7876e4b05ccaecab7a92cd6bd1aa1068ff9991ef386afe8a1",
       "size_bytes": 128760232
     },
     "windows_zip": {
-      "path": "releases/STORM_NEOGEO_1.0.3_Windows.zip",
-      "sha256": "a677e82d2dca0a7742c0b5b9984f2a8964f7d4d10a0463a85c7e9ce164e5d463",
-      "size_bytes": 76744242
+      "path": "releases/STORM_NEOGEO_1.0.4_Windows.zip",
+      "sha256": "5e7bbd8430795e87b583ee19adb1d65f543efafb30b40924e325791e057ccbf8",
+      "size_bytes": 76551117
     }
   },
   "runtime_checks": {
@@ -61,6 +66,7 @@
     "zero_hscroll_and_overlap_verified": true,
     "compiler_simd_wx_verified": true,
     "hotpath_zero_alloc_verified": true,
-    "internal_storage_storm_root_verified": true
+    "internal_storage_storm_root_verified": true,
+    "live_game_boot_verified": true
   }
 }

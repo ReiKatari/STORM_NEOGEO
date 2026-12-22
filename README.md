@@ -10,7 +10,7 @@
 
 > Бесплатный кроссплатформенный эмулятор SNK Neo Geo AES, MVS, CD, X, Neo Geo Pocket и Pocket Color для Android и Windows x64 с ядрами Geolith, NeoCD и Beetle NeoPop.
 
-**Версия:** `1.0.3` | **GitHub:** [ReiKatari/STORM_NEOGEO](https://github.com/ReiKatari/STORM_NEOGEO) | **Релизы:** [GitHub Releases](https://github.com/ReiKatari/STORM_NEOGEO/releases/tag/1.0.3) | **STORM GAMES WORLD:** [Страница каталога](https://stormgamesworld.ru/programs?repo=STORM_NEOGEO) | **Конфиденциальность:** [PRIVACY_POLICY.md](PRIVACY_POLICY.md) | **Лицензии:** [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)
+**Версия:** `1.0.4` | **GitHub:** [ReiKatari/STORM_NEOGEO](https://github.com/ReiKatari/STORM_NEOGEO) | **Релизы:** [GitHub Releases](https://github.com/ReiKatari/STORM_NEOGEO/releases/tag/1.0.4) | **STORM GAMES WORLD:** [Страница каталога](https://stormgamesworld.ru/programs?repo=STORM_NEOGEO) | **Конфиденциальность:** [PRIVACY_POLICY.md](PRIVACY_POLICY.md) | **Лицензии:** [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)
 
 ## О проекте
 
@@ -38,13 +38,13 @@
 | **SNK Neo Geo Pocket / Pocket Color** | Beetle NeoPop (`.ngp`, `.ngc`, `.ngpc`, `.npc`) | Встроенная HLE-эмуляция BIOS |
 | **SNK Hyper Neo Geo 64** | Модульный слот (код `-2`) | Зарезервирован для будущей реализации |
 
-### Пакеты релиза `1.0.3`
+### Пакеты релиза `1.0.4`
 
 | Платформа | Файл | Описание |
 | --- | --- | --- |
-| Android (arm64-v8a, armeabi-v7a, x86_64) | `STORM_NEOGEO_1.0.3.apk` | Подписанный установочный APK (Android 8.0+, API 26+) |
-| Windows x64 (Установщик) | `STORM_NEOGEO_1.0.3_Setup.exe` | Подписанный установщик Windows 10/11 (x64) |
-| Windows x64 (Portable) | `STORM_NEOGEO_1.0.3_Windows.zip` | Портативный архив с нативным ядром DLL |
+| Android (arm64-v8a, armeabi-v7a, x86_64) | `STORM_NEOGEO_1.0.4.apk` | Подписанный установочный APK (Android 8.0+, API 26+) |
+| Windows x64 (Установщик) | `STORM_NEOGEO_1.0.4_Setup.exe` | Подписанный установщик Windows 10/11 (x64) |
+| Windows x64 (Portable) | `STORM_NEOGEO_1.0.4_Windows.zip` | Портативный архив с нативным ядром DLL |
 
 ## Ключевые возможности
 
@@ -61,7 +61,7 @@
 
 ### Быстрый старт (Android и Windows)
 
-1. Установите `STORM_NEOGEO_1.0.3.apk` (Android 8.0+) или `STORM_NEOGEO_1.0.3_Setup.exe` / распакуйте `STORM_NEOGEO_1.0.3_Windows.zip` (Windows 10/11 x64).
+1. Установите `STORM_NEOGEO_1.0.4.apk` (Android 8.0+) или `STORM_NEOGEO_1.0.4_Setup.exe` / распакуйте `STORM_NEOGEO_1.0.4_Windows.zip` (Windows 10/11 x64).
 2. При первом запуске на Android разрешите доступ к хранилищу, чтобы приложение создало каталог `/storage/emulated/0/STORM NEOGEO/` (при отказе автоматически используется защищенное хранилище приложения).
 3. Укажите папку с играми `.neo`, `.chd`, `.cue`, `.iso`, `.ngp`, `.ngc`, `.zip` или `.7z` (либо поместите файлы в `/storage/emulated/0/STORM NEOGEO/roms/`).
 4. Запустите игру из библиотеки, настройте шейдеры, 3D-скин или безел и используйте слоты быстрого сохранения.

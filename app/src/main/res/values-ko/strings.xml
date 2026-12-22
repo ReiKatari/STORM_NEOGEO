@@ -69,7 +69,7 @@
     <string name="set_controls_title">입력</string>
     <string name="set_controls_summary">6개 콘솔별 화면 크기, 3D 스킨, 오버레이 및 게임패드</string>
     <string name="set_multiplayer_title">멀티플레이어 및 링크 케이블</string>
-    <string name="set_multiplayer_summary">LAN/Wi-Fi 링크 (2P-4P), GBA 무선 RFU, IR, Dolphin JoyBus, GB 프린터</string>
+    <string name="set_multiplayer_summary">LAN/Wi-Fi 넷플레이 (2P), 롤백 동기화 및 컨트롤러 슬롯</string>
     <string name="set_ra_title">RetroAchievements</string>
     <string name="set_library_title">ROM</string>
     <string name="set_library_summary">Libretro/RA 표지 및 플랫폼/지역/하드웨어 배지 개별 설정 (기본 꺼짐)</string>
@@ -83,7 +83,7 @@
     <string name="toggle_libretro_covers_sub">9,132개 Neo Geo / CD / NGP 타이틀 공식 표지 다운로드</string>
     <string name="toggle_ra_covers">RetroAchievements 배지</string>
     <string name="toggle_ra_covers_sub">ROM 해시로 RetroAchievements에서 공식 게임 배지 다운로드</string>
-    <string name="toggle_platform_badge">플랫폼 배지 (GB / GBC / GBA / Mini)</string>
+    <string name="toggle_platform_badge">플랫폼 배지 (MVS / AES / CD / NGP / NGPC)</string>
     <string name="toggle_region_badge">지역 배지 (USA / EUR / JPN / RUS)</string>
     <string name="toggle_hw_badges">하드웨어 배지 (RTC / SOLAR / RUMBLE / GYRO)</string>
     <string name="toggle_ra_badge">RetroAchievements 트로피 배지</string>
@@ -277,7 +277,7 @@
     <string name="toast_rewind_empty">되감을 프레임이 없습니다</string>
     <string name="toast_solar_fmt">태양광: %d/10</string>
     <string name="overlay_title">화면, 오버레이 및 셰이더</string>
-    <string name="overlay_subtitle">GB, GBC, GBA, Neo Geo Pocket Color별 독립 프로필</string>
+    <string name="overlay_subtitle">Neo Geo MVS, AES, CD, NGP 및 NGPC용 독립 프로필</string>
     <string name="overlay_editor_btn_fmt">화면 및 버튼 편집기 (%s)</string>
     <string name="overlay_ra_shader_fmt">RetroArch .slangp 셰이더 (%s)</string>
     <string name="overlay_librashader_active">librashader 활성 (GLES3 + Vulkan)</string>
@@ -345,7 +345,7 @@
     <string name="ram_written_fmt">%2$s에 %1$d 기록됨</string>
     <string name="ram_cheat_added_fmt">치트 추가됨: %s</string>
     <string name="skin_title">콘솔 외형 (3D 스킨)</string>
-    <string name="skin_subtitle">GB, GBC, GBA, Neo Geo Pocket Color별 독립 프로필</string>
+    <string name="skin_subtitle">Neo Geo MVS, AES, CD, NGP 및 NGPC용 독립 프로필</string>
     <string name="skin_brightness_fmt">외형 밝기 (%s)</string>
     <string name="skin_none">스킨 없음 (전체 화면)</string>
     <string name="boot_initializing">STORM NEOGEO 초기화 중...</string>
@@ -529,7 +529,7 @@
     <string name="retry">다시 시도</string>
     <string name="no_roms_found">ROM을 찾을 수 없습니다</string>
     <string name="sgw_store_title">STORM GAMES WORLD</string>
-    <string name="sgw_store_subtitle">GB, GBC, GBA 카탈로그 및 번역</string>
+    <string name="sgw_store_subtitle">Neo Geo MVS / AES / CD / Pocket 카탈로그 및 번역</string>
     <string name="sgw_tab_translations">번역</string>
     <string name="sgw_tab_updates">업데이트 (%1$d)</string>
     <string name="sgw_downloading_status">ROM 다운로드 중</string>
@@ -995,8 +995,8 @@
     <string name="err_rom_dir_readonly">ROM 폴더가 읽기 전용이거나 사용할 수 없음</string>
     <string name="err_invalid_replacement_rom">교체용 ROM이 유효한 Neo Geo / CD / NGP 파일이 아닙니다</string>
     <string name="err_write_replacement_failed">교체용 ROM 쓰기 실패</string>
-    <string name="err_zip_no_rom">ZIP 압축 파일에 .gb/.gbc/.gba/.sgb ROM이 없습니다</string>
-    <string name="err_7z_no_rom">7z 압축 파일에 .gb/.gbc/.gba/.sgb ROM이 없습니다</string>
+    <string name="err_zip_no_rom">ZIP 압축 파일에 .neo/.chd/.cue/.ngp/.ngc ROM 파일이 없습니다</string>
+    <string name="err_7z_no_rom">7z 압축 파일에 .neo/.chd/.cue/.ngp/.ngc ROM 파일이 없습니다</string>
     <string name="err_rar_unsupported">이 패키지의 RAR 압축 해제는 지원되지 않습니다</string>
     <string name="err_rom_too_small_fmt">ROM 데이터가 누락되었거나 %d바이트 미만입니다</string>
     <string name="err_rom_still_archive">ROM이 압축 해제되지 않은 아카이브 상태입니다</string>
@@ -1134,7 +1134,7 @@
     <string name="update_source_github">GitHub 릴리스</string>
     <string name="use_global_setting">전역 설정 사용</string>
     <!-- 2.1.0 STORM NEOGEO 1:1 Parity -->
-    <string name="about_app_desc">플래그십 GB / GBC / GBA / Neo Geo Pocket Color 에뮬레이터</string>
+    <string name="about_app_desc">플래그십 Neo Geo MVS / AES / CD / Pocket 에뮬레이터</string>
     <string name="about_cat_credits">크레딧 및 감사의 글</string>
     <string name="about_device_info_title">기기 및 하드웨어</string>
     <string name="about_version_title">버전</string>

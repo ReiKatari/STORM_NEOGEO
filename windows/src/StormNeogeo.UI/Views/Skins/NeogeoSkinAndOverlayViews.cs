@@ -52,12 +52,12 @@ public class NeogeoSkinAndOverlayViews : Grid
         _tabsRow = new WrapPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         _tabsRow.Children.Add(BitmapHelper.CreateIconDropdown(
         [
-            new(0, StormPlatform.Gb.GetDisplayName(), "ic_plat_gb"),
-            new(4, StormPlatform.Sgb.GetDisplayName(), "ic_plat_sgb"),
-            new(5, StormPlatform.AnaloguePocket.GetDisplayName(), "ic_plat_analogue_pocket"),
-            new(1, StormPlatform.Gbc.GetDisplayName(), "ic_plat_gbc"),
-            new(2, StormPlatform.Gba.GetDisplayName(), "ic_plat_gba"),
-            new(3, StormPlatform.PokemonMini.GetDisplayName(), "ic_plat_neogeo_family"),
+            new(0, StormPlatform.Gb.GetDisplayName(), "ic_plat_neogeo_mvs"),
+            new(4, StormPlatform.Sgb.GetDisplayName(), "ic_plat_neogeo_aes"),
+            new(5, StormPlatform.AnaloguePocket.GetDisplayName(), "ic_plat_neogeo_x"),
+            new(1, StormPlatform.Gbc.GetDisplayName(), "ic_plat_neogeo_cd"),
+            new(2, StormPlatform.Gba.GetDisplayName(), "ic_plat_ngp"),
+            new(3, StormPlatform.PokemonMini.GetDisplayName(), "ic_plat_ngpc"),
         ], _selectedSystemTab, idx =>
         {
             _selectedSystemTab = idx;

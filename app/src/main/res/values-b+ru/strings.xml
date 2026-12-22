@@ -69,7 +69,7 @@
     <string name="set_controls_title">Управление и геймпады</string>
     <string name="set_controls_summary">Размер экранов, 3D-скины, оверлеи отдельно для 6 консолей и геймпад</string>
     <string name="set_multiplayer_title">Мультиплеер и Link Cable</string>
-    <string name="set_multiplayer_summary">LAN/Wi-Fi кабель (2P-4P), GBA Wireless RFU, ИК, Dolphin JoyBus, GB Printer</string>
+    <string name="set_multiplayer_summary">Сетевая игра LAN/Wi-Fi (2P), rollback и слоты контроллеров</string>
     <string name="set_ra_title">RetroAchievements</string>
     <string name="set_library_title">Папки и список игр</string>
     <string name="set_library_summary">Раздельное включение обложек Libretro/RA и бейджей (выключено по умолчанию)</string>
@@ -83,7 +83,7 @@
     <string name="toggle_libretro_covers_sub">Официальные обложки из базы 9132 игр Neo Geo / CD / NGP (GitHub + jsDelivr)</string>
     <string name="toggle_ra_covers">Бейджи RetroAchievements</string>
     <string name="toggle_ra_covers_sub">Загружать официальные бейджи с RetroAchievements по хешу ROM</string>
-    <string name="toggle_platform_badge">Бейдж платформы (GB / GBC / GBA / Mini)</string>
+    <string name="toggle_platform_badge">Бейдж платформы (MVS / AES / CD / NGP / NGPC)</string>
     <string name="toggle_region_badge">Бейдж региона (USA / EUR / JPN / RUS)</string>
     <string name="toggle_hw_badges">Аппаратные бейджи (RTC / SOLAR / RUMBLE / GYRO)</string>
     <string name="toggle_ra_badge">Бейдж RetroAchievements (кубок)</string>
@@ -277,7 +277,7 @@
     <string name="toast_rewind_empty">Нет кадров для перемотки</string>
     <string name="toast_solar_fmt">Солнце: %d/10</string>
     <string name="overlay_title">Экран, оверлей и шейдеры</string>
-    <string name="overlay_subtitle">Независимые профили для GB, GBC, GBA и Neo Geo Pocket Color</string>
+    <string name="overlay_subtitle">Независимые профили для Neo Geo MVS, AES, CD, NGP и NGPC</string>
     <string name="overlay_editor_btn_fmt">Редактор экрана и кнопок (%s)</string>
     <string name="overlay_ra_shader_fmt">Шейдер RetroArch .slangp (%s)</string>
     <string name="overlay_librashader_active">librashader активен (GLES3 + Vulkan)</string>
@@ -345,7 +345,7 @@
     <string name="ram_written_fmt">Записано %1$d по адресу %2$s</string>
     <string name="ram_cheat_added_fmt">Добавлен чит: %s</string>
     <string name="skin_title">Корпус консоли (3D-скин)</string>
-    <string name="skin_subtitle">Независимые профили для GB, GBC, GBA и Neo Geo Pocket Color</string>
+    <string name="skin_subtitle">Независимые профили для Neo Geo MVS, AES, CD, NGP и NGPC</string>
     <string name="skin_brightness_fmt">Яркость корпуса (%s)</string>
     <string name="skin_none">Без корпуса (Полный экран)</string>
     <string name="boot_initializing">Инициализация STORM NEOGEO...</string>
@@ -529,7 +529,7 @@
     <string name="retry">Повторить</string>
     <string name="no_roms_found">Игры не найдены</string>
     <string name="sgw_store_title">STORM GAMES WORLD</string>
-    <string name="sgw_store_subtitle">Каталог игр GB / GBC / GBA и русификации</string>
+    <string name="sgw_store_subtitle">Каталог игр Neo Geo MVS / AES / CD / Pocket и русификации</string>
     <string name="sgw_tab_translations">Переводы</string>
     <string name="sgw_tab_updates">Обновления (%1$d)</string>
     <string name="sgw_downloading_status">Скачивание ROM</string>
@@ -995,8 +995,8 @@
     <string name="err_rom_dir_readonly">Папка ROM доступна только для чтения или недоступна</string>
     <string name="err_invalid_replacement_rom">Заменяющий ROM не является корректным файлом Neo Geo / CD / NGP</string>
     <string name="err_write_replacement_failed">Не удалось записать обновлённый ROM</string>
-    <string name="err_zip_no_rom">В ZIP-архиве не найден файл .gb/.gbc/.gba/.sgb</string>
-    <string name="err_7z_no_rom">В 7z-архиве не найден файл .gb/.gbc/.gba/.sgb</string>
+    <string name="err_zip_no_rom">В ZIP-архиве не найден файл .neo/.chd/.cue/.ngp/.ngc</string>
+    <string name="err_7z_no_rom">В 7z-архиве не найден файл .neo/.chd/.cue/.ngp/.ngc</string>
     <string name="err_rar_unsupported">Распаковка RAR-архивов не поддерживается для этого пакета</string>
     <string name="err_rom_too_small_fmt">Образ ROM повреждён или меньше %d байт</string>
     <string name="err_rom_still_archive">Скачанный файл остался нераспакованным архивом</string>
@@ -1134,7 +1134,7 @@
     <string name="update_source_github">Релизы GitHub</string>
     <string name="use_global_setting">Как в общих настройках</string>
     <!-- 2.1.0 STORM NEOGEO 1:1 Parity -->
-    <string name="about_app_desc">Флагманский эмулятор GB / GBC / GBA / Neo Geo Pocket Color</string>
+    <string name="about_app_desc">Флагманский эмулятор Neo Geo MVS / AES / CD / Pocket</string>
     <string name="about_cat_credits">Благодарности авторам</string>
     <string name="about_device_info_title">Устройство и оборудование</string>
     <string name="about_version_title">Версия</string>

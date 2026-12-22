@@ -354,7 +354,7 @@ object SgwApiClient {
                     when (name) {
                         "SNK Neo Geo MVS" -> { resolvedPlatformIds[SgwPlatform.GB] = id; resolvedIdToPlatform[id] = SgwPlatform.GB }
                         "SNK Neo Geo AES" -> { resolvedPlatformIds[SgwPlatform.SGB] = id; resolvedIdToPlatform[id] = SgwPlatform.SGB }
-                        "Analogue Pocket" -> { resolvedPlatformIds[SgwPlatform.ANALOGUE_POCKET] = id; resolvedIdToPlatform[id] = SgwPlatform.ANALOGUE_POCKET }
+                        "SNK Neo Geo X" -> { resolvedPlatformIds[SgwPlatform.ANALOGUE_POCKET] = id; resolvedIdToPlatform[id] = SgwPlatform.ANALOGUE_POCKET }
                         "SNK Neo Geo CD" -> { resolvedPlatformIds[SgwPlatform.GBC] = id; resolvedIdToPlatform[id] = SgwPlatform.GBC }
                         "SNK Neo Geo Pocket" -> { resolvedPlatformIds[SgwPlatform.GBA] = id; resolvedIdToPlatform[id] = SgwPlatform.GBA }
                         "SNK Neo Geo Pocket Color" -> { resolvedPlatformIds[SgwPlatform.POKEMON_MINI] = id; resolvedIdToPlatform[id] = SgwPlatform.POKEMON_MINI }
@@ -1063,12 +1063,14 @@ object SgwApiClient {
     private fun inferFilenameFromUrl(url: String, entry: SgwGameEntry): String {
         val tail = url.substringBefore('?').substringAfterLast('/').trim()
         if (
-            tail.endsWith(".gb", true) ||
-            tail.endsWith(".gbc", true) ||
-            tail.endsWith(".gba", true) ||
-            tail.endsWith(".sgb", true) ||
-            tail.endsWith(".min", true) ||
-            tail.endsWith(".pocket", true) ||
+            tail.endsWith(".neo", true) ||
+            tail.endsWith(".chd", true) ||
+            tail.endsWith(".cue", true) ||
+            tail.endsWith(".iso", true) ||
+            tail.endsWith(".ngp", true) ||
+            tail.endsWith(".ngc", true) ||
+            tail.endsWith(".ngpc", true) ||
+            tail.endsWith(".npc", true) ||
             tail.endsWith(".zip", true) ||
             tail.endsWith(".7z", true)
         ) {
@@ -1080,10 +1082,10 @@ object SgwApiClient {
         }
         val safeBase = entry.title.replace(Regex("""[\\/:*?"<>|]"""), "_").trim().ifBlank { "game_${entry.id}" }
         val ext = when (entry.platform) {
-            SgwPlatform.GB, SgwPlatform.SGB, SgwPlatform.ANALOGUE_POCKET -> "gb"
-            SgwPlatform.GBC -> "gbc"
-            SgwPlatform.GBA -> "gba"
-            SgwPlatform.POKEMON_MINI -> "min"
+            SgwPlatform.GB, SgwPlatform.SGB, SgwPlatform.ANALOGUE_POCKET -> "neo"
+            SgwPlatform.GBC -> "chd"
+            SgwPlatform.GBA -> "ngp"
+            SgwPlatform.POKEMON_MINI -> "ngc"
         }
         return "$safeBase.$ext"
     }
