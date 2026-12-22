@@ -189,6 +189,7 @@ struct LibretroApi {
     void (*set_audio_sample_batch)(retro_audio_sample_batch_t) = nullptr;
     void (*set_input_poll)(retro_input_poll_t) = nullptr;
     void (*set_input_state)(retro_input_state_t) = nullptr;
+    void (*set_controller_port_device)(unsigned, unsigned) = nullptr;
     void (*cheat_reset)(void) = nullptr;
     void (*cheat_set)(unsigned, bool, const char*) = nullptr;
 
@@ -221,6 +222,7 @@ struct LibretroApi {
         set_audio_sample_batch = reinterpret_cast<decltype(set_audio_sample_batch)>(sym_lib(handle, "retro_set_audio_sample_batch"));
         set_input_poll = reinterpret_cast<decltype(set_input_poll)>(sym_lib(handle, "retro_set_input_poll"));
         set_input_state = reinterpret_cast<decltype(set_input_state)>(sym_lib(handle, "retro_set_input_state"));
+        set_controller_port_device = reinterpret_cast<decltype(set_controller_port_device)>(sym_lib(handle, "retro_set_controller_port_device"));
         cheat_reset = reinterpret_cast<decltype(cheat_reset)>(sym_lib(handle, "retro_cheat_reset"));
         cheat_set = reinterpret_cast<decltype(cheat_set)>(sym_lib(handle, "retro_cheat_set"));
         if (!init || !run || !load_game || !set_environment || !set_video_refresh || !set_input_poll || !set_input_state) {
@@ -479,11 +481,28 @@ static int16_t RETRO_CALLCONV cb_input_state(unsigned port, unsigned device, uns
     StormNeogeoContext* ctx = tls_ctx;
     if (!ctx || port >= 4 || device != RETRO_DEVICE_JOYPAD) return 0;
     const uint32_t m = ctx->player_keys[port];
+    // Geolith, NeoCD, and mednafen_ngp all follow Neo Geo libretro mapping:
+    // JOYPAD_B = A, JOYPAD_A = B, JOYPAD_Y = C, JOYPAD_X = D.
+    if (id == RETRO_DEVICE_ID_JOYPAD_MASK) {
+        int16_t bits = 0;
+        if (m & STORM_KEY_A)      bits |= (1 << RETRO_DEVICE_ID_JOYPAD_B);
+        if (m & STORM_KEY_B)      bits |= (1 << RETRO_DEVICE_ID_JOYPAD_A);
+        if (m & STORM_KEY_C)      bits |= (1 << RETRO_DEVICE_ID_JOYPAD_Y);
+        if (m & STORM_KEY_L)      bits |= (1 << RETRO_DEVICE_ID_JOYPAD_X) | (1 << RETRO_DEVICE_ID_JOYPAD_L);
+        if (m & STORM_KEY_R)      bits |= (1 << RETRO_DEVICE_ID_JOYPAD_R);
+        if (m & STORM_KEY_SELECT) bits |= (1 << RETRO_DEVICE_ID_JOYPAD_SELECT);
+        if (m & STORM_KEY_START)  bits |= (1 << RETRO_DEVICE_ID_JOYPAD_START);
+        if (m & STORM_KEY_UP)     bits |= (1 << RETRO_DEVICE_ID_JOYPAD_UP);
+        if (m & STORM_KEY_DOWN)   bits |= (1 << RETRO_DEVICE_ID_JOYPAD_DOWN);
+        if (m & STORM_KEY_LEFT)   bits |= (1 << RETRO_DEVICE_ID_JOYPAD_LEFT);
+        if (m & STORM_KEY_RIGHT)  bits |= (1 << RETRO_DEVICE_ID_JOYPAD_RIGHT);
+        return bits;
+    }
     switch (id) {
-        case RETRO_DEVICE_ID_JOYPAD_A:      return (m & STORM_KEY_A) ? 1 : 0;
-        case RETRO_DEVICE_ID_JOYPAD_B:      return (m & STORM_KEY_B) ? 1 : 0;
-        case RETRO_DEVICE_ID_JOYPAD_X:      return (m & STORM_KEY_C) ? 1 : 0;
-        case RETRO_DEVICE_ID_JOYPAD_Y:      return (m & STORM_KEY_L) ? 1 : 0;
+        case RETRO_DEVICE_ID_JOYPAD_B:      return (m & STORM_KEY_A) ? 1 : 0;
+        case RETRO_DEVICE_ID_JOYPAD_A:      return (m & STORM_KEY_B) ? 1 : 0;
+        case RETRO_DEVICE_ID_JOYPAD_Y:      return (m & STORM_KEY_C) ? 1 : 0;
+        case RETRO_DEVICE_ID_JOYPAD_X:      return (m & STORM_KEY_L) ? 1 : 0;
         case RETRO_DEVICE_ID_JOYPAD_L:      return (m & STORM_KEY_L) ? 1 : 0;
         case RETRO_DEVICE_ID_JOYPAD_R:      return (m & STORM_KEY_R) ? 1 : 0;
         case RETRO_DEVICE_ID_JOYPAD_SELECT: return (m & STORM_KEY_SELECT) ? 1 : 0;
@@ -634,6 +653,10 @@ static int load_via_libretro(StormNeogeoContext* ctx, const char* path, const vo
         tls_ctx = nullptr;
         ctx->unload();
         return -4;
+    }
+    if (ctx->api.set_controller_port_device) {
+        ctx->api.set_controller_port_device(0, RETRO_DEVICE_JOYPAD);
+        ctx->api.set_controller_port_device(1, RETRO_DEVICE_JOYPAD);
     }
     if (ctx->api.get_system_av_info) {
         struct retro_system_av_info av{};
@@ -916,7 +939,24 @@ STORM_NEOGEO_API int storm_neogeo_cheat_add(StormNeogeoContext* ctx, const char*
     if (!ctx || !code) return -1;
     if (ctx->hardcore) return STORM_ERR_HARDCORE_BLOCKED;
     std::lock_guard<std::recursive_mutex> lk(ctx->mutex);
-    if (ctx->api.cheat_set) ctx->api.cheat_set(ctx->cheat_idx++, enabled != 0, code);
+    if (ctx->api.cheat_set) {
+        std::string raw(code);
+        size_t pos = 0;
+        while (pos <= raw.size()) {
+            size_t end = raw.find('\n', pos);
+            if (end == std::string::npos) end = raw.size();
+            std::string line = raw.substr(pos, end - pos);
+            while (!line.empty() && (line.back() == '\r' || line.back() == ' ' || line.back() == '\t')) line.pop_back();
+            size_t start = 0;
+            while (start < line.size() && (line[start] == ' ' || line[start] == '\t')) ++start;
+            if (start < line.size()) {
+                std::string clean = line.substr(start);
+                ctx->api.cheat_set(ctx->cheat_idx++, enabled != 0, clean.c_str());
+            }
+            if (end == raw.size()) break;
+            pos = end + 1;
+        }
+    }
     return 0;
 }
 

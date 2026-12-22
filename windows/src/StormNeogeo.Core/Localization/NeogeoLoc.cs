@@ -13,7 +13,7 @@ public sealed record NeogeoLanguageInfo(string Code, string NativeName, string E
 /// </summary>
 public static class NeogeoLoc
 {
-    public const string AppVersion = "1.0.4";
+    public const string AppVersion = "1.0.5";
 
     public static event Action<string>? LanguageChanged;
 
@@ -461,6 +461,7 @@ public static class NeogeoLoc
             ["CheatNamePlaceholder"] = "Название чита",
             ["CheatCodePlaceholder"] = "Код (GameShark, ActionReplay или GameGenie)",
             ["BtnAddCheatCode"] = "Добавить чит-код",
+            ["BtnAddToCheatCode"] = "Добавить к коду",
             ["BootInitCore"] = "Инициализация ядра и 3D-корпуса...",
             ["BootCoreSkipHintFmt"] = "Ядро: {0} | 59.73 Гц | Нажмите для пропуска",
             ["SkinNoneUpper"] = "БЕЗ КОРПУСА",
@@ -1402,6 +1403,7 @@ public static class NeogeoLoc
             ["CheatNamePlaceholder"] = "Cheat Name",
             ["CheatCodePlaceholder"] = "Code (GameShark, ActionReplay or GameGenie)",
             ["BtnAddCheatCode"] = "Add Cheat Code",
+            ["BtnAddToCheatCode"] = "Add to code",
             ["BootInitCore"] = "Initializing core and 3D skin...",
             ["BootCoreSkipHintFmt"] = "Core: {0} | 59.73 Hz | Click to skip",
             ["SkinNoneUpper"] = "NO SKIN",
@@ -2343,6 +2345,7 @@ public static class NeogeoLoc
             ["CheatNamePlaceholder"] = "Cheat-Name",
             ["CheatCodePlaceholder"] = "Code (GameShark, ActionReplay oder GameGenie)",
             ["BtnAddCheatCode"] = "Cheat-Code hinzufügen",
+            ["BtnAddToCheatCode"] = "Zum Code hinzufügen",
             ["BootInitCore"] = "Kern und 3D-Skin werden initialisiert...",
             ["BootCoreSkipHintFmt"] = "Kern: {0} | 59.73 Hz | Zum Überspringen klicken",
             ["SkinNoneUpper"] = "OHNE SKIN",
@@ -3284,6 +3287,7 @@ public static class NeogeoLoc
             ["CheatNamePlaceholder"] = "Nom du code",
             ["CheatCodePlaceholder"] = "Code (GameShark, ActionReplay ou GameGenie)",
             ["BtnAddCheatCode"] = "Ajouter un code",
+            ["BtnAddToCheatCode"] = "Ajouter au code",
             ["BootInitCore"] = "Initialisation du cœur et habillage 3D...",
             ["BootCoreSkipHintFmt"] = "Cœur : {0} | 59.73 Hz | Cliquer pour passer",
             ["SkinNoneUpper"] = "SANS HABILLAGE",
@@ -4225,6 +4229,7 @@ public static class NeogeoLoc
             ["CheatNamePlaceholder"] = "Nombre del truco",
             ["CheatCodePlaceholder"] = "Código (GameShark, ActionReplay o GameGenie)",
             ["BtnAddCheatCode"] = "Añadir código",
+            ["BtnAddToCheatCode"] = "Añadir al código",
             ["BootInitCore"] = "Inicializando núcleo y carcasa 3D...",
             ["BootCoreSkipHintFmt"] = "Núcleo: {0} | 59.73 Hz | Clic para omitir",
             ["SkinNoneUpper"] = "SIN CARCASA",
@@ -5166,6 +5171,7 @@ public static class NeogeoLoc
             ["CheatNamePlaceholder"] = "Nome trucco",
             ["CheatCodePlaceholder"] = "Codice (GameShark, ActionReplay o GameGenie)",
             ["BtnAddCheatCode"] = "Aggiungi trucco",
+            ["BtnAddToCheatCode"] = "Aggiungi al codice",
             ["BootInitCore"] = "Inizializzazione core e skin 3D...",
             ["BootCoreSkipHintFmt"] = "Core: {0} | 59.73 Hz | Clic per saltare",
             ["SkinNoneUpper"] = "SENZA SKIN",
@@ -6107,6 +6113,7 @@ public static class NeogeoLoc
             ["CheatNamePlaceholder"] = "Nome da trapaça",
             ["CheatCodePlaceholder"] = "Código (GameShark, ActionReplay ou GameGenie)",
             ["BtnAddCheatCode"] = "Adicionar código",
+            ["BtnAddToCheatCode"] = "Adicionar ao código",
             ["BootInitCore"] = "Inicializando núcleo e skin 3D...",
             ["BootCoreSkipHintFmt"] = "Núcleo: {0} | 59.73 Hz | Clique para pular",
             ["SkinNoneUpper"] = "SEM SKIN",
@@ -7048,6 +7055,7 @@ public static class NeogeoLoc
             ["CheatNamePlaceholder"] = "チート名",
             ["CheatCodePlaceholder"] = "コード (GameShark / ActionReplay / GameGenie)",
             ["BtnAddCheatCode"] = "チートを追加",
+            ["BtnAddToCheatCode"] = "コードに追加",
             ["BootInitCore"] = "コアと 3D スキンを初期化中...",
             ["BootCoreSkipHintFmt"] = "コア: {0} | 59.73 Hz | クリックでスキップ",
             ["SkinNoneUpper"] = "スキンなし",
@@ -7989,6 +7997,7 @@ public static class NeogeoLoc
             ["CheatNamePlaceholder"] = "金手指名称",
             ["CheatCodePlaceholder"] = "代码 (GameShark / ActionReplay / GameGenie)",
             ["BtnAddCheatCode"] = "添加金手指代码",
+            ["BtnAddToCheatCode"] = "添加到代码",
             ["BootInitCore"] = "正在初始化核心与 3D 外壳...",
             ["BootCoreSkipHintFmt"] = "核心: {0} | 59.73 Hz | 点击跳过",
             ["SkinNoneUpper"] = "无外壳",
@@ -8930,6 +8939,7 @@ public static class NeogeoLoc
             ["CheatNamePlaceholder"] = "치트 이름",
             ["CheatCodePlaceholder"] = "코드 (GameShark / ActionReplay / GameGenie)",
             ["BtnAddCheatCode"] = "치트 코드 추가",
+            ["BtnAddToCheatCode"] = "코드에 추가",
             ["BootInitCore"] = "코어 및 3D 스킨 초기화 중...",
             ["BootCoreSkipHintFmt"] = "코어: {0} | 59.73 Hz | 클릭하여 건너뛰기",
             ["SkinNoneUpper"] = "스킨 없음",
@@ -9871,6 +9881,7 @@ public static class NeogeoLoc
             ["CheatNamePlaceholder"] = "चीट का नाम",
             ["CheatCodePlaceholder"] = "कोड (GameShark, ActionReplay या GameGenie)",
             ["BtnAddCheatCode"] = "चीट कोड जोड़ें",
+            ["BtnAddToCheatCode"] = "कोड में जोड़ें",
             ["BootInitCore"] = "कोर और 3D स्किन प्रारंभ हो रहा है...",
             ["BootCoreSkipHintFmt"] = "कोर: {0} | 59.73 Hz | छोड़ने के लिए क्लिक करें",
             ["SkinNoneUpper"] = "कोई स्किन नहीं",
@@ -10812,6 +10823,7 @@ public static class NeogeoLoc
             ["CheatNamePlaceholder"] = "Cheat Name",
             ["CheatCodePlaceholder"] = "Code (GameShark, ActionReplay or GameGenie)",
             ["BtnAddCheatCode"] = "Add Cheat Code",
+            ["BtnAddToCheatCode"] = "Tambah ke kode",
             ["BootInitCore"] = "Initializing core and 3D skin...",
             ["BootCoreSkipHintFmt"] = "Core: {0} | 59.73 Hz | Click to skip",
             ["SkinNoneUpper"] = "NO SKIN",

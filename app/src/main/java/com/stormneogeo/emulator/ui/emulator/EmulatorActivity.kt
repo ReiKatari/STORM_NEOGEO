@@ -954,7 +954,7 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
                 val displayMode = overlayProf.shaderOverlay
                 val ghosting = if (isThermalThrottled.get()) 0f else cfg.lcdGhosting / 100f
                 val ccStrength = if (cfg.colorCorrectionMode == NativeCore.CC_DISABLED) 0f else 1f
-                val isGray = activeSystem == ConsoleSystem.GB
+                val isGray = false
                 val intScale = cfg.aspectMode == 1
                 NativeCore.nativeGlesRender(
                     h, glVpX, glVpY, glVpW, glVpH,
@@ -1112,7 +1112,7 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
         val displayMode = overlayProf.shaderOverlay
         val ghosting = if (isThermalThrottled.get()) 0f else cfg.lcdGhosting / 100f
         val ccStrength = if (cfg.colorCorrectionMode == NativeCore.CC_DISABLED) 0f else 1f
-        val isGray = activeSystem == ConsoleSystem.GB
+        val isGray = false
         val intScale = cfg.aspectMode == 1
         var rendered = true
         vkLock.withLock {

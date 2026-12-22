@@ -195,9 +195,8 @@ public sealed class CatalogView : Grid
         _chipsPanel.Children.Add(_sourceCombo);
         _regionCombo = CreateCatalogRegionCombo();
         _chipsPanel.Children.Add(_regionCombo);
-        AddFilterChip(CatalogFilterKind.All, AuroraIconKind.WifiGlobe, NeogeoLoc.T("CatalogFilterAll"), Color.Parse("#10B981"));
-        AddFilterChip(CatalogFilterKind.Translations, AuroraIconKind.AiTranslatorSpark, NeogeoLoc.T("CatalogFilterTranslations"), Color.Parse("#EC4899"));
-        AddFilterChip(CatalogFilterKind.Updates, AuroraIconKind.UpdateRocket, string.Format(CultureInfo.InvariantCulture, NeogeoLoc.T("CatalogFilterUpdatesFmt"), 0), Color.Parse("#10B981"));
+        AddFilterChip(CatalogFilterKind.All, AuroraIconKind.WifiGlobe, NeogeoLoc.T("FilterAllPlatforms"), Color.Parse("#10B981"));
+        // B27 E323: Translations/Updates moved out of platform row into Source dropdown / header badge
         Children.Add(_chipsPanel);
         Grid.SetRow(_chipsPanel, 1);
 
@@ -583,7 +582,7 @@ public sealed class CatalogView : Grid
             chip.IsVisible = true;
             label.Text = kind switch
             {
-                CatalogFilterKind.All => $"{NeogeoLoc.T("CatalogFilterAll")} ({allCount})",
+                CatalogFilterKind.All => NeogeoLoc.T("FilterAllPlatforms"),
                 CatalogFilterKind.Gb => $"SNK Neo Geo MVS ({gbCount})",
                 CatalogFilterKind.Sgb => $"SNK Neo Geo AES ({sgbCount})",
                 CatalogFilterKind.AnaloguePocket => $"SNK Neo Geo X ({pocketCount})",

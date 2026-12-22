@@ -55,7 +55,7 @@ static bool test_stereo_panorama_e319() {
 }
 
 int main() {
-    assert(std::strcmp(storm_neogeo_version(), "1.0.4") == 0);
+    assert(std::strcmp(storm_neogeo_version(), "1.0.5") == 0);
     StormNeogeoContext* ctx = storm_neogeo_create();
     assert(ctx != nullptr);
 
@@ -78,6 +78,6 @@ int main() {
     assert(test_stereo_panorama_e319());
 
     storm_neogeo_destroy(ctx);
-    std::printf("STORM NEOGEO 1.0.4 smoke test PASS\n");
+    std::printf("STORM NEOGEO 1.0.5 smoke test PASS\n");
     return 0;
 }

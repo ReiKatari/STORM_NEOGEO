@@ -534,50 +534,43 @@ fun StormGamesWorldScreen(
                 }
             }
 
-            // Platform Dropdown (with left icons) + Translations & Updates pills
-            val allPlatLabel = stringResource(R.string.filter_all_platforms)
+            // Platform Dropdown (with left icons, no Translations/Updates pills)
             val gbLabel = stringResource(R.string.sgw_tab_gb)
             val gbcLabel = stringResource(R.string.sgw_tab_gbc)
             val gbaLabel = stringResource(R.string.sgw_tab_gba)
             val pmLabel = stringResource(R.string.sgw_tab_neogeo_family)
-            val platformDropdownItems = remember(
-                allPlatLabel, gbLabel, gbcLabel, gbaLabel, pmLabel,
-                allCatalogEntries.size, snapshot.gbGames.size, snapshot.gbcGames.size,
-                snapshot.gbaGames.size, snapshot.pokemonMiniGames.size,
-            ) {
-                listOf(
-                    com.stormneogeo.emulator.ui.common.StormDropdownItem(
-                        value = SgwStoreTab.ALL,
-                        label = allPlatLabel,
-                        iconRes = R.drawable.ic_plat_all,
-                        badge = "${allCatalogEntries.size}",
-                    ),
-                    com.stormneogeo.emulator.ui.common.StormDropdownItem(
-                        value = SgwStoreTab.GB,
-                        label = gbLabel,
-                        iconRes = R.drawable.ic_plat_neogeo_mvs,
-                        badge = "${snapshot.gbGames.size}",
-                    ),
-                    com.stormneogeo.emulator.ui.common.StormDropdownItem(
-                        value = SgwStoreTab.GBC,
-                        label = gbcLabel,
-                        iconRes = R.drawable.ic_plat_neogeo_cd,
-                        badge = "${snapshot.gbcGames.size}",
-                    ),
-                    com.stormneogeo.emulator.ui.common.StormDropdownItem(
-                        value = SgwStoreTab.GBA,
-                        label = gbaLabel,
-                        iconRes = R.drawable.ic_plat_ngp,
-                        badge = "${snapshot.gbaGames.size}",
-                    ),
-                    com.stormneogeo.emulator.ui.common.StormDropdownItem(
-                        value = SgwStoreTab.POKEMON_MINI,
-                        label = pmLabel,
-                        iconRes = R.drawable.ic_plat_ngpc,
-                        badge = "${snapshot.pokemonMiniGames.size}",
-                    ),
-                )
-            }
+            val platformDropdownItems = listOf(
+                com.stormneogeo.emulator.ui.common.StormDropdownItem(
+                    value = SgwStoreTab.ALL,
+                    label = stringResource(R.string.filter_all_platforms),
+                    iconRes = R.drawable.ic_plat_all,
+                    badge = "${allCatalogEntries.size}",
+                ),
+                com.stormneogeo.emulator.ui.common.StormDropdownItem(
+                    value = SgwStoreTab.GB,
+                    label = gbLabel,
+                    iconRes = R.drawable.ic_plat_neogeo_mvs,
+                    badge = "${snapshot.gbGames.size}",
+                ),
+                com.stormneogeo.emulator.ui.common.StormDropdownItem(
+                    value = SgwStoreTab.GBC,
+                    label = gbcLabel,
+                    iconRes = R.drawable.ic_plat_neogeo_cd,
+                    badge = "${snapshot.gbcGames.size}",
+                ),
+                com.stormneogeo.emulator.ui.common.StormDropdownItem(
+                    value = SgwStoreTab.GBA,
+                    label = gbaLabel,
+                    iconRes = R.drawable.ic_plat_ngp,
+                    badge = "${snapshot.gbaGames.size}",
+                ),
+                com.stormneogeo.emulator.ui.common.StormDropdownItem(
+                    value = SgwStoreTab.POKEMON_MINI,
+                    label = pmLabel,
+                    iconRes = R.drawable.ic_plat_ngpc,
+                    badge = "${snapshot.pokemonMiniGames.size}",
+                ),
+            )
             val dropdownSelectedTab = if (selectedTab in listOf(SgwStoreTab.ALL, SgwStoreTab.GB, SgwStoreTab.GBC, SgwStoreTab.GBA, SgwStoreTab.POKEMON_MINI)) {
                 selectedTab
             } else {
