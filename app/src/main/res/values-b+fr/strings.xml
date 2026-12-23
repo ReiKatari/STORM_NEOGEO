@@ -237,7 +237,7 @@
     <string name="update_latest">Vous avez la dernière version %s</string>
     <string name="update_available_fmt">Mise à jour disponible : %s</string>
     <string name="update_dialog_title">Mise à jour disponible</string>
-    <string name="update_dialog_size_mb_fmt">%.1f Mo</string>
+    <string name="update_dialog_size_mb_fmt">%1$.1f Mo</string>
     <string name="update_now">Mettre à jour</string>
     <string name="update_skip">Ignorer</string>
     <string name="update_install">Installer la mise à jour</string>
@@ -826,7 +826,7 @@
     <string name="skin_gbasp_pearl_blue">GBA SP Bleu perle Neo Geo CRT</string>
     <string name="skin_gbasp_nes_classic">GBA SP NES Classique</string>
     <string name="skin_gbasp_zelda_gold">GBA SP Triforce Or</string>
-    <string name="skin_gbm_famicom">GB Micro Famicom 20th</string>
+    <string name="skin_gbm_famicom">GB Micro Famicom 20e</string>
     <string name="skin_gbm_silver">GB Micro Argent classique</string>
     <string name="skin_gba_storm_aurora">STORM AURORA GBA</string>
     <string name="btn_style_dmg_magenta">DMG Magenta</string>

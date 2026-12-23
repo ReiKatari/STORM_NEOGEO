@@ -237,7 +237,7 @@
     <string name="update_latest">Tienes la última versión %s</string>
     <string name="update_available_fmt">Actualización disponible: %s</string>
     <string name="update_dialog_title">Actualización disponible</string>
-    <string name="update_dialog_size_mb_fmt">%.1f MB tamaño</string>
+    <string name="update_dialog_size_mb_fmt">%1$.1f MB tamaño</string>
     <string name="update_now">Actualizar</string>
     <string name="update_skip">Omitir</string>
     <string name="update_install">Instalar actualización</string>
@@ -826,7 +826,7 @@
     <string name="skin_gbasp_pearl_blue">GBA SP Azul perla Neo Geo CRT</string>
     <string name="skin_gbasp_nes_classic">GBA SP NES Clásico</string>
     <string name="skin_gbasp_zelda_gold">GBA SP Triforce Oro</string>
-    <string name="skin_gbm_famicom">GB Micro Famicom 20th</string>
+    <string name="skin_gbm_famicom">GB Micro Famicom 20.º Aniv.</string>
     <string name="skin_gbm_silver">GB Micro Plata clásico</string>
     <string name="skin_gba_storm_aurora">STORM AURORA GBA</string>
     <string name="btn_style_dmg_magenta">DMG Magenta</string>
@@ -1028,7 +1028,7 @@
     <string name="aud_latency_ms_fmt">%d ms (latencia)</string>
     <string name="aud_latency_title">Latencia de audio</string>
     <string name="aud_mute_ff">Silenciar en avance rápido</string>
-    <string name="bios_min_label">BIOS Neo Geo Pocket Color</string>
+    <string name="bios_min_label">BIOS de Neo Geo Pocket Color</string>
     <string name="bios_min_optional">Opcional (si no se elige uno, se usa automáticamente el FreeBIOS integrado)</string>
     <string name="btn_style_gbs_studio_cyan">GBS Cian Studio</string>
     <string name="btn_style_pm_chikorita_leaf">PM Hoja Chikorita</string>

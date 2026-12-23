@@ -237,7 +237,7 @@
     <string name="update_latest">已是最新版本 %s</string>
     <string name="update_available_fmt">有可用更新: %s</string>
     <string name="update_dialog_title">发现新版本</string>
-    <string name="update_dialog_size_mb_fmt">大小 %.1f MB</string>
+    <string name="update_dialog_size_mb_fmt">大小 %1$.1f MB</string>
     <string name="update_now">更新</string>
     <string name="update_skip">跳过此版本</string>
     <string name="update_install">安装更新</string>
@@ -1028,7 +1028,7 @@
     <string name="aud_latency_ms_fmt">%d 毫秒</string>
     <string name="aud_latency_title">音频延迟</string>
     <string name="aud_mute_ff">快进时静音</string>
-    <string name="bios_min_label">BIOS Neo Geo Pocket Color</string>
+    <string name="bios_min_label">Neo Geo Pocket Color BIOS</string>
     <string name="bios_min_optional">可选（未选择时将自动使用内置 FreeBIOS）</string>
     <string name="btn_style_gbs_studio_cyan">GBS 工作室青</string>
     <string name="btn_style_pm_chikorita_leaf">PM 菊草叶绿</string>

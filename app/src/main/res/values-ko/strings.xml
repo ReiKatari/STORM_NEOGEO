@@ -237,7 +237,7 @@
     <string name="update_latest">최신 버전 %s 입니다</string>
     <string name="update_available_fmt">업데이트 가능: %s</string>
     <string name="update_dialog_title">업데이트 가능</string>
-    <string name="update_dialog_size_mb_fmt">크기 %.1f MB</string>
+    <string name="update_dialog_size_mb_fmt">크기 %1$.1f MB</string>
     <string name="update_now">업데이트</string>
     <string name="update_skip">건너뛰기</string>
     <string name="update_install">업데이트 설치</string>
@@ -1028,7 +1028,7 @@
     <string name="aud_latency_ms_fmt">%d 밀리초</string>
     <string name="aud_latency_title">오디오 지연 시간</string>
     <string name="aud_mute_ff">빨리 감기 시 음소거</string>
-    <string name="bios_min_label">BIOS Neo Geo Pocket Color</string>
+    <string name="bios_min_label">Neo Geo Pocket Color BIOS</string>
     <string name="bios_min_optional">선택 사항 (지정하지 않으면 내장 FreeBIOS가 자동 사용됩니다)</string>
     <string name="btn_style_gbs_studio_cyan">GBS 스튜디오 시안</string>
     <string name="btn_style_pm_chikorita_leaf">PM 치코리타 리프</string>
@@ -1368,7 +1368,7 @@
     <string name="storm_compiler_mode_ultra">울트라 (STORM COMPILER 최대)</string>
     <string name="storm_compiler_mode_ultra_desc">전체 STORM COMPILER 파이프라인: FastMem + SIMD NEON/SSE2 + XOR 최적화</string>
     <string name="qbtn_screenshot">스크린샷</string>
-    <string name="about_credits_master1274_title">master1274 (4PDA)</string>
+    <string name="about_credits_master1274_title">master1274(4PDA)</string>
     <string name="about_credits_master1274_summary">소중한 테스트 기여, 상세한 버그 제보 및 UI와 성능 개선 피드백</string>
     <string name="vid_fsr_q_native">네이티브 AA (100%)</string>
     <string name="vid_fsr_q_super">슈퍼 퀄리티 (80%)</string>

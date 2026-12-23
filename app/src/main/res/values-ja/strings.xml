@@ -237,7 +237,7 @@
     <string name="update_latest">最新バージョン %s です</string>
     <string name="update_available_fmt">アップデート可能: %s</string>
     <string name="update_dialog_title">アップデート利用可能</string>
-    <string name="update_dialog_size_mb_fmt">サイズ %.1f MB</string>
+    <string name="update_dialog_size_mb_fmt">サイズ %1$.1f MB</string>
     <string name="update_now">更新</string>
     <string name="update_skip">スキップ</string>
     <string name="update_install">アップデートをインストール</string>
@@ -1028,7 +1028,7 @@
     <string name="aud_latency_ms_fmt">%d ミリ秒</string>
     <string name="aud_latency_title">音声遅延</string>
     <string name="aud_mute_ff">早送り時にミュート</string>
-    <string name="bios_min_label">BIOS Neo Geo Pocket Color</string>
+    <string name="bios_min_label">ネオジオポケットカラー BIOS</string>
     <string name="bios_min_optional">任意（未選択時は内蔵 FreeBIOS が自動的に使用されます）</string>
     <string name="btn_style_gbs_studio_cyan">GBS スタジオシアン</string>
     <string name="btn_style_pm_chikorita_leaf">PM チコリータリーフ</string>

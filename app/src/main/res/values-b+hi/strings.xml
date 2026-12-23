@@ -237,7 +237,7 @@
     <string name="update_latest">आपके पास नवीनतम संस्करण %s है</string>
     <string name="update_available_fmt">अपडेट उपलब्ध है: %s</string>
     <string name="update_dialog_title">अपडेट उपलब्ध है</string>
-    <string name="update_dialog_size_mb_fmt">%.1f एमबी</string>
+    <string name="update_dialog_size_mb_fmt">%1$.1f एमबी</string>
     <string name="update_now">अपडेट करें</string>
     <string name="update_skip">छोड़ें</string>
     <string name="update_install">अपडेट इंस्टॉल करें</string>
@@ -1364,7 +1364,7 @@
     <string name="storm_compiler_mode_ultra">अल्ट्रा (STORM COMPILER मैक्स)</string>
     <string name="storm_compiler_mode_ultra_desc">पूर्ण STORM COMPILER पाइपलाइन: FastMem + SIMD NEON/SSE2 + XOR अनुकूलन</string>
     <string name="qbtn_screenshot">स्क्रीनशॉट</string>
-    <string name="about_credits_master1274_title">master1274 (4PDA)</string>
+    <string name="about_credits_master1274_title">मास्टर1274 (4पीडीए)</string>
     <string name="about_credits_master1274_summary">मूल्यवान परीक्षण योगदान, विस्तृत बग रिपोर्ट और इंटरफ़ेस व प्रदर्शन सुधार</string>
     <string name="vid_fsr_q_native">नेटिव AA (100%)</string>
     <string name="vid_fsr_q_super">सुपर क्वालिटी (80%)</string>
