@@ -50,74 +50,204 @@ public sealed record ConsoleSkinPalette(
 /// <summary>
 /// SkiaSharp photorealistic 3D console chassis renderer for GB (12 + None), GBC (12 + None), and GBA (16 + None).
 /// Authentically renders AES-01 stripes/cutaway/vents, Pocket mirror bezel, Light EL glow, SGB SNES frame,
-/// GBC 5-color COLOR branding & IR notch, AES/MVS shoulder wings, GBA SP clamshell hinge/4 bumpers/16-hole diamond speaker,
-/// GB Micro brushed faceplate, and translucent PCB/CPU internals.
+/// Multi-color console branding & IR notch, AES/MVS shoulder wings, Studio clamshell hinge/4 bumpers/16-hole diamond speaker,
+/// Pocket Edition brushed faceplate, and translucent PCB/CPU internals.
 /// </summary>
 public static class NeogeoConsoleSkinRenderer
 {
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, SKBitmap?> s_skin3dCache = new();
+
+    private static string ResolveSkin3dFolder(StormPlatform platform) => platform switch {
+        StormPlatform.NeoGeoAes => "neogeo_aes",
+        StormPlatform.NeoGeoX => "neogeo_x",
+        StormPlatform.NeoGeoCd => "neogeo_cd",
+        StormPlatform.Ngp => "ngp",
+        StormPlatform.Ngpc => "ngpc",
+        _ => "neogeo_mvs",
+    };
+
+    private static string ResolveSkin3dStyleKey(ConsoleSkinPalette p)
+    {
+        string low = p.DisplayName.ToLowerInvariant();
+        if (low.Contains("pearl") || low.Contains("white") || low.Contains("silver")) return "pearl_white_3d";
+        if (low.Contains("blue") || low.Contains("cobalt") || low.Contains("indigo") || low.Contains("ice")) return "cobalt_matte_3d";
+        if (low.Contains("black") || low.Contains("obsidian") || low.Contains("matte") || low.Contains("onyx")) return "obsidian_3d";
+        if (low.Contains("clear") || low.Contains("atomic") || low.Contains("aurora") || low.Contains("smoke")) return "atomic_smoke_3d";
+        return "classic_3d";
+    }
+
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string?> s_skin3dManifestMap = new(StringComparer.OrdinalIgnoreCase);
+    private static volatile bool s_skin3dManifestLoaded;
+
+    private static void EnsureSkin3dManifestLoaded()
+    {
+        if (s_skin3dManifestLoaded) return;
+        s_skin3dManifestLoaded = true;
+        try
+        {
+            string manifestPath = Path.Combine(AppContext.BaseDirectory, "assets", "skins3d", "skins3d_manifest.json");
+            if (!File.Exists(manifestPath)) return;
+            using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(manifestPath));
+            var root = doc.RootElement;
+
+            void RegisterObj(System.Text.Json.JsonElement obj, string defaultPlat)
+            {
+                string plat = obj.TryGetProperty("platform", out var pEl) ? (pEl.GetString() ?? defaultPlat) : defaultPlat;
+                string style = obj.TryGetProperty("style", out var sEl) ? (sEl.GetString() ?? "") : "";
+                if (string.IsNullOrEmpty(style) && obj.TryGetProperty("id", out var idEl))
+                    style = idEl.GetString() ?? "";
+                if (string.IsNullOrEmpty(plat) || string.IsNullOrEmpty(style)) return;
+
+                string? rel = null;
+                foreach (var prop in new[] { "landscapeAssetFile", "file", "assetFile" })
+                {
+                    if (obj.TryGetProperty(prop, out var el) && !string.IsNullOrWhiteSpace(el.GetString()))
+                    {
+                        rel = el.GetString()!.Replace("skins3d/", "").TrimStart('/');
+                        break;
+                    }
+                }
+                if (rel != null) s_skin3dManifestMap[$"{plat}|{style}"] = rel;
+            }
+
+            if (root.TryGetProperty("skins", out var arr) && arr.ValueKind == System.Text.Json.JsonValueKind.Array)
+            {
+                foreach (var item in arr.EnumerateArray()) RegisterObj(item, "");
+            }
+            if (root.TryGetProperty("platforms", out var plats) && plats.ValueKind == System.Text.Json.JsonValueKind.Object)
+            {
+                foreach (var prop in plats.EnumerateObject())
+                {
+                    if (prop.Value.ValueKind != System.Text.Json.JsonValueKind.Array) continue;
+                    foreach (var item in prop.Value.EnumerateArray()) RegisterObj(item, prop.Name);
+                }
+            }
+        }
+        catch { }
+    }
+
+    private static string? TryResolveManifestSkin3dPath(string folder, string style)
+    {
+        EnsureSkin3dManifestLoaded();
+        if (s_skin3dManifestMap.TryGetValue($"{folder}|{style}", out var hit) && hit != null) return hit;
+        string shortStyle = style.Replace("_3d", "");
+        if (s_skin3dManifestMap.TryGetValue($"{folder}|{folder}_{shortStyle}", out hit) && hit != null) return hit;
+        if (s_skin3dManifestMap.TryGetValue($"{folder}|{shortStyle}", out hit) && hit != null) return hit;
+        return null;
+    }
+
+    private static SKBitmap? DecodeCappedSkinBitmap(string path, int maxDim)
+    {
+        using var stream = File.OpenRead(path);
+        using var codec = SKCodec.Create(stream);
+        if (codec == null) return SKBitmap.Decode(path);
+        var info = codec.Info;
+        int w = info.Width;
+        int h = info.Height;
+        if (w <= 0 || h <= 0) return null;
+        if (w > maxDim || h > maxDim)
+        {
+            double scale = (double)maxDim / Math.Max(w, h);
+            w = Math.Max(64, (int)Math.Round(w * scale));
+            h = Math.Max(64, (int)Math.Round(h * scale));
+        }
+        var targetInfo = new SKImageInfo(w, h, SKColorType.Bgra8888, SKAlphaType.Premul);
+        var bmp = new SKBitmap(targetInfo);
+        codec.GetPixels(targetInfo, bmp.GetPixels());
+        return bmp;
+    }
+
+    private static SKBitmap? LoadStudioSkin3dWebp(StormPlatform platform, ConsoleSkinPalette palette)
+    {
+        string folder = ResolveSkin3dFolder(platform);
+        string style = ResolveSkin3dStyleKey(palette);
+        string ck = $"{folder}/{style}";
+        return s_skin3dCache.GetOrAdd(ck, _ =>
+        {
+            string baseDir = AppContext.BaseDirectory;
+            string? manifestRel = TryResolveManifestSkin3dPath(folder, style);
+            string[] candidates =
+            [
+                manifestRel != null ? Path.Combine(baseDir, "assets", "skins3d", manifestRel) : "",
+                Path.Combine(baseDir, "assets", "skins3d", folder, style + ".webp"),
+                Path.Combine(baseDir, "assets", "skins3d", folder, $"{folder}_{style}.webp"),
+                Path.Combine(baseDir, "assets", "skins3d", folder, $"{folder}_{style.Replace("_3d", "")}.webp"),
+            ];
+            string? path = candidates.FirstOrDefault(p => !string.IsNullOrEmpty(p) && File.Exists(p));
+            if (path == null)
+            {
+                string folderDir = Path.Combine(baseDir, "assets", "skins3d", folder);
+                if (Directory.Exists(folderDir))
+                    path = Directory.GetFiles(folderDir, "*.webp").FirstOrDefault();
+            }
+            if (path == null) return null;
+            try { return DecodeCappedSkinBitmap(path, 1600); } catch { return null; }
+        });
+    }
+
     public static ConsoleSkinPalette GetGbPalette(GbConsoleSkin skin) => skin switch
     {
-        GbConsoleSkin.DmgClassicGray => new("AES-01 Classic Gray", SKColor.Parse("#DAD6CA"), SKColor.Parse("#B5B0A1"), SKColor.Parse("#6B6F7B"), SKColor.Parse("#4C505C"), SKColor.Parse("#8C1D4F"), SKColor.Parse("#23327A"), SKColor.Parse("#DCE2EC"), SKColor.Parse("#FF2442"), HardwareShellForm.Dmg, false, false, "GAME BOY"),
-        GbConsoleSkin.DmgPlayItLoudBlack => new("DMG Play It Loud Black", SKColor.Parse("#23262F"), SKColor.Parse("#101218"), SKColor.Parse("#3E4352"), SKColor.Parse("#1C1F27"), SKColor.Parse("#E11D48"), SKColor.Parse("#2563EB"), SKColor.Parse("#E2E8F0"), SKColor.Parse("#FF2442"), HardwareShellForm.Dmg, false, false, "GAME BOY"),
-        GbConsoleSkin.DmgPlayItLoudRed => new("DMG Play It Loud Red", SKColor.Parse("#DC2626"), SKColor.Parse("#991B1B"), SKColor.Parse("#3D3F4A"), SKColor.Parse("#23252E"), SKColor.Parse("#FCA5A5"), SKColor.Parse("#1E3A8A"), SKColor.Parse("#F8FAFC"), SKColor.Parse("#FF2442"), HardwareShellForm.Dmg, false, false, "GAME BOY"),
-        GbConsoleSkin.DmgPlayItLoudYellow => new("DMG Play It Loud Yellow", SKColor.Parse("#FACC15"), SKColor.Parse("#CA8A04"), SKColor.Parse("#3D3F4A"), SKColor.Parse("#22242C"), SKColor.Parse("#991B1B"), SKColor.Parse("#1E3A8A"), SKColor.Parse("#F8FAFC"), SKColor.Parse("#FF2442"), HardwareShellForm.Dmg, false, false, "GAME BOY"),
-        GbConsoleSkin.DmgPlayItLoudGreen => new("DMG Play It Loud Green", SKColor.Parse("#16A34A"), SKColor.Parse("#14532D"), SKColor.Parse("#3B3E49"), SKColor.Parse("#21242D"), SKColor.Parse("#86EFAC"), SKColor.Parse("#1E3A8A"), SKColor.Parse("#F8FAFC"), SKColor.Parse("#FF2442"), HardwareShellForm.Dmg, false, false, "GAME BOY"),
-        GbConsoleSkin.DmgClearSkeleton => new("DMG Clear Skeleton (PCB)", SKColor.Parse("#C5D0DE"), SKColor.Parse("#8D9CB0"), SKColor.Parse("#5A6577"), SKColor.Parse("#252D3B"), SKColor.Parse("#8C1D4F"), SKColor.Parse("#1E40AF"), SKColor.Parse("#E2E8F0"), SKColor.Parse("#FF2442"), HardwareShellForm.Dmg, true, false, "GAME BOY"),
+        GbConsoleSkin.DmgClassicGray => new("AES-01 Classic Gray", SKColor.Parse("#DAD6CA"), SKColor.Parse("#B5B0A1"), SKColor.Parse("#6B6F7B"), SKColor.Parse("#4C505C"), SKColor.Parse("#8C1D4F"), SKColor.Parse("#23327A"), SKColor.Parse("#DCE2EC"), SKColor.Parse("#FF2442"), HardwareShellForm.Dmg, false, false, "SNK NEO GEO"),
+        GbConsoleSkin.DmgPlayItLoudBlack => new("Studio Matte Black", SKColor.Parse("#23262F"), SKColor.Parse("#101218"), SKColor.Parse("#3E4352"), SKColor.Parse("#1C1F27"), SKColor.Parse("#E11D48"), SKColor.Parse("#2563EB"), SKColor.Parse("#E2E8F0"), SKColor.Parse("#FF2442"), HardwareShellForm.Dmg, false, false, "SNK NEO GEO"),
+        GbConsoleSkin.DmgPlayItLoudRed => new("Studio Matte Red", SKColor.Parse("#DC2626"), SKColor.Parse("#991B1B"), SKColor.Parse("#3D3F4A"), SKColor.Parse("#23252E"), SKColor.Parse("#FCA5A5"), SKColor.Parse("#1E3A8A"), SKColor.Parse("#F8FAFC"), SKColor.Parse("#FF2442"), HardwareShellForm.Dmg, false, false, "SNK NEO GEO"),
+        GbConsoleSkin.DmgPlayItLoudYellow => new("Studio Matte Yellow", SKColor.Parse("#FACC15"), SKColor.Parse("#CA8A04"), SKColor.Parse("#3D3F4A"), SKColor.Parse("#22242C"), SKColor.Parse("#991B1B"), SKColor.Parse("#1E3A8A"), SKColor.Parse("#F8FAFC"), SKColor.Parse("#FF2442"), HardwareShellForm.Dmg, false, false, "SNK NEO GEO"),
+        GbConsoleSkin.DmgPlayItLoudGreen => new("Studio Matte Green", SKColor.Parse("#16A34A"), SKColor.Parse("#14532D"), SKColor.Parse("#3B3E49"), SKColor.Parse("#21242D"), SKColor.Parse("#86EFAC"), SKColor.Parse("#1E3A8A"), SKColor.Parse("#F8FAFC"), SKColor.Parse("#FF2442"), HardwareShellForm.Dmg, false, false, "SNK NEO GEO"),
+        GbConsoleSkin.DmgClearSkeleton => new("Clear Skeleton (PCB)", SKColor.Parse("#C5D0DE"), SKColor.Parse("#8D9CB0"), SKColor.Parse("#5A6577"), SKColor.Parse("#252D3B"), SKColor.Parse("#8C1D4F"), SKColor.Parse("#1E40AF"), SKColor.Parse("#E2E8F0"), SKColor.Parse("#FF2442"), HardwareShellForm.Dmg, true, false, "SNK NEO GEO"),
         GbConsoleSkin.PocketSilver => new("Neo Geo Pocket Silver", SKColor.Parse("#E5E9F0"), SKColor.Parse("#9EA8B8"), SKColor.Parse("#CBD5E1"), SKColor.Parse("#475569"), SKColor.Parse("#F8FAFC"), SKColor.Parse("#334155"), SKColor.Parse("#F8FAFC"), SKColor.Parse("#EF4444"), HardwareShellForm.Pocket, false, true, "NEO GEO pocket"),
         GbConsoleSkin.PocketIceBlue => new("Pocket Ice Blue (PCB)", SKColor.Parse("#67D4F5"), SKColor.Parse("#0284C7"), SKColor.Parse("#334155"), SKColor.Parse("#141B29"), SKColor.Parse("#7DD3FC"), SKColor.Parse("#0369A1"), SKColor.Parse("#F0F9FF"), SKColor.Parse("#EF4444"), HardwareShellForm.Pocket, true, false, "NEO GEO pocket"),
         GbConsoleSkin.PocketExtremeGreen => new("Pocket Extreme Green", SKColor.Parse("#4ADE80"), SKColor.Parse("#15803D"), SKColor.Parse("#27342B"), SKColor.Parse("#111A14"), SKColor.Parse("#86EFAC"), SKColor.Parse("#166534"), SKColor.Parse("#ECFDF5"), SKColor.Parse("#EF4444"), HardwareShellForm.Pocket, true, false, "NEO GEO pocket"),
         GbConsoleSkin.GameBoyLightGold => new("Neo Geo Light Gold", SKColor.Parse("#F6D365"), SKColor.Parse("#B48119"), SKColor.Parse("#C4A045"), SKColor.Parse("#231D0F"), SKColor.Parse("#2DD4BF"), SKColor.Parse("#0D9488"), SKColor.Parse("#CCFBF1"), SKColor.Parse("#2DD4BF"), HardwareShellForm.Light, false, true, "NEO GEO LIGHT"),
         GbConsoleSkin.SuperGameBoyFrame => new("SNK Neo Geo AES (SNES)", SKColor.Parse("#C4C2CC"), SKColor.Parse("#8B8899"), SKColor.Parse("#6D28D9"), SKColor.Parse("#231936"), SKColor.Parse("#A78BFA"), SKColor.Parse("#4C1D95"), SKColor.Parse("#EDE9FE"), SKColor.Parse("#22C55E"), HardwareShellForm.Sgb, false, false, "SNK NEO GEO AES"),
-        GbConsoleSkin.StormAuroraGb => new("STORM AURORA GB", SKColor.Parse("#0E1526"), SKColor.Parse("#050810"), SKColor.Parse("#00E5FF"), SKColor.Parse("#070A12"), SKColor.Parse("#00E5FF"), SKColor.Parse("#22C55E"), SKColor.Parse("#E0F2FE"), SKColor.Parse("#00E5FF"), HardwareShellForm.Aurora, false, false, "STORM GB AURORA"),
-        _ => new("None", SKColors.Transparent, SKColors.Transparent, SKColor.Parse("#11131A"), SKColor.Parse("#11131A"), SKColor.Parse("#8BAC0F"), SKColor.Parse("#8BAC0F"), SKColors.White, SKColor.Parse("#EF4444"), HardwareShellForm.Dmg, false, false, "GAME BOY"),
+        GbConsoleSkin.StormAuroraGb => new("STORM AURORA", SKColor.Parse("#0E1526"), SKColor.Parse("#050810"), SKColor.Parse("#00E5FF"), SKColor.Parse("#070A12"), SKColor.Parse("#00E5FF"), SKColor.Parse("#22C55E"), SKColor.Parse("#E0F2FE"), SKColor.Parse("#00E5FF"), HardwareShellForm.Aurora, false, false, "STORM NEO GEO AURORA"),
+        _ => new("None", SKColors.Transparent, SKColors.Transparent, SKColor.Parse("#11131A"), SKColor.Parse("#11131A"), SKColor.Parse("#8BAC0F"), SKColor.Parse("#8BAC0F"), SKColors.White, SKColor.Parse("#EF4444"), HardwareShellForm.Dmg, false, false, "SNK NEO GEO"),
     };
 
     public static ConsoleSkinPalette GetGbcPalette(GbcConsoleSkin skin) => skin switch
     {
-        GbcConsoleSkin.AtomicPurple => new("Atomic Purple (PCB)", SKColor.Parse("#8E63F8"), SKColor.Parse("#4A1D96"), SKColor.Parse("#282438"), SKColor.Parse("#111118"), SKColor.Parse("#C4B5FD"), SKColor.Parse("#3B0764"), SKColor.Parse("#F1F5F9"), SKColor.Parse("#FF2442"), HardwareShellForm.Gbc, true, false, "GAME BOY"),
-        GbcConsoleSkin.Berry => new("Berry Magenta", SKColor.Parse("#E11D6C"), SKColor.Parse("#9D174D"), SKColor.Parse("#2B222C"), SKColor.Parse("#111116"), SKColor.Parse("#F472B6"), SKColor.Parse("#831843"), SKColor.Parse("#F8FAFC"), SKColor.Parse("#FF2442"), HardwareShellForm.Gbc, false, false, "GAME BOY"),
-        GbcConsoleSkin.Teal => new("Teal", SKColor.Parse("#0EA5A4"), SKColor.Parse("#0F766E"), SKColor.Parse("#1F2B2E"), SKColor.Parse("#101317"), SKColor.Parse("#5EEAD4"), SKColor.Parse("#115E59"), SKColor.Parse("#F8FAFC"), SKColor.Parse("#FF2442"), HardwareShellForm.Gbc, false, false, "GAME BOY"),
-        GbcConsoleSkin.Kiwi => new("Kiwi Lime", SKColor.Parse("#84CC16"), SKColor.Parse("#4D7C0F"), SKColor.Parse("#23291E"), SKColor.Parse("#111312"), SKColor.Parse("#BEF264"), SKColor.Parse("#3F6212"), SKColor.Parse("#F8FAFC"), SKColor.Parse("#FF2442"), HardwareShellForm.Gbc, false, false, "GAME BOY"),
-        GbcConsoleSkin.Dandelion => new("Dandelion Yellow", SKColor.Parse("#FACC15"), SKColor.Parse("#D97706"), SKColor.Parse("#2A2618"), SKColor.Parse("#111114"), SKColor.Parse("#FEF08A"), SKColor.Parse("#B45309"), SKColor.Parse("#F8FAFC"), SKColor.Parse("#FF2442"), HardwareShellForm.Gbc, false, false, "GAME BOY"),
-        GbcConsoleSkin.Grape => new("Grape Purple", SKColor.Parse("#6D28D9"), SKColor.Parse("#3B0764"), SKColor.Parse("#241D33"), SKColor.Parse("#111118"), SKColor.Parse("#A78BFA"), SKColor.Parse("#2E1065"), SKColor.Parse("#F8FAFC"), SKColor.Parse("#FF2442"), HardwareShellForm.Gbc, false, false, "GAME BOY"),
-        GbcConsoleSkin.MidnightBlue => new("Midnight Blue (PCB)", SKColor.Parse("#1D4ED8"), SKColor.Parse("#172554"), SKColor.Parse("#1E263D"), SKColor.Parse("#0E111B"), SKColor.Parse("#60A5FA"), SKColor.Parse("#1E3A8A"), SKColor.Parse("#EFF6FF"), SKColor.Parse("#FF2442"), HardwareShellForm.Gbc, true, false, "GAME BOY"),
-        GbcConsoleSkin.ClearIce => new("Clear Ice (PCB)", SKColor.Parse("#D8E4F0"), SKColor.Parse("#9AB0C7"), SKColor.Parse("#3B4354"), SKColor.Parse("#14171F"), SKColor.Parse("#BAE6FD"), SKColor.Parse("#64748B"), SKColor.Parse("#F8FAFC"), SKColor.Parse("#FF2442"), HardwareShellForm.Gbc, true, false, "GAME BOY"),
-        GbcConsoleSkin.ClearGreen => new("Clear Green Japan", SKColor.Parse("#22C55E"), SKColor.Parse("#14532D"), SKColor.Parse("#1B2B22"), SKColor.Parse("#0F1412"), SKColor.Parse("#86EFAC"), SKColor.Parse("#166534"), SKColor.Parse("#F0FDF4"), SKColor.Parse("#FF2442"), HardwareShellForm.Gbc, true, false, "GAME BOY"),
-        GbcConsoleSkin.PokemonPikachu => new("Pokemon Pikachu Edition", SKColor.Parse("#FDE047"), SKColor.Parse("#EAB308"), SKColor.Parse("#2563EB"), SKColor.Parse("#141824"), SKColor.Parse("#EF4444"), SKColor.Parse("#1D4ED8"), SKColor.Parse("#FEF08A"), SKColor.Parse("#FF2442"), HardwareShellForm.Gbc, false, false, "GAME BOY"),
-        GbcConsoleSkin.PokemonGoldSilver => new("Pokemon Gold & Silver", SKColor.Parse("#E8D5A7"), SKColor.Parse("#A69062"), SKColor.Parse("#524B3B"), SKColor.Parse("#171512"), SKColor.Parse("#FDE68A"), SKColor.Parse("#78716C"), SKColor.Parse("#FFFBEB"), SKColor.Parse("#FF2442"), HardwareShellForm.Gbc, false, true, "GAME BOY"),
-        GbcConsoleSkin.StormAuroraGbc => new("STORM AURORA GBC", SKColor.Parse("#130B29"), SKColor.Parse("#070414"), SKColor.Parse("#A855F7"), SKColor.Parse("#090612"), SKColor.Parse("#A855F7"), SKColor.Parse("#00E5FF"), SKColor.Parse("#F3E8FF"), SKColor.Parse("#A855F7"), HardwareShellForm.Aurora, false, false, "STORM GBC AURORA"),
-        _ => new("None", SKColors.Transparent, SKColors.Transparent, SKColor.Parse("#11131A"), SKColor.Parse("#11131A"), SKColor.Parse("#7B42F6"), SKColor.Parse("#7B42F6"), SKColors.White, SKColor.Parse("#FF2442"), HardwareShellForm.Gbc, false, false, "GAME BOY"),
+        GbcConsoleSkin.AtomicPurple => new("Atomic Purple (PCB)", SKColor.Parse("#8E63F8"), SKColor.Parse("#4A1D96"), SKColor.Parse("#282438"), SKColor.Parse("#111118"), SKColor.Parse("#C4B5FD"), SKColor.Parse("#3B0764"), SKColor.Parse("#F1F5F9"), SKColor.Parse("#FF2442"), HardwareShellForm.Gbc, true, false, "SNK NEO GEO"),
+        GbcConsoleSkin.Berry => new("Berry Magenta", SKColor.Parse("#E11D6C"), SKColor.Parse("#9D174D"), SKColor.Parse("#2B222C"), SKColor.Parse("#111116"), SKColor.Parse("#F472B6"), SKColor.Parse("#831843"), SKColor.Parse("#F8FAFC"), SKColor.Parse("#FF2442"), HardwareShellForm.Gbc, false, false, "SNK NEO GEO"),
+        GbcConsoleSkin.Teal => new("Teal", SKColor.Parse("#0EA5A4"), SKColor.Parse("#0F766E"), SKColor.Parse("#1F2B2E"), SKColor.Parse("#101317"), SKColor.Parse("#5EEAD4"), SKColor.Parse("#115E59"), SKColor.Parse("#F8FAFC"), SKColor.Parse("#FF2442"), HardwareShellForm.Gbc, false, false, "SNK NEO GEO"),
+        GbcConsoleSkin.Kiwi => new("Kiwi Lime", SKColor.Parse("#84CC16"), SKColor.Parse("#4D7C0F"), SKColor.Parse("#23291E"), SKColor.Parse("#111312"), SKColor.Parse("#BEF264"), SKColor.Parse("#3F6212"), SKColor.Parse("#F8FAFC"), SKColor.Parse("#FF2442"), HardwareShellForm.Gbc, false, false, "SNK NEO GEO"),
+        GbcConsoleSkin.Dandelion => new("Dandelion Yellow", SKColor.Parse("#FACC15"), SKColor.Parse("#D97706"), SKColor.Parse("#2A2618"), SKColor.Parse("#111114"), SKColor.Parse("#FEF08A"), SKColor.Parse("#B45309"), SKColor.Parse("#F8FAFC"), SKColor.Parse("#FF2442"), HardwareShellForm.Gbc, false, false, "SNK NEO GEO"),
+        GbcConsoleSkin.Grape => new("Grape Purple", SKColor.Parse("#6D28D9"), SKColor.Parse("#3B0764"), SKColor.Parse("#241D33"), SKColor.Parse("#111118"), SKColor.Parse("#A78BFA"), SKColor.Parse("#2E1065"), SKColor.Parse("#F8FAFC"), SKColor.Parse("#FF2442"), HardwareShellForm.Gbc, false, false, "SNK NEO GEO"),
+        GbcConsoleSkin.MidnightBlue => new("Midnight Blue (PCB)", SKColor.Parse("#1D4ED8"), SKColor.Parse("#172554"), SKColor.Parse("#1E263D"), SKColor.Parse("#0E111B"), SKColor.Parse("#60A5FA"), SKColor.Parse("#1E3A8A"), SKColor.Parse("#EFF6FF"), SKColor.Parse("#FF2442"), HardwareShellForm.Gbc, true, false, "SNK NEO GEO"),
+        GbcConsoleSkin.ClearIce => new("Clear Ice (PCB)", SKColor.Parse("#D8E4F0"), SKColor.Parse("#9AB0C7"), SKColor.Parse("#3B4354"), SKColor.Parse("#14171F"), SKColor.Parse("#BAE6FD"), SKColor.Parse("#64748B"), SKColor.Parse("#F8FAFC"), SKColor.Parse("#FF2442"), HardwareShellForm.Gbc, true, false, "SNK NEO GEO"),
+        GbcConsoleSkin.ClearGreen => new("Clear Green Japan", SKColor.Parse("#22C55E"), SKColor.Parse("#14532D"), SKColor.Parse("#1B2B22"), SKColor.Parse("#0F1412"), SKColor.Parse("#86EFAC"), SKColor.Parse("#166534"), SKColor.Parse("#F0FDF4"), SKColor.Parse("#FF2442"), HardwareShellForm.Gbc, true, false, "SNK NEO GEO"),
+        GbcConsoleSkin.PokemonPikachu => new("Arcade Gold", SKColor.Parse("#FDE047"), SKColor.Parse("#EAB308"), SKColor.Parse("#2563EB"), SKColor.Parse("#141824"), SKColor.Parse("#EF4444"), SKColor.Parse("#1D4ED8"), SKColor.Parse("#FEF08A"), SKColor.Parse("#FF2442"), HardwareShellForm.Gbc, false, false, "SNK NEO GEO"),
+        GbcConsoleSkin.PokemonGoldSilver => new("Championship Gold", SKColor.Parse("#E8D5A7"), SKColor.Parse("#A69062"), SKColor.Parse("#524B3B"), SKColor.Parse("#171512"), SKColor.Parse("#FDE68A"), SKColor.Parse("#78716C"), SKColor.Parse("#FFFBEB"), SKColor.Parse("#FF2442"), HardwareShellForm.Gbc, false, true, "SNK NEO GEO"),
+        GbcConsoleSkin.StormAuroraGbc => new("STORM AURORA C", SKColor.Parse("#130B29"), SKColor.Parse("#070414"), SKColor.Parse("#A855F7"), SKColor.Parse("#090612"), SKColor.Parse("#A855F7"), SKColor.Parse("#00E5FF"), SKColor.Parse("#F3E8FF"), SKColor.Parse("#A855F7"), HardwareShellForm.Aurora, false, false, "STORM NEO GEO AURORA"),
+        _ => new("None", SKColors.Transparent, SKColors.Transparent, SKColor.Parse("#11131A"), SKColor.Parse("#11131A"), SKColor.Parse("#7B42F6"), SKColor.Parse("#7B42F6"), SKColors.White, SKColor.Parse("#FF2442"), HardwareShellForm.Gbc, false, false, "SNK NEO GEO"),
     };
 
     public static ConsoleSkinPalette GetGbaPalette(GbaConsoleSkin skin) => skin switch
     {
-        GbaConsoleSkin.GbaIndigo => new("AES/MVS Indigo", SKColor.Parse("#5A52C8"), SKColor.Parse("#342E8A"), SKColor.Parse("#CBD5E1"), SKColor.Parse("#1A1D26"), SKColor.Parse("#94A3B8"), SKColor.Parse("#CBD5E1"), SKColor.Parse("#E2E8F0"), SKColor.Parse("#22C55E"), HardwareShellForm.Agb, false, false, "NEO GEO ADVANCE"),
-        GbaConsoleSkin.GbaGlacier => new("AES/MVS Glacier (PCB)", SKColor.Parse("#B5D2E3"), SKColor.Parse("#749AB2"), SKColor.Parse("#E2E8F0"), SKColor.Parse("#1E2430"), SKColor.Parse("#E0F2FE"), SKColor.Parse("#CBD5E1"), SKColor.Parse("#F8FAFC"), SKColor.Parse("#22C55E"), HardwareShellForm.Agb, true, false, "NEO GEO ADVANCE"),
-        GbaConsoleSkin.GbaArcticWhite => new("AES/MVS Arctic White", SKColor.Parse("#F4F7FA"), SKColor.Parse("#D1DAE5"), SKColor.Parse("#CBD5E1"), SKColor.Parse("#242833"), SKColor.Parse("#94A3B8"), SKColor.Parse("#E2E8F0"), SKColor.Parse("#F8FAFC"), SKColor.Parse("#22C55E"), HardwareShellForm.Agb, false, false, "NEO GEO ADVANCE"),
-        GbaConsoleSkin.GbaSpiceOrange => new("AES/MVS Spice Orange", SKColor.Parse("#FB7A1A"), SKColor.Parse("#C2410C"), SKColor.Parse("#E5E7EB"), SKColor.Parse("#1C1D24"), SKColor.Parse("#FED7AA"), SKColor.Parse("#CBD5E1"), SKColor.Parse("#FFF7ED"), SKColor.Parse("#22C55E"), HardwareShellForm.Agb, false, false, "NEO GEO ADVANCE"),
-        GbaConsoleSkin.GbaFuchsia => new("AES/MVS Fuchsia (PCB)", SKColor.Parse("#EC4899"), SKColor.Parse("#9D174D"), SKColor.Parse("#E2E8F0"), SKColor.Parse("#1F1926"), SKColor.Parse("#FBCFE8"), SKColor.Parse("#E2E8F0"), SKColor.Parse("#FDF2F8"), SKColor.Parse("#22C55E"), HardwareShellForm.Agb, true, false, "NEO GEO ADVANCE"),
-        GbaConsoleSkin.GbaMidnightBlue => new("AES/MVS Midnight Blue", SKColor.Parse("#1E40AF"), SKColor.Parse("#172554"), SKColor.Parse("#94A3B8"), SKColor.Parse("#101524"), SKColor.Parse("#60A5FA"), SKColor.Parse("#64748B"), SKColor.Parse("#DBEAFE"), SKColor.Parse("#22C55E"), HardwareShellForm.Agb, true, false, "NEO GEO ADVANCE"),
-        GbaConsoleSkin.GbaSpCobalt => new("GBA SP Cobalt Blue", SKColor.Parse("#2563EB"), SKColor.Parse("#162C75"), SKColor.Parse("#1E293B"), SKColor.Parse("#111520"), SKColor.Parse("#60A5FA"), SKColor.Parse("#0F172A"), SKColor.Parse("#DBEAFE"), SKColor.Parse("#22C55E"), HardwareShellForm.GbaSp, false, true, "NEO GEO ADVANCE SP"),
-        GbaConsoleSkin.GbaSpOnyx => new("GBA SP Onyx Black", SKColor.Parse("#2A2B31"), SKColor.Parse("#111216"), SKColor.Parse("#3F3F46"), SKColor.Parse("#0C0D10"), SKColor.Parse("#A1A1AA"), SKColor.Parse("#18181B"), SKColor.Parse("#F4F4F5"), SKColor.Parse("#22C55E"), HardwareShellForm.GbaSp, false, true, "NEO GEO ADVANCE SP"),
-        GbaConsoleSkin.GbaSpPlatinum => new("GBA SP Platinum Silver", SKColor.Parse("#E4E7EC"), SKColor.Parse("#A5AEBC"), SKColor.Parse("#64748B"), SKColor.Parse("#1C2029"), SKColor.Parse("#F8FAFC"), SKColor.Parse("#334155"), SKColor.Parse("#F8FAFC"), SKColor.Parse("#22C55E"), HardwareShellForm.GbaSp, false, true, "NEO GEO ADVANCE SP"),
-        GbaConsoleSkin.GbaSpFlameRed => new("GBA SP Flame Red", SKColor.Parse("#DC2626"), SKColor.Parse("#7F1D1D"), SKColor.Parse("#27272A"), SKColor.Parse("#131114"), SKColor.Parse("#FCA5A5"), SKColor.Parse("#450A0A"), SKColor.Parse("#FEF2F2"), SKColor.Parse("#22C55E"), HardwareShellForm.GbaSp, false, true, "NEO GEO ADVANCE SP"),
-        GbaConsoleSkin.GbaSpPearlBlue => new("GBA SP Pearl Blue Neo Geo CRT", SKColor.Parse("#93C5FD"), SKColor.Parse("#3B82F6"), SKColor.Parse("#334155"), SKColor.Parse("#141B29"), SKColor.Parse("#DBEAFE"), SKColor.Parse("#1D4ED8"), SKColor.Parse("#EFF6FF"), SKColor.Parse("#22C55E"), HardwareShellForm.GbaSp, false, true, "NEO GEO ADVANCE SP"),
-        GbaConsoleSkin.GbaSpNesClassic => new("GBA SP NES Classic", SKColor.Parse("#D5D4CE"), SKColor.Parse("#A7A6A0"), SKColor.Parse("#262626"), SKColor.Parse("#141414"), SKColor.Parse("#DC2626"), SKColor.Parse("#1F2937"), SKColor.Parse("#DC2626"), SKColor.Parse("#22C55E"), HardwareShellForm.GbaSp, false, false, "NEO GEO ADVANCE SP"),
-        GbaConsoleSkin.GbaSpZeldaGold => new("GBA SP Zelda Triforce Gold", SKColor.Parse("#ECC94B"), SKColor.Parse("#9A6B12"), SKColor.Parse("#451A03"), SKColor.Parse("#14110B"), SKColor.Parse("#FEF08A"), SKColor.Parse("#78350F"), SKColor.Parse("#FEF08A"), SKColor.Parse("#22C55E"), HardwareShellForm.GbaSp, false, true, "NEO GEO ADVANCE SP"),
-        GbaConsoleSkin.GbmFamicom => new("GB Micro Famicom 20th", SKColor.Parse("#991B1B"), SKColor.Parse("#560A0A"), SKColor.Parse("#F5D061"), SKColor.Parse("#1C1008"), SKColor.Parse("#FDE047"), SKColor.Parse("#D4AF37"), SKColor.Parse("#FEF08A"), SKColor.Parse("#38BDF8"), HardwareShellForm.GbMicro, false, true, "NEO GEO micro"),
-        GbaConsoleSkin.GbmSilver => new("GB Micro Classic Silver", SKColor.Parse("#D4D8DF"), SKColor.Parse("#8C94A2"), SKColor.Parse("#27272A"), SKColor.Parse("#0D0E12"), SKColor.Parse("#F8FAFC"), SKColor.Parse("#18181B"), SKColor.Parse("#F8FAFC"), SKColor.Parse("#38BDF8"), HardwareShellForm.GbMicro, false, true, "NEO GEO micro"),
-        GbaConsoleSkin.StormAuroraGba => new("STORM AURORA GBA", SKColor.Parse("#0D1429"), SKColor.Parse("#050814"), SKColor.Parse("#00E5FF"), SKColor.Parse("#070B16"), SKColor.Parse("#00E5FF"), SKColor.Parse("#7C3AED"), SKColor.Parse("#E0F2FE"), SKColor.Parse("#00E5FF"), HardwareShellForm.Aurora, false, false, "STORM GBA AURORA"),
-        _ => new("None", SKColors.Transparent, SKColors.Transparent, SKColor.Parse("#11131A"), SKColor.Parse("#11131A"), SKColor.Parse("#4F46E5"), SKColor.Parse("#4F46E5"), SKColors.White, SKColor.Parse("#22C55E"), HardwareShellForm.Agb, false, false, "NEO GEO ADVANCE"),
+        GbaConsoleSkin.GbaIndigo => new("AES/MVS Indigo", SKColor.Parse("#5A52C8"), SKColor.Parse("#342E8A"), SKColor.Parse("#CBD5E1"), SKColor.Parse("#1A1D26"), SKColor.Parse("#94A3B8"), SKColor.Parse("#CBD5E1"), SKColor.Parse("#E2E8F0"), SKColor.Parse("#22C55E"), HardwareShellForm.Agb, false, false, "NEO GEO"),
+        GbaConsoleSkin.GbaGlacier => new("AES/MVS Glacier (PCB)", SKColor.Parse("#B5D2E3"), SKColor.Parse("#749AB2"), SKColor.Parse("#E2E8F0"), SKColor.Parse("#1E2430"), SKColor.Parse("#E0F2FE"), SKColor.Parse("#CBD5E1"), SKColor.Parse("#F8FAFC"), SKColor.Parse("#22C55E"), HardwareShellForm.Agb, true, false, "NEO GEO"),
+        GbaConsoleSkin.GbaArcticWhite => new("AES/MVS Arctic White", SKColor.Parse("#F4F7FA"), SKColor.Parse("#D1DAE5"), SKColor.Parse("#CBD5E1"), SKColor.Parse("#242833"), SKColor.Parse("#94A3B8"), SKColor.Parse("#E2E8F0"), SKColor.Parse("#F8FAFC"), SKColor.Parse("#22C55E"), HardwareShellForm.Agb, false, false, "NEO GEO"),
+        GbaConsoleSkin.GbaSpiceOrange => new("AES/MVS Spice Orange", SKColor.Parse("#FB7A1A"), SKColor.Parse("#C2410C"), SKColor.Parse("#E5E7EB"), SKColor.Parse("#1C1D24"), SKColor.Parse("#FED7AA"), SKColor.Parse("#CBD5E1"), SKColor.Parse("#FFF7ED"), SKColor.Parse("#22C55E"), HardwareShellForm.Agb, false, false, "NEO GEO"),
+        GbaConsoleSkin.GbaFuchsia => new("AES/MVS Fuchsia (PCB)", SKColor.Parse("#EC4899"), SKColor.Parse("#9D174D"), SKColor.Parse("#E2E8F0"), SKColor.Parse("#1F1926"), SKColor.Parse("#FBCFE8"), SKColor.Parse("#E2E8F0"), SKColor.Parse("#FDF2F8"), SKColor.Parse("#22C55E"), HardwareShellForm.Agb, true, false, "NEO GEO"),
+        GbaConsoleSkin.GbaMidnightBlue => new("AES/MVS Midnight Blue", SKColor.Parse("#1E40AF"), SKColor.Parse("#172554"), SKColor.Parse("#94A3B8"), SKColor.Parse("#101524"), SKColor.Parse("#60A5FA"), SKColor.Parse("#64748B"), SKColor.Parse("#DBEAFE"), SKColor.Parse("#22C55E"), HardwareShellForm.Agb, true, false, "NEO GEO"),
+        GbaConsoleSkin.GbaSpCobalt => new("Studio Cobalt Blue", SKColor.Parse("#2563EB"), SKColor.Parse("#162C75"), SKColor.Parse("#1E293B"), SKColor.Parse("#111520"), SKColor.Parse("#60A5FA"), SKColor.Parse("#0F172A"), SKColor.Parse("#DBEAFE"), SKColor.Parse("#22C55E"), HardwareShellForm.GbaSp, false, true, "NEO GEO STUDIO"),
+        GbaConsoleSkin.GbaSpOnyx => new("Studio Onyx Black", SKColor.Parse("#2A2B31"), SKColor.Parse("#111216"), SKColor.Parse("#3F3F46"), SKColor.Parse("#0C0D10"), SKColor.Parse("#A1A1AA"), SKColor.Parse("#18181B"), SKColor.Parse("#F4F4F5"), SKColor.Parse("#22C55E"), HardwareShellForm.GbaSp, false, true, "NEO GEO STUDIO"),
+        GbaConsoleSkin.GbaSpPlatinum => new("Studio Platinum Silver", SKColor.Parse("#E4E7EC"), SKColor.Parse("#A5AEBC"), SKColor.Parse("#64748B"), SKColor.Parse("#1C2029"), SKColor.Parse("#F8FAFC"), SKColor.Parse("#334155"), SKColor.Parse("#F8FAFC"), SKColor.Parse("#22C55E"), HardwareShellForm.GbaSp, false, true, "NEO GEO STUDIO"),
+        GbaConsoleSkin.GbaSpFlameRed => new("Studio Flame Red", SKColor.Parse("#DC2626"), SKColor.Parse("#7F1D1D"), SKColor.Parse("#27272A"), SKColor.Parse("#131114"), SKColor.Parse("#FCA5A5"), SKColor.Parse("#450A0A"), SKColor.Parse("#FEF2F2"), SKColor.Parse("#22C55E"), HardwareShellForm.GbaSp, false, true, "NEO GEO STUDIO"),
+        GbaConsoleSkin.GbaSpPearlBlue => new("Studio Pearl Blue Neo Geo CRT", SKColor.Parse("#93C5FD"), SKColor.Parse("#3B82F6"), SKColor.Parse("#334155"), SKColor.Parse("#141B29"), SKColor.Parse("#DBEAFE"), SKColor.Parse("#1D4ED8"), SKColor.Parse("#EFF6FF"), SKColor.Parse("#22C55E"), HardwareShellForm.GbaSp, false, true, "NEO GEO STUDIO"),
+        GbaConsoleSkin.GbaSpNesClassic => new("Studio NES Classic", SKColor.Parse("#D5D4CE"), SKColor.Parse("#A7A6A0"), SKColor.Parse("#262626"), SKColor.Parse("#141414"), SKColor.Parse("#DC2626"), SKColor.Parse("#1F2937"), SKColor.Parse("#DC2626"), SKColor.Parse("#22C55E"), HardwareShellForm.GbaSp, false, false, "NEO GEO STUDIO"),
+        GbaConsoleSkin.GbaSpZeldaGold => new("Studio Zelda Triforce Gold", SKColor.Parse("#ECC94B"), SKColor.Parse("#9A6B12"), SKColor.Parse("#451A03"), SKColor.Parse("#14110B"), SKColor.Parse("#FEF08A"), SKColor.Parse("#78350F"), SKColor.Parse("#FEF08A"), SKColor.Parse("#22C55E"), HardwareShellForm.GbaSp, false, true, "NEO GEO STUDIO"),
+        GbaConsoleSkin.GbmFamicom => new("Pocket Edition Famicom 20th", SKColor.Parse("#991B1B"), SKColor.Parse("#560A0A"), SKColor.Parse("#F5D061"), SKColor.Parse("#1C1008"), SKColor.Parse("#FDE047"), SKColor.Parse("#D4AF37"), SKColor.Parse("#FEF08A"), SKColor.Parse("#38BDF8"), HardwareShellForm.GbMicro, false, true, "NEO GEO micro"),
+        GbaConsoleSkin.GbmSilver => new("Pocket Edition Classic Silver", SKColor.Parse("#D4D8DF"), SKColor.Parse("#8C94A2"), SKColor.Parse("#27272A"), SKColor.Parse("#0D0E12"), SKColor.Parse("#F8FAFC"), SKColor.Parse("#18181B"), SKColor.Parse("#F8FAFC"), SKColor.Parse("#38BDF8"), HardwareShellForm.GbMicro, false, true, "NEO GEO micro"),
+        GbaConsoleSkin.StormAuroraGba => new("STORM AURORA PRO", SKColor.Parse("#0D1429"), SKColor.Parse("#050814"), SKColor.Parse("#00E5FF"), SKColor.Parse("#070B16"), SKColor.Parse("#00E5FF"), SKColor.Parse("#7C3AED"), SKColor.Parse("#E0F2FE"), SKColor.Parse("#00E5FF"), HardwareShellForm.Aurora, false, false, "STORM NEO GEO PRO"),
+        _ => new("None", SKColors.Transparent, SKColors.Transparent, SKColor.Parse("#11131A"), SKColor.Parse("#11131A"), SKColor.Parse("#4F46E5"), SKColor.Parse("#4F46E5"), SKColors.White, SKColor.Parse("#22C55E"), HardwareShellForm.Agb, false, false, "NEO GEO"),
     };
 
     public static ConsoleSkinPalette GetPokemonMiniPalette(PokemonMiniConsoleSkin skin) => skin switch
     {
-        PokemonMiniConsoleSkin.WooperBlue => new("Wooper Blue", SKColor.Parse("#3B82F6"), SKColor.Parse("#1D4ED8"), SKColor.Parse("#1E293B"), SKColor.Parse("#0F172A"), SKColor.Parse("#93C5FD"), SKColor.Parse("#60A5FA"), SKColor.Parse("#E0F2FE"), SKColor.Parse("#38BDF8"), HardwareShellForm.PokemonMini, false, false, "POKEMON mini"),
-        PokemonMiniConsoleSkin.ChikoritaGreen => new("Chikorita Green", SKColor.Parse("#4ADE80"), SKColor.Parse("#15803D"), SKColor.Parse("#1E2922"), SKColor.Parse("#0E1612"), SKColor.Parse("#BEF264"), SKColor.Parse("#22C55E"), SKColor.Parse("#ECFDF5"), SKColor.Parse("#84CC16"), HardwareShellForm.PokemonMini, false, false, "POKEMON mini"),
-        PokemonMiniConsoleSkin.SmoochumPurple => new("Smoochum Purple", SKColor.Parse("#C084FC"), SKColor.Parse("#6D28D9"), SKColor.Parse("#261B38"), SKColor.Parse("#130D1E"), SKColor.Parse("#F5D0FE"), SKColor.Parse("#A855F7"), SKColor.Parse("#FAF5FF"), SKColor.Parse("#E879F9"), HardwareShellForm.PokemonMini, false, false, "POKEMON mini"),
-        PokemonMiniConsoleSkin.SmoochumPink => new("Smoochum Pink", SKColor.Parse("#F9A8D4"), SKColor.Parse("#DB2777"), SKColor.Parse("#4A2040"), SKColor.Parse("#240F20"), SKColor.Parse("#FDE047"), SKColor.Parse("#EC4899"), SKColor.Parse("#FDF2F8"), SKColor.Parse("#FF2442"), HardwareShellForm.PokemonMini, true, false, "POKEMON mini"),
-        PokemonMiniConsoleSkin.PichuGold => new("Pichu Gold", SKColor.Parse("#FDE047"), SKColor.Parse("#D97706"), SKColor.Parse("#27272A"), SKColor.Parse("#141418"), SKColor.Parse("#F43F5E"), SKColor.Parse("#CA8A04"), SKColor.Parse("#FEF9C3"), SKColor.Parse("#FF2442"), HardwareShellForm.PokemonMini, false, true, "POKEMON mini"),
-        PokemonMiniConsoleSkin.TogepiPearl => new("Togepi Pearl", SKColor.Parse("#FDF8F0"), SKColor.Parse("#DDD6CC"), SKColor.Parse("#3B82F6"), SKColor.Parse("#1E293B"), SKColor.Parse("#EF4444"), SKColor.Parse("#2563EB"), SKColor.Parse("#F8FAFC"), SKColor.Parse("#38BDF8"), HardwareShellForm.PokemonMini, false, true, "POKEMON mini"),
+        PokemonMiniConsoleSkin.WooperBlue => new("Cobalt Blue", SKColor.Parse("#3B82F6"), SKColor.Parse("#1D4ED8"), SKColor.Parse("#1E293B"), SKColor.Parse("#0F172A"), SKColor.Parse("#93C5FD"), SKColor.Parse("#60A5FA"), SKColor.Parse("#E0F2FE"), SKColor.Parse("#38BDF8"), HardwareShellForm.PokemonMini, false, false, "POKEMON mini"),
+        PokemonMiniConsoleSkin.ChikoritaGreen => new("Emerald Green", SKColor.Parse("#4ADE80"), SKColor.Parse("#15803D"), SKColor.Parse("#1E2922"), SKColor.Parse("#0E1612"), SKColor.Parse("#BEF264"), SKColor.Parse("#22C55E"), SKColor.Parse("#ECFDF5"), SKColor.Parse("#84CC16"), HardwareShellForm.PokemonMini, false, false, "POKEMON mini"),
+        PokemonMiniConsoleSkin.SmoochumPurple => new("Royal Purple", SKColor.Parse("#C084FC"), SKColor.Parse("#6D28D9"), SKColor.Parse("#261B38"), SKColor.Parse("#130D1E"), SKColor.Parse("#F5D0FE"), SKColor.Parse("#A855F7"), SKColor.Parse("#FAF5FF"), SKColor.Parse("#E879F9"), HardwareShellForm.PokemonMini, false, false, "POKEMON mini"),
+        PokemonMiniConsoleSkin.SmoochumPink => new("Neon Magenta", SKColor.Parse("#F9A8D4"), SKColor.Parse("#DB2777"), SKColor.Parse("#4A2040"), SKColor.Parse("#240F20"), SKColor.Parse("#FDE047"), SKColor.Parse("#EC4899"), SKColor.Parse("#FDF2F8"), SKColor.Parse("#FF2442"), HardwareShellForm.PokemonMini, true, false, "POKEMON mini"),
+        PokemonMiniConsoleSkin.PichuGold => new("Studio Gold", SKColor.Parse("#FDE047"), SKColor.Parse("#D97706"), SKColor.Parse("#27272A"), SKColor.Parse("#141418"), SKColor.Parse("#F43F5E"), SKColor.Parse("#CA8A04"), SKColor.Parse("#FEF9C3"), SKColor.Parse("#FF2442"), HardwareShellForm.PokemonMini, false, true, "POKEMON mini"),
+        PokemonMiniConsoleSkin.TogepiPearl => new("Pearl White", SKColor.Parse("#FDF8F0"), SKColor.Parse("#DDD6CC"), SKColor.Parse("#3B82F6"), SKColor.Parse("#1E293B"), SKColor.Parse("#EF4444"), SKColor.Parse("#2563EB"), SKColor.Parse("#F8FAFC"), SKColor.Parse("#38BDF8"), HardwareShellForm.PokemonMini, false, true, "POKEMON mini"),
         PokemonMiniConsoleSkin.ClearIndigo => new("Clear Indigo (PCB)", SKColor.Parse("#6366F1"), SKColor.Parse("#312E81"), SKColor.Parse("#94A3B8"), SKColor.Parse("#13152A"), SKColor.Parse("#A5B4FC"), SKColor.Parse("#4F46E5"), SKColor.Parse("#E0E7FF"), SKColor.Parse("#22C55E"), HardwareShellForm.PokemonMini, true, false, "POKEMON mini"),
         PokemonMiniConsoleSkin.MidnightCarbon => new("Midnight Carbon", SKColor.Parse("#262A34"), SKColor.Parse("#0E1015"), SKColor.Parse("#475569"), SKColor.Parse("#090B0F"), SKColor.Parse("#38BDF8"), SKColor.Parse("#1E293B"), SKColor.Parse("#E2E8F0"), SKColor.Parse("#38BDF8"), HardwareShellForm.PokemonMini, false, true, "POKEMON mini"),
         PokemonMiniConsoleSkin.StormAurora => new("STORM AURORA MINI", SKColor.Parse("#0E1526"), SKColor.Parse("#050810"), SKColor.Parse("#00E5FF"), SKColor.Parse("#070A12"), SKColor.Parse("#00E5FF"), SKColor.Parse("#A855F7"), SKColor.Parse("#E0F2FE"), SKColor.Parse("#00E5FF"), HardwareShellForm.Aurora, false, false, "STORM MINI AURORA"),
@@ -131,9 +261,9 @@ public static class NeogeoConsoleSkinRenderer
         if (!settings.ConsoleSkinEnabled) return true;
         return platform switch
         {
-            StormPlatform.Gb or StormPlatform.Sgb => settings.GbConsoleSkin == GbConsoleSkin.None,
-            StormPlatform.Gbc => settings.GbcConsoleSkin == GbcConsoleSkin.None,
-            StormPlatform.PokemonMini => settings.PokemonMiniConsoleSkin == PokemonMiniConsoleSkin.None,
+            StormPlatform.NeoGeoMvs or StormPlatform.NeoGeoAes => settings.GbConsoleSkin == GbConsoleSkin.None,
+            StormPlatform.NeoGeoCd => settings.GbcConsoleSkin == GbcConsoleSkin.None,
+            StormPlatform.Ngpc => settings.PokemonMiniConsoleSkin == PokemonMiniConsoleSkin.None,
             _ => settings.GbaConsoleSkin == GbaConsoleSkin.None,
         };
     }
@@ -155,9 +285,9 @@ public static class NeogeoConsoleSkinRenderer
         if (!settings.ConsoleSkinEnabled) return GetGbaPalette(GbaConsoleSkin.None);
         return platform switch
         {
-            StormPlatform.Gb or StormPlatform.Sgb => GetGbPalette(settings.GbConsoleSkin),
-            StormPlatform.Gbc => GetGbcPalette(settings.GbcConsoleSkin),
-            StormPlatform.PokemonMini => GetPokemonMiniPalette(settings.PokemonMiniConsoleSkin),
+            StormPlatform.NeoGeoMvs or StormPlatform.NeoGeoAes => GetGbPalette(settings.GbConsoleSkin),
+            StormPlatform.NeoGeoCd => GetGbcPalette(settings.GbcConsoleSkin),
+            StormPlatform.Ngpc => GetPokemonMiniPalette(settings.PokemonMiniConsoleSkin),
             _ => GetGbaPalette(settings.GbaConsoleSkin),
         };
     }
@@ -538,7 +668,7 @@ public static class NeogeoConsoleSkinRenderer
             canvas.DrawRoundRect(inRr, rimPaint);
         }
 
-        // 6. GBA SP 3-segment metallic clamshell hinge + brightness button + 16-hole diamond speaker
+        // 6. Studio 3-segment metallic clamshell hinge + brightness button + 16-hole diamond speaker
         if (p.Form == HardwareShellForm.GbaSp)
         {
             float hingeY = shellBottom - (isPreview ? 9f : 16f);
@@ -605,7 +735,7 @@ public static class NeogeoConsoleSkinRenderer
             canvas.DrawLine(bezelRect.Left + 8, stY1, bezelRect.Right - 8, stY1, sMag);
             canvas.DrawLine(bezelRect.Left + 8, stY2, bezelRect.Right - 8, stY2, sNav);
         }
-        // GBA SP 4 corner rubber screen bumpers
+        // Studio 4 corner rubber screen bumpers
         else if (p.Form == HardwareShellForm.GbaSp)
         {
             using var bumpPaint = new SKPaint { Color = new SKColor(28, 30, 36, 220), IsAntialias = true };
@@ -616,7 +746,7 @@ public static class NeogeoConsoleSkinRenderer
             canvas.DrawCircle(bezelRect.Right - 6, bezelRect.Bottom - 6, br, bumpPaint);
         }
 
-        // 8. Power LED (dual Power + Charge LEDs on GBA SP)
+        // 8. Power LED (dual Power + Charge LEDs on Studio)
         float ledX = p.Form == HardwareShellForm.GbaSp ? bezelRect.Right - (isPreview ? 7f : 15f) : bezelRect.Left + (isPreview ? 5.5f : 13f);
         float ledY = bezelRect.Top + bezelRect.Height * 0.34f;
         SKColor ledCol = nightDimming ? p.PowerLedColor.WithAlpha(110) : p.PowerLedColor;
@@ -687,7 +817,7 @@ public static class NeogeoConsoleSkinRenderer
             using var dotPaint = new SKPaint { Color = p.AccentColor, IsAntialias = true };
             string platCode = platform switch
             {
-                StormPlatform.PokemonMini => "MINI",
+                StormPlatform.Ngpc => "NGPC",
                 _ => platform.ToString().ToUpperInvariant(),
             };
             canvas.DrawText(platCode, lcdRect.MidX, lcdRect.MidY + 3f, SKTextAlign.Center, dotFont, dotPaint);
@@ -698,7 +828,7 @@ public static class NeogeoConsoleSkinRenderer
             canvas.DrawRect(lcdRect, lcdCutout);
         }
 
-        // 11. Authentic Speaker Grilles (6 diagonal slits on DMG, dot-matrix on GBC, 16-hole diamond on GBA SP)
+        // 11. Authentic Speaker Grilles (6 diagonal slits on DMG, dot-matrix on GBC, 16-hole diamond on Studio)
         if (!isPreview)
         {
             using var spPaint = new SKPaint { Color = new SKColor(0, 0, 0, 145), StrokeWidth = 2.8f, StrokeCap = SKStrokeCap.Round, IsAntialias = true };

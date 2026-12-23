@@ -112,11 +112,11 @@ public class Neogeo3DBootOverlay : Border
         _platformText.Foreground = new SolidColorBrush(c);
         _platformText.Text = platform switch
         {
-            StormPlatform.Gb => "SNK NEO GEO MVS",
-            StormPlatform.Gbc => "SNK NEO GEO CD",
-            StormPlatform.Sgb => "SNK NEO GEO AES",
-            StormPlatform.AnaloguePocket => "ANALOGUE POCKET",
-            StormPlatform.PokemonMini => "NINTENDO POKEMON MINI",
+            StormPlatform.NeoGeoMvs => "SNK NEO GEO MVS",
+            StormPlatform.NeoGeoCd => "SNK NEO GEO CD",
+            StormPlatform.NeoGeoAes => "SNK NEO GEO AES",
+            StormPlatform.NeoGeoX => "SNK NEO GEO X",
+            StormPlatform.Ngpc => "SNK NEO GEO POCKET COLOR",
             _ => "SNK NEO GEO POCKET",
         };
         _subText.Text = NeogeoLoc.Format("BootCoreSkipHintFmt", coreName);

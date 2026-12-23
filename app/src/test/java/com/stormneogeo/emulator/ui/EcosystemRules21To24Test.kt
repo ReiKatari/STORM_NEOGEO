@@ -49,11 +49,18 @@ class EcosystemRules21To24Test {
     fun rule22AllSixPlatformsSupportThreeLeftControlModes() {
         assertEquals(6, ConsoleSystem.entries.size)
         for (sys in ConsoleSystem.entries) {
-            assertFalse("${sys.name} should not be an arcade system", sys.isArcadeSystem)
-            assertEquals(listOf(0, 1, 2), sys.supportedLeftControlModes())
-            assertEquals(1, sys.nextLeftControlMode(0))
-            assertEquals(2, sys.nextLeftControlMode(1))
-            assertEquals(0, sys.nextLeftControlMode(2))
+            if (sys == ConsoleSystem.NEOGEO_MVS) {
+                assertTrue("${sys.name} is an arcade cabinet system", sys.isArcadeSystem)
+                assertEquals(listOf(1, 2), sys.supportedLeftControlModes())
+                assertEquals(2, sys.nextLeftControlMode(1))
+                assertEquals(1, sys.nextLeftControlMode(2))
+            } else {
+                assertFalse("${sys.name} should not be an arcade system", sys.isArcadeSystem)
+                assertEquals(listOf(0, 1, 2), sys.supportedLeftControlModes())
+                assertEquals(1, sys.nextLeftControlMode(0))
+                assertEquals(2, sys.nextLeftControlMode(1))
+                assertEquals(0, sys.nextLeftControlMode(2))
+            }
         }
     }
 

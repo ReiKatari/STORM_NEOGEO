@@ -404,16 +404,6 @@ fun PauseMenuOverlay(
 PauseTileItem("sensors", stringResource(R.string.pause_sensors), Icons.Filled.Sensors, extendedOnly = true) {
             subDialog = PauseSubDialog.SENSORS
         },
-        *(if (system == ConsoleSystem.POKEMON_MINI && onTriggerShake != null) {
-            arrayOf(
-                PauseTileItem("shake", stringResource(R.string.pause_shake), Icons.Filled.Vibration) {
-                    onTriggerShake()
-                    onResume()
-                },
-            )
-        } else {
-            emptyArray()
-        }),
         PauseTileItem("achievements", stringResource(R.string.pause_achievements), Icons.Filled.EmojiEvents, raBadge) {
             subDialog = PauseSubDialog.ACHIEVEMENTS
         },
@@ -2227,7 +2217,7 @@ val fsrQualities = listOf(
                     )
                 }
 
-                if (system == ConsoleSystem.POKEMON_MINI) {
+                if (system == ConsoleSystem.NGPC) {
                     val pmPalIdx = cfg.pokeminiPaletteIndex.coerceIn(0, POKEMINI_PALETTE_RES_IDS.lastIndex)
                     StormDsPreferenceCard(
                         title = stringResource(R.string.pokemini_lcd_palette),
@@ -2546,45 +2536,6 @@ private fun SensorsDialog(
         fillHeight = false,
     ) {
         Column(modifier = Modifier.weight(1f, fill = false).padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (system == ConsoleSystem.POKEMON_MINI && onTriggerShake != null) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(colors.greenDim)
-                        .border(1.dp, colors.greenLine, RoundedCornerShape(10.dp))
-                        .clickable {
-                            onTriggerShake()
-                            onDismiss()
-                        }
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
-                        Icon(Icons.Filled.Vibration, contentDescription = null, tint = colors.green, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.pause_shake), color = colors.green, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                    }
-                }
-            }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(stringResource(R.string.sensor_solar), color = colors.text, fontSize = 13.sp)
-                Text("${cfg.solarLux}/10", color = colors.green, fontFamily = WatermelonMono, fontSize = 12.sp)
-            }
-            Slider(
-                value = cfg.solarLux.toFloat(),
-                onValueChange = { v -> NeogeoPrefs.updateCoreConfig { it.copy(solarLux = v.toInt().coerceIn(0, 10)) }; onConfigApplied() },
-                valueRange = 0f..10f,
-                steps = 9,
-                colors = SliderDefaults.colors(thumbColor = colors.green, activeTrackColor = colors.green),
-            )
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.sensor_tilt), color = colors.text, fontSize = 13.sp, modifier = Modifier.weight(1f))
-                StormDsSwitch(checked = cfg.sensorTiltEnabled, onCheckedChange = { c -> NeogeoPrefs.updateCoreConfig { it.copy(sensorTiltEnabled = c) } })
-            }
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.sensor_gyro), color = colors.text, fontSize = 13.sp, modifier = Modifier.weight(1f))
-                StormDsSwitch(checked = cfg.sensorGyroEnabled, onCheckedChange = { c -> NeogeoPrefs.updateCoreConfig { it.copy(sensorGyroEnabled = c) } })
-            }
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.sensor_rumble), color = colors.text, fontSize = 13.sp, modifier = Modifier.weight(1f))
                 StormDsSwitch(checked = cfg.rumbleEnabled, onCheckedChange = { c -> NeogeoPrefs.updateCoreConfig { it.copy(rumbleEnabled = c) } })

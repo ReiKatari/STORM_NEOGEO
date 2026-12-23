@@ -174,7 +174,7 @@ public sealed unsafe class XInputGamepadService
         if ((b & XINPUT_GAMEPAD_DPAD_UP) != 0 || state.Gamepad.sThumbLY > dz) mask |= (uint)StormKeyMask.Up;
         if ((b & XINPUT_GAMEPAD_DPAD_DOWN) != 0 || state.Gamepad.sThumbLY < -dz) mask |= (uint)StormKeyMask.Down;
 
-        if (CurrentPlatform == StormPlatform.PokemonMini)
+        if (CurrentPlatform == StormPlatform.Ngpc)
         {
             if ((b & XINPUT_GAMEPAD_START) != 0) mask |= (uint)StormKeyMask.Power;
             if ((b & XINPUT_GAMEPAD_RIGHT_SHOULDER) != 0 || state.Gamepad.bRightTrigger > 80) mask |= (uint)StormKeyMask.C;

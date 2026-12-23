@@ -51,11 +51,11 @@ class SkinsAndOverlayLayoutAuditTest {
     )
 
     private val allPlatforms = listOf(
-        PlatformSpec("GB", NativeCore.PLATFORM_GB, ConsoleSystem.GB, 160, 144),
-        PlatformSpec("SGB", NativeCore.PLATFORM_SGB, ConsoleSystem.GB, 256, 224),
-        PlatformSpec("GBC", NativeCore.PLATFORM_GBC, ConsoleSystem.GBC, 160, 144),
-        PlatformSpec("GBA", NativeCore.PLATFORM_GBA, ConsoleSystem.GBA, 240, 160),
-        PlatformSpec("POKEMON_MINI", NativeCore.PLATFORM_POKEMON_MINI, ConsoleSystem.POKEMON_MINI, 96, 64),
+        PlatformSpec("GB", NativeCore.PLATFORM_GB, ConsoleSystem.NEOGEO_MVS, 160, 144),
+        PlatformSpec("SGB", NativeCore.PLATFORM_SGB, ConsoleSystem.NEOGEO_MVS, 256, 224),
+        PlatformSpec("GBC", NativeCore.PLATFORM_GBC, ConsoleSystem.NEOGEO_CD, 160, 144),
+        PlatformSpec("GBA", NativeCore.PLATFORM_GBA, ConsoleSystem.NGP, 240, 160),
+        PlatformSpec("POKEMON_MINI", NativeCore.PLATFORM_POKEMON_MINI, ConsoleSystem.NGPC, 96, 64),
     )
 
     private fun collectActiveControlBoxes(
@@ -63,7 +63,7 @@ class SkinsAndOverlayLayoutAuditTest {
         profile: SystemOverlayProfile,
         r: ResolvedControlRects,
     ): List<Pair<String, Rect>> {
-        val isPm = system == ConsoleSystem.POKEMON_MINI
+        val isPm = system == ConsoleSystem.NGPC
         val showShoulders = !isPm && profile.showShoulders
         val out = mutableListOf<Pair<String, Rect>>()
 
@@ -117,10 +117,10 @@ class SkinsAndOverlayLayoutAuditTest {
 
     @Test
     fun everyPlatformHasAtLeastTenUniqueConsoleSkinsOnAndroidAndWindows() {
-        val gbSkins = NeogeoSkinId.forSystem(ConsoleSystem.GB).filter { it != NeogeoSkinId.NONE }
-        val gbcSkins = NeogeoSkinId.forSystem(ConsoleSystem.GBC).filter { it != NeogeoSkinId.NONE }
-        val gbaSkins = NeogeoSkinId.forSystem(ConsoleSystem.GBA).filter { it != NeogeoSkinId.NONE }
-        val pmSkins = NeogeoSkinId.forSystem(ConsoleSystem.POKEMON_MINI).filter { it != NeogeoSkinId.NONE }
+        val gbSkins = NeogeoSkinId.forSystem(ConsoleSystem.NEOGEO_MVS).filter { it != NeogeoSkinId.NONE }
+        val gbcSkins = NeogeoSkinId.forSystem(ConsoleSystem.NEOGEO_CD).filter { it != NeogeoSkinId.NONE }
+        val gbaSkins = NeogeoSkinId.forSystem(ConsoleSystem.NGP).filter { it != NeogeoSkinId.NONE }
+        val pmSkins = NeogeoSkinId.forSystem(ConsoleSystem.NGPC).filter { it != NeogeoSkinId.NONE }
 
         assertTrue("GB skins must be >= 12 (found ${gbSkins.size})", gbSkins.size >= 12)
         assertTrue("GBC skins must be >= 12 (found ${gbcSkins.size})", gbcSkins.size >= 12)

@@ -74,16 +74,16 @@ fun ConsoleSkinPickerDialog(
     var activeTab by remember { mutableStateOf(initialSystem) }
 
     val selectedKey = when (activeTab) {
-        ConsoleSystem.GB, ConsoleSystem.SGB, ConsoleSystem.ANALOGUE_POCKET -> NeogeoPrefs.gbSkinState.value
-        ConsoleSystem.GBC -> NeogeoPrefs.gbcSkinState.value
-        ConsoleSystem.GBA -> NeogeoPrefs.gbaSkinState.value
-        ConsoleSystem.POKEMON_MINI -> NeogeoPrefs.pmSkinState.value
+        ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> NeogeoPrefs.gbSkinState.value
+        ConsoleSystem.NEOGEO_CD -> NeogeoPrefs.gbcSkinState.value
+        ConsoleSystem.NGP -> NeogeoPrefs.gbaSkinState.value
+        ConsoleSystem.NGPC -> NeogeoPrefs.pmSkinState.value
     }
     val dimming = when (activeTab) {
-        ConsoleSystem.GB, ConsoleSystem.SGB, ConsoleSystem.ANALOGUE_POCKET -> NeogeoPrefs.gbSkinDimmingState.intValue
-        ConsoleSystem.GBC -> NeogeoPrefs.gbcSkinDimmingState.intValue
-        ConsoleSystem.GBA -> NeogeoPrefs.gbaSkinDimmingState.intValue
-        ConsoleSystem.POKEMON_MINI -> NeogeoPrefs.pmSkinDimmingState.intValue
+        ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> NeogeoPrefs.gbSkinDimmingState.intValue
+        ConsoleSystem.NEOGEO_CD -> NeogeoPrefs.gbcSkinDimmingState.intValue
+        ConsoleSystem.NGP -> NeogeoPrefs.gbaSkinDimmingState.intValue
+        ConsoleSystem.NGPC -> NeogeoPrefs.pmSkinDimmingState.intValue
     }
     val skinEnabled = NeogeoPrefs.coreConfigState.value.consoleSkinEnabled
     val skins = remember(activeTab) { NeogeoSkinId.forSystem(activeTab) }
@@ -355,13 +355,13 @@ internal fun SkinMiniPreview(
         val wPx = with(density) { maxWidth.toPx() }.toInt().coerceAtLeast(1)
         val hPx = with(density) { maxHeight.toPx() }.toInt().coerceAtLeast(1)
         val natW = when (system) {
-            ConsoleSystem.GBA -> 240
-            ConsoleSystem.POKEMON_MINI -> 96
+            ConsoleSystem.NGP -> 240
+            ConsoleSystem.NGPC -> 96
             else -> 160
         }
         val natH = when (system) {
-            ConsoleSystem.GBA -> 160
-            ConsoleSystem.POKEMON_MINI -> 64
+            ConsoleSystem.NGP -> 160
+            ConsoleSystem.NGPC -> 64
             else -> 144
         }
         val rect = remember(wPx, hPx, system, skinId) {

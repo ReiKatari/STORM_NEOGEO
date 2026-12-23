@@ -118,8 +118,8 @@ class LayoutEditorActivity : AppCompatActivity() {
             AppOrientationManager.applyToActivity(this)
         }
         AppThemeManager.applyEdgeToEdgeTheme(this)
-        val systemName = intent.getStringExtra("system") ?: ConsoleSystem.GBA.name
-        val initialSystem = runCatching { ConsoleSystem.valueOf(systemName) }.getOrDefault(ConsoleSystem.GBA)
+        val systemName = intent.getStringExtra("system") ?: ConsoleSystem.NGP.name
+        val initialSystem = runCatching { ConsoleSystem.fromString(systemName) }.getOrDefault(ConsoleSystem.NGP)
 
         setContent {
             StormWatermelonTheme {
@@ -538,16 +538,8 @@ private fun LayoutEditorScreen(
             val h = constraints.maxHeight.toFloat().coerceAtLeast(1f)
             val density = LocalDensity.current
 
-            val nativeW = when (activeSystem) {
-                ConsoleSystem.GBA -> 240
-                ConsoleSystem.POKEMON_MINI -> 96
-                else -> 160
-            }
-            val nativeH = when (activeSystem) {
-                ConsoleSystem.GBA -> 160
-                ConsoleSystem.POKEMON_MINI -> 64
-                else -> 144
-            }
+            val nativeW = when (activeSystem) { ConsoleSystem.NGP, ConsoleSystem.NGPC -> 160; else -> 320 }
+            val nativeH = when (activeSystem) { ConsoleSystem.NGP, ConsoleSystem.NGPC -> 152; else -> 224 }
             val activeSkin = if (coreCfg.consoleSkinEnabled) {
                 NeogeoSkinId.fromKey(NeogeoPrefs.getSkinKey(activeSystem), activeSystem)
             } else {
@@ -884,7 +876,7 @@ private fun LayoutEditorScreen(
             )
         }
 
-        if (activeSystem == ConsoleSystem.POKEMON_MINI) {
+        if (activeSystem == ConsoleSystem.NGPC) {
             if (profile.showABButtons) {
                 DraggableNode(
                     label = "C",
@@ -1534,7 +1526,7 @@ private fun LayoutEditorScreen(
 
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        stringResource(if (activeSystem == ConsoleSystem.POKEMON_MINI) R.string.layout_elem_power_shake else R.string.layout_elem_start_select),
+                        stringResource(if (activeSystem == ConsoleSystem.NGPC) R.string.layout_elem_power_shake else R.string.layout_elem_start_select),
                         color = colors.text,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -1543,7 +1535,7 @@ private fun LayoutEditorScreen(
                     WatermelonSwitch(checked = profile.showStartSelect, onCheckedChange = { c -> setDraftProfile(profile.copy(showStartSelect = c)) })
                 }
 
-                if (activeSystem != ConsoleSystem.POKEMON_MINI) {
+                if (activeSystem != ConsoleSystem.NGPC) {
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(stringResource(R.string.layout_elem_shoulders), color = colors.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                         WatermelonSwitch(checked = profile.showShoulders, onCheckedChange = { c -> setDraftProfile(profile.copy(showShoulders = c)) })

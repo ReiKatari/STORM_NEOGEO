@@ -86,16 +86,16 @@ fun UnifiedSkinBezelDialog(
     var activeSection by remember { mutableIntStateOf(initialSection.coerceIn(0, 1)) }
 
     val selectedKey = when (activeTab) {
-        ConsoleSystem.GB, ConsoleSystem.SGB, ConsoleSystem.ANALOGUE_POCKET -> NeogeoPrefs.gbSkinState.value
-        ConsoleSystem.GBC -> NeogeoPrefs.gbcSkinState.value
-        ConsoleSystem.GBA -> NeogeoPrefs.gbaSkinState.value
-        ConsoleSystem.POKEMON_MINI -> NeogeoPrefs.pmSkinState.value
+        ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> NeogeoPrefs.gbSkinState.value
+        ConsoleSystem.NEOGEO_CD -> NeogeoPrefs.gbcSkinState.value
+        ConsoleSystem.NGP -> NeogeoPrefs.gbaSkinState.value
+        ConsoleSystem.NGPC -> NeogeoPrefs.pmSkinState.value
     }
     val dimming = when (activeTab) {
-        ConsoleSystem.GB, ConsoleSystem.SGB, ConsoleSystem.ANALOGUE_POCKET -> NeogeoPrefs.gbSkinDimmingState.intValue
-        ConsoleSystem.GBC -> NeogeoPrefs.gbcSkinDimmingState.intValue
-        ConsoleSystem.GBA -> NeogeoPrefs.gbaSkinDimmingState.intValue
-        ConsoleSystem.POKEMON_MINI -> NeogeoPrefs.pmSkinDimmingState.intValue
+        ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> NeogeoPrefs.gbSkinDimmingState.intValue
+        ConsoleSystem.NEOGEO_CD -> NeogeoPrefs.gbcSkinDimmingState.intValue
+        ConsoleSystem.NGP -> NeogeoPrefs.gbaSkinDimmingState.intValue
+        ConsoleSystem.NGPC -> NeogeoPrefs.pmSkinDimmingState.intValue
     }
     val skinEnabled = NeogeoPrefs.coreConfigState.value.consoleSkinEnabled
     val autoSkinBezel = NeogeoPrefs.autoSkinBezelOrientationState.value

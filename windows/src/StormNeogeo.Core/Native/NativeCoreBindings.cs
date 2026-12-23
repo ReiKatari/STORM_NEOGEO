@@ -28,39 +28,54 @@ public enum StormKeyMask : uint
 public enum StormPlatform : int
 {
     None = 0,
-    Gb = 1,
-    Gbc = 2,
-    Gba = 3,
-    Sgb = 4,
-    PokemonMini = 5,
-    AnaloguePocket = 6,
+    NeoGeoMvs = 1,
+    NeoGeoCd = 2,
+    Ngp = 3,
+    NeoGeoAes = 4,
+    Ngpc = 5,
+    NeoGeoX = 6,
 }
 
 public static class StormPlatformExtensions
 {
     public static string GetDisplayName(this StormPlatform platform) => platform switch
     {
-        StormPlatform.Gb => "SNK Neo Geo MVS",
-        StormPlatform.Sgb => "SNK Neo Geo AES",
-        StormPlatform.AnaloguePocket => "SNK Neo Geo X",
-        StormPlatform.Gbc => "SNK Neo Geo CD",
-        StormPlatform.Gba => "SNK Neo Geo Pocket",
-        StormPlatform.PokemonMini => "SNK Neo Geo Pocket Color",
+        StormPlatform.NeoGeoMvs => "SNK Neo Geo MVS",
+        StormPlatform.NeoGeoAes => "SNK Neo Geo AES",
+        StormPlatform.NeoGeoX => "SNK Neo Geo X",
+        StormPlatform.NeoGeoCd => "SNK Neo Geo CD",
+        StormPlatform.Ngp => "SNK Neo Geo Pocket",
+        StormPlatform.Ngpc => "SNK Neo Geo Pocket Color",
         _ => "SNK Neo Geo MVS",
     };
 
     public static string GetLinkedGroup(this StormPlatform platform) => platform switch
     {
-        StormPlatform.Gb or StormPlatform.AnaloguePocket => "neogeo_family",
-        StormPlatform.Sgb => "neogeo_family",
-        StormPlatform.Gbc => "neogeo_family",
-        StormPlatform.Gba => "neogeo_family",
-        StormPlatform.PokemonMini => "neogeo_family",
-        _ => "gb_family",
+        StormPlatform.NeoGeoMvs or StormPlatform.NeoGeoAes or StormPlatform.NeoGeoX => "neogeo_family",
+        StormPlatform.NeoGeoCd => "neogeo_cd",
+        StormPlatform.Ngp or StormPlatform.Ngpc => "ngp_family",
+        _ => "neogeo_family",
     };
 
     public static bool MatchesLinkedGroup(this StormPlatform filter, StormPlatform candidate) =>
         filter == candidate || filter.GetLinkedGroup() == candidate.GetLinkedGroup();
+
+    public static StormPlatform FromString(string? raw)
+    {
+        var k = raw?.Trim().ToUpperInvariant() ?? string.Empty;
+        if (int.TryParse(k, out int num) && Enum.IsDefined(typeof(StormPlatform), num))
+            return (StormPlatform)num;
+        return k switch
+        {
+            "NEOGEO_MVS" or "NEOGEOMVS" or "GB" => StormPlatform.NeoGeoMvs,
+            "NEOGEO_AES" or "NEOGEOAES" or "SGB" => StormPlatform.NeoGeoAes,
+            "NEOGEO_X" or "NEOGEOX" or "ANALOGUE_POCKET" or "ANALOGUEPOCKET" => StormPlatform.NeoGeoX,
+            "NEOGEO_CD" or "NEOGEOCD" or "GBC" => StormPlatform.NeoGeoCd,
+            "NGP" or "GBA" => StormPlatform.Ngp,
+            "NGPC" or "POKEMON_MINI" or "POKEMONMINI" => StormPlatform.Ngpc,
+            _ => StormPlatform.None,
+        };
+    }
 }
 
 public enum StormCoreBackend : int

@@ -403,7 +403,7 @@ public class EmulationPauseOverlay : Border
         };
         _bodyPanel.Children.Add(enableSkinCheck);
 
-        if (plat is StormPlatform.Gb or StormPlatform.Sgb)
+        if (plat is StormPlatform.NeoGeoMvs or StormPlatform.NeoGeoAes)
         {
             _bodyPanel.Children.Add(CreateCombo(NeogeoLoc.T("SetSkinGbLabel"), LocalizeSkinNames(Enum.GetNames<GbConsoleSkin>()), (int)s.GbConsoleSkin, idx =>
             {
@@ -412,7 +412,7 @@ public class EmulationPauseOverlay : Border
                 StormNeogeoUiState.Instance.NotifySkinOrOverlayChanged();
             }));
         }
-        else if (plat == StormPlatform.Gbc)
+        else if (plat == StormPlatform.NeoGeoCd)
         {
             _bodyPanel.Children.Add(CreateCombo(NeogeoLoc.T("SetSkinGbcLabel"), LocalizeSkinNames(Enum.GetNames<GbcConsoleSkin>()), (int)s.GbcConsoleSkin, idx =>
             {
@@ -421,7 +421,7 @@ public class EmulationPauseOverlay : Border
                 StormNeogeoUiState.Instance.NotifySkinOrOverlayChanged();
             }));
         }
-        else if (plat == StormPlatform.PokemonMini)
+        else if (plat == StormPlatform.Ngpc)
         {
             _bodyPanel.Children.Add(CreateCombo(NeogeoLoc.T("SetSkinPmLabel"), LocalizeSkinNames(Enum.GetNames<PokemonMiniConsoleSkin>()), (int)s.PokemonMiniConsoleSkin, idx =>
             {
@@ -765,11 +765,6 @@ public class EmulationPauseOverlay : Border
             s.DmgPaletteIndex = idx;
             StormNeogeoUiState.Instance.SaveSettings();
         }));
-        _bodyPanel.Children.Add(CreateSlider(NeogeoLoc.T("SetGhostingCheck"), 0, 100, s.LcdGhosting, "%", v =>
-        {
-            s.LcdGhosting = (int)v;
-            StormNeogeoUiState.Instance.SaveSettings();
-        }));
         _bodyPanel.Children.Add(CreateSlider(NeogeoLoc.T("SetFastForwardLabel"), 1, 8, s.FastForwardMultiplier, "x", v =>
         {
             s.FastForwardMultiplier = (float)v;
@@ -949,10 +944,6 @@ public class EmulationPauseOverlay : Border
         }
         AddQuickAsync(NeogeoLoc.T("MpQuickHostLan"), Color.Parse("#10B981"), () => emu.StartLinkAsync(StormLinkMode.LanHost, "", s.MultiplayerPort, 0, s.MultiplayerRoomName));
         AddQuickAsync(NeogeoLoc.Format("MpQuickJoinLanFmt", s.MultiplayerLastHostIp), Color.Parse("#38BDF8"), () => emu.StartLinkAsync(StormLinkMode.LanClient, s.MultiplayerLastHostIp, s.MultiplayerPort, 0, s.MultiplayerRoomName));
-        AddQuickAsync(NeogeoLoc.T("MpQuickWireless"), Color.Parse("#8B5CF6"), () => emu.StartLinkAsync(StormLinkMode.WirelessHost, "", s.MultiplayerPort, 0, s.MultiplayerRoomName));
-        AddQuickAsync(NeogeoLoc.T("MpQuickIr"), Color.Parse("#F59E0B"), () => emu.StartLinkAsync(StormLinkMode.IrHost, "", s.MultiplayerPort, 0, s.MultiplayerRoomName));
-        AddQuickAsync(NeogeoLoc.T("MpQuickDolphin"), Color.Parse("#06B6D4"), () => emu.StartLinkAsync(StormLinkMode.DolphinJoyBus, s.DolphinIp, s.DolphinDataPort, s.DolphinClockPort, "Dolphin"));
-        AddQuickAsync(NeogeoLoc.T("MpQuickPrinter"), Color.Parse("#EC4899"), () => emu.StartLinkAsync(StormLinkMode.GbPrinter, "", 0, 0, "GBPrinter"));
         AddQuickAsync(NeogeoLoc.T("MpQuickLoopback"), Color.Parse("#22C55E"), () => emu.StartLinkAsync(StormLinkMode.LocalLoopback, "", 0, 0, "Loopback"));
         if (st.Mode != StormLinkMode.None)
         {
@@ -965,19 +956,26 @@ public class EmulationPauseOverlay : Border
     {
         var s = StormNeogeoUiState.Instance.Settings;
         var emu = StormNeogeoUiState.Instance.Emulator;
+        bool hc = emu.IsHardcoreMode;
 
-        _bodyPanel.Children.Add(CreateSlider(NeogeoLoc.T("SetBoktaiSolarLabel"), 0, 10, s.SolarLuxLevel, "Lux", v =>
+        var ocSlider = CreateSlider(
+            hc ? NeogeoLoc.T("SetCpuOverclockHardcore") : NeogeoLoc.T("SetCpuOverclockLabel"),
+            50, 400, hc ? 100 : s.CpuOverclockPct, "%", v =>
+            {
+                if (hc) return;
+                s.CpuOverclockPct = Math.Clamp((int)v, 50, 400);
+                StormNeogeoUiState.Instance.SaveSettings();
+            });
+        ocSlider.IsEnabled = !hc;
+        ocSlider.Opacity = hc ? 0.5 : 1.0;
+        _bodyPanel.Children.Add(ocSlider);
+
+        _bodyPanel.Children.Add(CreateSlider(NeogeoLoc.T("SetRunAheadLabel"), 0, 4, s.RunAheadFrames, "", v =>
         {
-            s.SolarLuxLevel = (int)v;
-            emu.SetSolarLux(s.SolarLuxLevel);
+            s.RunAheadFrames = Math.Clamp((int)v, 0, 4);
             StormNeogeoUiState.Instance.SaveSettings();
         }));
 
-        _bodyPanel.Children.Add(CreateSlider(NeogeoLoc.T("SetTiltXLabel"), -1.0, 1.0, 0.0, "G", v => emu.SetTilt((float)v, 0f)));
-
-        _bodyPanel.Children.Add(CreateSlider(NeogeoLoc.T("SetGyroZLabel"), -1.0, 1.0, 0.0, "rad", v => emu.SetGyro((float)v)));
-
-        bool hc = StormNeogeoUiState.Instance.Emulator.IsHardcoreMode;
         var row = new WrapPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0) };
         var patchPill = CreateActionPill(NeogeoLoc.T("PauseApplyPatchBtn"), Color.Parse("#8B5CF6"), async () =>
         {
@@ -1049,7 +1047,7 @@ public class EmulationPauseOverlay : Border
             });
             return;
         }
-        bool isGba = emu.ActivePlatform == StormPlatform.Gba;
+        bool isGba = emu.ActivePlatform == StormPlatform.Ngp;
         StormMemoryRegion[] regions = isGba
             ? [StormMemoryRegion.Iwram, StormMemoryRegion.Ewram, StormMemoryRegion.CartRam]
             : [StormMemoryRegion.Wram, StormMemoryRegion.Hram, StormMemoryRegion.CartRam];

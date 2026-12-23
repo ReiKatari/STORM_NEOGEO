@@ -52,12 +52,12 @@ public class NeogeoSkinAndOverlayViews : Grid
         _tabsRow = new WrapPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         _tabsRow.Children.Add(BitmapHelper.CreateIconDropdown(
         [
-            new(0, StormPlatform.Gb.GetDisplayName(), "ic_plat_neogeo_mvs"),
-            new(4, StormPlatform.Sgb.GetDisplayName(), "ic_plat_neogeo_aes"),
-            new(5, StormPlatform.AnaloguePocket.GetDisplayName(), "ic_plat_neogeo_x"),
-            new(1, StormPlatform.Gbc.GetDisplayName(), "ic_plat_neogeo_cd"),
-            new(2, StormPlatform.Gba.GetDisplayName(), "ic_plat_ngp"),
-            new(3, StormPlatform.PokemonMini.GetDisplayName(), "ic_plat_ngpc"),
+            new(0, StormPlatform.NeoGeoMvs.GetDisplayName(), "ic_plat_neogeo_mvs"),
+            new(4, StormPlatform.NeoGeoAes.GetDisplayName(), "ic_plat_neogeo_aes"),
+            new(5, StormPlatform.NeoGeoX.GetDisplayName(), "ic_plat_neogeo_x"),
+            new(1, StormPlatform.NeoGeoCd.GetDisplayName(), "ic_plat_neogeo_cd"),
+            new(2, StormPlatform.Ngp.GetDisplayName(), "ic_plat_ngp"),
+            new(3, StormPlatform.Ngpc.GetDisplayName(), "ic_plat_ngpc"),
         ], _selectedSystemTab, idx =>
         {
             _selectedSystemTab = idx;
@@ -180,12 +180,12 @@ public class NeogeoSkinAndOverlayViews : Grid
         var s = StormNeogeoUiState.Instance.Settings;
         StormPlatform plat = _selectedSystemTab switch
         {
-            0 => StormPlatform.Gb,
-            1 => StormPlatform.Gbc,
-            2 => StormPlatform.Gba,
-            4 => StormPlatform.Sgb,
-            5 => StormPlatform.AnaloguePocket,
-            _ => StormPlatform.PokemonMini,
+            0 => StormPlatform.NeoGeoMvs,
+            1 => StormPlatform.NeoGeoCd,
+            2 => StormPlatform.Ngp,
+            4 => StormPlatform.NeoGeoAes,
+            5 => StormPlatform.NeoGeoX,
+            _ => StormPlatform.Ngpc,
         };
 
         // 1. 3D Console Skins Catalog with Live SkiaSharp Mini-Renders

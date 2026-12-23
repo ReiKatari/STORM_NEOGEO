@@ -2,6 +2,7 @@
 // Licensed under the Mozilla Public License, Version 2.0 (MPL-2.0).
 
 using System.Collections.Concurrent;
+using System.Text.Json;
 using Avalonia;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
@@ -20,6 +21,116 @@ public static class NeogeoBezelRenderer
 {
     private static readonly ConcurrentDictionary<string, SKBitmap?> s_studioBezelCache = new();
 
+    private static readonly ConcurrentDictionary<string, string?> s_bezelManifestMap = new(StringComparer.OrdinalIgnoreCase);
+    private static volatile bool s_bezelManifestLoaded;
+
+    private static void EnsureBezelManifestLoaded()
+    {
+        if (s_bezelManifestLoaded) return;
+        s_bezelManifestLoaded = true;
+        try
+        {
+            string manifestPath = Path.Combine(AppContext.BaseDirectory, "assets", "bezels", "bezel_manifest.json");
+            if (!File.Exists(manifestPath)) return;
+            using var doc = JsonDocument.Parse(File.ReadAllText(manifestPath));
+            var root = doc.RootElement;
+
+            void RegisterObj(JsonElement obj, string defaultPlat)
+            {
+                string plat = obj.TryGetProperty("platform", out var pEl) ? (pEl.GetString() ?? defaultPlat) : defaultPlat;
+                string style = obj.TryGetProperty("style", out var sEl) ? (sEl.GetString() ?? "") : "";
+                if (string.IsNullOrEmpty(style) && obj.TryGetProperty("id", out var idEl))
+                    style = idEl.GetString() ?? "";
+                if (string.IsNullOrEmpty(style)) return;
+
+                string? PickRel(params string[] props)
+                {
+                    foreach (var prop in props)
+                    {
+                        if (obj.TryGetProperty(prop, out var el) && !string.IsNullOrWhiteSpace(el.GetString()))
+                        {
+                            string v = el.GetString()!.Replace('\\', '/').TrimStart('/');
+                            if (v.StartsWith("bezels/", StringComparison.OrdinalIgnoreCase))
+                                v = v.Substring("bezels/".Length);
+                            return v;
+                        }
+                    }
+                    return null;
+                }
+
+                string? land = PickRel("file", "assetFile", "landscapeAssetFile", "landscape");
+                string? port = PickRel("portraitFile", "portraitAssetFile", "portrait");
+
+                if (string.IsNullOrEmpty(plat) && land != null && land.Contains('/'))
+                    plat = land.Split('/')[0];
+
+                if (land != null)
+                {
+                    if (!string.IsNullOrEmpty(plat)) s_bezelManifestMap[$"{plat}|{style}|L"] = land;
+                    s_bezelManifestMap[$"|{style}|L"] = land;
+                }
+                if (port != null)
+                {
+                    if (!string.IsNullOrEmpty(plat)) s_bezelManifestMap[$"{plat}|{style}|P"] = port;
+                    s_bezelManifestMap[$"|{style}|P"] = port;
+                }
+            }
+
+            if (root.TryGetProperty("platforms", out var plats) && plats.ValueKind == JsonValueKind.Object)
+            {
+                foreach (var prop in plats.EnumerateObject())
+                {
+                    if (prop.Value.ValueKind != JsonValueKind.Array) continue;
+                    foreach (var item in prop.Value.EnumerateArray()) RegisterObj(item, prop.Name);
+                }
+            }
+            if (root.TryGetProperty("bezels", out var arr) && arr.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var item in arr.EnumerateArray()) RegisterObj(item, "");
+            }
+        }
+        catch
+        {
+        }
+    }
+
+    private static string? TryResolveManifestBezelPath(string folder, string key, bool isPortrait)
+    {
+        EnsureBezelManifestLoaded();
+        string ori = isPortrait ? "P" : "L";
+        if (s_bezelManifestMap.TryGetValue($"{folder}|{key}|{ori}", out var hit) && hit != null) return hit;
+        if (s_bezelManifestMap.TryGetValue($"{folder}|{folder}_{key}|{ori}", out hit) && hit != null) return hit;
+        if (s_bezelManifestMap.TryGetValue($"|{key}|{ori}", out hit) && hit != null) return hit;
+        if (isPortrait)
+        {
+            if (s_bezelManifestMap.TryGetValue($"{folder}|{key}|L", out hit) && hit != null) return hit;
+            if (s_bezelManifestMap.TryGetValue($"|{key}|L", out hit) && hit != null) return hit;
+        }
+        return null;
+    }
+
+    private static SKBitmap? DecodeCappedBitmap(string path, int maxDim = 1920)
+    {
+        using var stream = File.OpenRead(path);
+        using var codec = SKCodec.Create(stream);
+        if (codec == null) return SKBitmap.Decode(path);
+        var info = codec.Info;
+        int w = info.Width;
+        int h = info.Height;
+        if (w <= 0 || h <= 0) return null;
+        if (w > maxDim || h > maxDim)
+        {
+            double scale = (double)maxDim / Math.Max(w, h);
+            w = Math.Max(64, (int)Math.Round(w * scale));
+            h = Math.Max(64, (int)Math.Round(h * scale));
+        }
+        var targetInfo = new SKImageInfo(w, h, SKColorType.Bgra8888, SKAlphaType.Premul);
+        var bmp = new SKBitmap(targetInfo);
+        codec.GetPixels(targetInfo, bmp.GetPixels());
+        return bmp;
+    }
+
+
     private static string StyleKeyFor(SystemBezelTheme theme) => theme switch
     {
         SystemBezelTheme.HardwareArt => "hardware_art",
@@ -31,36 +142,41 @@ public static class NeogeoBezelRenderer
         _ => "",
     };
 
-    private static string ResolvePlatformFolder(StormPlatform platform, StormGbModel gbModel = StormGbModel.Auto) => platform switch
+    private static string ResolvePlatformFolder(StormPlatform platform) => platform switch
     {
-        StormPlatform.Gbc => "gbc",
-        StormPlatform.Gba => "gba",
-        StormPlatform.Sgb => "sgb",
-        StormPlatform.PokemonMini => "ngp",
-        StormPlatform.AnaloguePocket => "gbpocket",
-        _ => gbModel == StormGbModel.Mgb ? "gbpocket" : "gb_dmg",
+        StormPlatform.NeoGeoAes => "neogeo_aes",
+        StormPlatform.NeoGeoX => "neogeo_x",
+        StormPlatform.NeoGeoCd => "neogeo_cd",
+        StormPlatform.Ngp => "ngp",
+        StormPlatform.Ngpc => "ngpc",
+        _ => "neogeo_mvs",
     };
 
-    private static SKBitmap? LoadStudioWebp(StormPlatform platform, SystemBezelTheme theme, bool isPortrait, StormGbModel gbModel = StormGbModel.Auto)
+    private static SKBitmap? LoadStudioWebp(StormPlatform platform, SystemBezelTheme theme, bool isPortrait)
     {
         string key = StyleKeyFor(theme);
         if (string.IsNullOrEmpty(key)) return null;
-        string folder = ResolvePlatformFolder(platform, gbModel);
+        string folder = ResolvePlatformFolder(platform);
         string suffix = isPortrait ? "_portrait.webp" : ".webp";
         string ck = $"{folder}/{key}{suffix}";
         return s_studioBezelCache.GetOrAdd(ck, _ =>
         {
+            EnsureBezelManifestLoaded();
             string baseDir = AppContext.BaseDirectory;
+            string? manifestRel = TryResolveManifestBezelPath(folder, key, isPortrait);
             string[] candidates =
             [
+                manifestRel != null ? Path.Combine(baseDir, "assets", "bezels", manifestRel) : "",
                 Path.Combine(baseDir, "assets", "bezels", folder, key + suffix),
+                Path.Combine(baseDir, "assets", "bezels", folder, $"{folder}_{key}{suffix}"),
                 Path.Combine(baseDir, "assets", "bezels", folder, key + ".webp"),
+                Path.Combine(baseDir, "assets", "bezels", folder, $"{folder}_{key}.webp"),
                 Path.Combine(baseDir, "assets", "bezels", key + suffix),
                 Path.Combine(baseDir, "assets", "bezels", key + ".webp"),
             ];
-            string? path = candidates.FirstOrDefault(File.Exists);
+            string? path = candidates.FirstOrDefault(p => !string.IsNullOrEmpty(p) && File.Exists(p));
             if (path == null) return null;
-            try { return SKBitmap.Decode(path); } catch { return null; }
+            try { return DecodeCappedBitmap(path, 1920); } catch { return null; }
         });
     }
 
@@ -75,10 +191,12 @@ public static class NeogeoBezelRenderer
 
     private static BezelPaletteSpec GetSpec(StormPlatform platform) => platform switch
     {
-        StormPlatform.Gb or StormPlatform.Sgb => new("8-BIT DMG", SKColor.Parse("#D4D0C4"), SKColor.Parse("#4B5568"), SKColor.Parse("#9E1F54"), SKColor.Parse("#BDB8AB"), SKColor.Parse("#8F1D4E"), SKColor.Parse("#28346B")),
-        StormPlatform.Gbc => new("COLOR 8MHz", SKColor.Parse("#7B4EF2"), SKColor.Parse("#1F1638"), SKColor.Parse("#FFC72C"), SKColor.Parse("#5D35C9"), SKColor.Parse("#E11D6C"), SKColor.Parse("#06B6D4")),
-        StormPlatform.PokemonMini => new("S1C88 4MHz", SKColor.Parse("#2563EB"), SKColor.Parse("#102247"), SKColor.Parse("#FACC15"), SKColor.Parse("#1D4ED8"), SKColor.Parse("#3B82F6"), SKColor.Parse("#FACC15")),
-        _ => new("32-BIT ARM7", SKColor.Parse("#4F46E5"), SKColor.Parse("#181C3A"), SKColor.Parse("#38BDF8"), SKColor.Parse("#3B359F"), SKColor.Parse("#6366F1"), SKColor.Parse("#F97316")),
+        StormPlatform.NeoGeoMvs => new("MVS 68000", SKColor.Parse("#B91C1C"), SKColor.Parse("#1F2937"), SKColor.Parse("#FACC15"), SKColor.Parse("#991B1B"), SKColor.Parse("#EF4444"), SKColor.Parse("#F8FAFC")),
+        StormPlatform.NeoGeoAes => new("AES 68000", SKColor.Parse("#2B303A"), SKColor.Parse("#0C0E14"), SKColor.Parse("#D4AF37"), SKColor.Parse("#1F242D"), SKColor.Parse("#38BDF8"), SKColor.Parse("#EF4444")),
+        StormPlatform.NeoGeoCd => new("NEO-CD 1X", SKColor.Parse("#334155"), SKColor.Parse("#0F172A"), SKColor.Parse("#38BDF8"), SKColor.Parse("#1E293B"), SKColor.Parse("#38BDF8"), SKColor.Parse("#E11D6C")),
+        StormPlatform.Ngp => new("TLCS-900H", SKColor.Parse("#4F46E5"), SKColor.Parse("#181C3A"), SKColor.Parse("#38BDF8"), SKColor.Parse("#3B359F"), SKColor.Parse("#6366F1"), SKColor.Parse("#F97316")),
+        StormPlatform.Ngpc => new("NGPC 16BIT", SKColor.Parse("#2563EB"), SKColor.Parse("#102247"), SKColor.Parse("#FACC15"), SKColor.Parse("#1D4ED8"), SKColor.Parse("#3B82F6"), SKColor.Parse("#FACC15")),
+        _ => new("NEOGEO X", SKColor.Parse("#1F242D"), SKColor.Parse("#0C0E14"), SKColor.Parse("#10B981"), SKColor.Parse("#141820"), SKColor.Parse("#10B981"), SKColor.Parse("#38BDF8")),
     };
 
     public static string? ImportCustomBezelPng(string sourcePath, StormPlatform platform)
