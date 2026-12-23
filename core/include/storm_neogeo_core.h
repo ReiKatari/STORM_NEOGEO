@@ -20,7 +20,7 @@ extern "C" {
   #define STORM_NEOGEO_API __attribute__((visibility("default")))
 #endif
 
-#define STORM_NEOGEO_VERSION_STRING "1.0.5"
+#define STORM_NEOGEO_VERSION_STRING "1.0.6"
 
 /* Key bitmask */
 enum {
