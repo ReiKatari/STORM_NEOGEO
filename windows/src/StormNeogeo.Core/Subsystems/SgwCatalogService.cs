@@ -36,7 +36,7 @@ public sealed class SgwCatalogGame
 {
     public int GameId { get; set; }
     public int PlatformId { get; set; }
-    public StormPlatform Platform { get; set; } = StormPlatform.Gba;
+    public StormPlatform Platform { get; set; } = StormPlatform.Ngp;
     public string PlatformName { get; set; } = "GBA";
     public string Title { get; set; } = string.Empty;
     public string OriginalTitle { get; set; } = string.Empty;
@@ -120,7 +120,7 @@ public sealed class SgwInstalledMeta
     public string FileName { get; set; } = string.Empty;
     public int GameId { get; set; }
     public int ReleaseId { get; set; }
-    public StormPlatform Platform { get; set; } = StormPlatform.Gba;
+    public StormPlatform Platform { get; set; } = StormPlatform.Ngp;
     public string Version { get; set; } = string.Empty;
     public string TranslationVersion { get; set; } = string.Empty;
     public List<string> Regions { get; set; } = [];
@@ -216,7 +216,7 @@ public sealed class SgwCatalogService
     private static readonly Regex s_translationMarkerRegex = new(@"(?:^|[\s._\-\[\(\{+,/])(?:rus|ru|russian|rusub|перевод|русификатор|storm[\s._-]*team)(?:$|[\s._\-\]\)\}+,/])", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex s_cyrillicRegex = new(@"[\u0400-\u04FF]", RegexOptions.Compiled);
     private static readonly Regex s_nonAlnumRegex = new(@"[^a-z0-9\u0400-\u04ff]+", RegexOptions.Compiled);
-    private static readonly Regex s_regionTagRegex = new(@"\[(US|EU|JP|AU|WW)\]", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static readonly Regex s_regionTagRegex = new(@"\[(US|EU|JP|AU|WW|BR|BRA|KR|KOR)\]", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex s_coverRegionParenRegex = new(@"\((USA|Europe|Japan|Australia|World)\)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex s_fullParenMetaRegex = new(
         @"\([^()]*?\s-\s((?:DMG|CGB|AGB|SGB|NTR|TWL|USG)-[A-Za-z0-9]{3,5}(?:-[A-Za-z0-9]{2,4})?)\s-\s([0-9A-Fa-f]{4,16})\)",
@@ -445,11 +445,11 @@ public sealed class SgwCatalogService
 
         var targets = new (int Id, StormPlatform Platform, string Label)[]
         {
-            (ids.GbId, StormPlatform.Gb, "SNK Neo Geo MVS"),
-            (ids.GbcId, StormPlatform.Gbc, "SNK Neo Geo CD"),
-            (ids.GbaId, StormPlatform.Gba, "SNK Neo Geo Pocket"),
-            (ids.PokemonMiniId, StormPlatform.PokemonMini, "SNK Neo Geo Pocket Color"),
-            (ids.PocketId, StormPlatform.AnaloguePocket, "SNK Neo Geo X"),
+            (ids.GbId, StormPlatform.NeoGeoMvs, "SNK Neo Geo MVS"),
+            (ids.GbcId, StormPlatform.NeoGeoCd, "SNK Neo Geo CD"),
+            (ids.GbaId, StormPlatform.Ngp, "SNK Neo Geo Pocket"),
+            (ids.PokemonMiniId, StormPlatform.Ngpc, "SNK Neo Geo Pocket Color"),
+            (ids.PocketId, StormPlatform.NeoGeoX, "SNK Neo Geo X"),
         };
 
         var mainTasks = targets.Select(t => FetchGamesForPlatformAsync(host, t.Id, t.Platform, t.Label, ct)).ToArray();
@@ -777,11 +777,11 @@ public sealed class SgwCatalogService
                 int platId = GetInt(item, "platformId");
                 StormPlatform platform;
                 string platformName;
-                if (platId == ids.GbId) { platform = StormPlatform.Gb; platformName = "SNK Neo Geo MVS"; }
-                else if (platId == ids.GbcId) { platform = StormPlatform.Gbc; platformName = "SNK Neo Geo CD"; }
-                else if (platId == ids.GbaId) { platform = StormPlatform.Gba; platformName = "SNK Neo Geo Pocket"; }
-                else if (platId == ids.PokemonMiniId) { platform = StormPlatform.PokemonMini; platformName = "SNK Neo Geo Pocket Color"; }
-                else if (platId == ids.PocketId) { platform = StormPlatform.AnaloguePocket; platformName = "SNK Neo Geo X"; }
+                if (platId == ids.GbId) { platform = StormPlatform.NeoGeoMvs; platformName = "SNK Neo Geo MVS"; }
+                else if (platId == ids.GbcId) { platform = StormPlatform.NeoGeoCd; platformName = "SNK Neo Geo CD"; }
+                else if (platId == ids.GbaId) { platform = StormPlatform.Ngp; platformName = "SNK Neo Geo Pocket"; }
+                else if (platId == ids.PokemonMiniId) { platform = StormPlatform.Ngpc; platformName = "SNK Neo Geo Pocket Color"; }
+                else if (platId == ids.PocketId) { platform = StormPlatform.NeoGeoX; platformName = "SNK Neo Geo X"; }
                 else continue;
 
                 var baseGame = ParseGameObject(item, host, platId, platform, platformName, isTranslationSource: true);
@@ -2615,7 +2615,7 @@ public sealed class SgwCatalogService
     private static bool IsPlatformCompatible(StormPlatform local, StormPlatform remote)
     {
         if (local == remote) return true;
-        return local == StormPlatform.Sgb && remote == StormPlatform.Gb;
+        return local == StormPlatform.NeoGeoAes && remote == StormPlatform.NeoGeoMvs;
     }
 
     private static bool IsExactRomHashMatch(NeogeoRomRecord rom, SgwCatalogGame game)
@@ -2945,10 +2945,10 @@ public sealed class SgwCatalogService
 
     private static string DefaultExtensionForPlatform(StormPlatform platform) => platform switch
     {
-        StormPlatform.Gb => ".gb",
-        StormPlatform.Gbc => ".gbc",
-        StormPlatform.Sgb => ".sgb",
-        StormPlatform.PokemonMini => ".min",
+        StormPlatform.NeoGeoMvs => ".gb",
+        StormPlatform.NeoGeoCd => ".gbc",
+        StormPlatform.NeoGeoAes => ".sgb",
+        StormPlatform.Ngpc => ".min",
         _ => ".gba",
     };
 

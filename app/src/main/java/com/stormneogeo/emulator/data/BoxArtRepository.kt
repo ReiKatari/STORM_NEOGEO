@@ -75,10 +75,10 @@ object BoxArtRepository {
     private val sgwDownloadSemaphore = Semaphore(6)
 
     private val indexMutexes = mapOf(
-        ConsoleSystem.GB to Mutex(),
-        ConsoleSystem.GBC to Mutex(),
-        ConsoleSystem.GBA to Mutex(),
-        ConsoleSystem.POKEMON_MINI to Mutex(),
+        ConsoleSystem.NEOGEO_MVS to Mutex(),
+        ConsoleSystem.NEOGEO_CD to Mutex(),
+        ConsoleSystem.NGP to Mutex(),
+        ConsoleSystem.NGPC to Mutex(),
     )
     private val indexCache = ConcurrentHashMap<ConsoleSystem, List<IndexEntry>>()
     private val exactIndexMultiMap = ConcurrentHashMap<ConsoleSystem, Map<String, MutableList<IndexEntry>>>()
@@ -110,17 +110,17 @@ object BoxArtRepository {
     }
 
     private fun repoNameFor(system: ConsoleSystem): String = when (system) {
-        ConsoleSystem.GB, ConsoleSystem.SGB, ConsoleSystem.ANALOGUE_POCKET -> REPO_GB
-        ConsoleSystem.GBC -> REPO_GBC
-        ConsoleSystem.GBA -> REPO_GBA
-        ConsoleSystem.POKEMON_MINI -> REPO_POKEMON_MINI
+        ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> REPO_GB
+        ConsoleSystem.NEOGEO_CD -> REPO_GBC
+        ConsoleSystem.NGP -> REPO_GBA
+        ConsoleSystem.NGPC -> REPO_POKEMON_MINI
     }
 
     private fun assetNameFor(system: ConsoleSystem): String = when (system) {
-        ConsoleSystem.GB, ConsoleSystem.SGB, ConsoleSystem.ANALOGUE_POCKET -> "boxart_index/gb.txt"
-        ConsoleSystem.GBC -> "boxart_index/gbc.txt"
-        ConsoleSystem.GBA -> "boxart_index/gba.txt"
-        ConsoleSystem.POKEMON_MINI -> "boxart_index/ngp.txt"
+        ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> "boxart_index/gb.txt"
+        ConsoleSystem.NEOGEO_CD -> "boxart_index/gbc.txt"
+        ConsoleSystem.NGP -> "boxart_index/gba.txt"
+        ConsoleSystem.NGPC -> "boxart_index/ngp.txt"
     }
 
     private fun buildImageUrls(system: ConsoleSystem, fileName: String, folder: String = "Named_Boxarts"): List<String> {
@@ -287,10 +287,10 @@ object BoxArtRepository {
     }
 
     private fun systemsWithFallback(platform: ConsoleSystem): List<ConsoleSystem> = when (platform) {
-        ConsoleSystem.GB, ConsoleSystem.SGB, ConsoleSystem.ANALOGUE_POCKET -> listOf(ConsoleSystem.GB, ConsoleSystem.GBC)
-        ConsoleSystem.GBC -> listOf(ConsoleSystem.GBC, ConsoleSystem.GB)
-        ConsoleSystem.GBA -> listOf(ConsoleSystem.GBA)
-        ConsoleSystem.POKEMON_MINI -> listOf(ConsoleSystem.POKEMON_MINI)
+        ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> listOf(ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_CD)
+        ConsoleSystem.NEOGEO_CD -> listOf(ConsoleSystem.NEOGEO_CD, ConsoleSystem.NEOGEO_MVS)
+        ConsoleSystem.NGP -> listOf(ConsoleSystem.NGP)
+        ConsoleSystem.NGPC -> listOf(ConsoleSystem.NGPC)
     }
 
     /**
@@ -681,7 +681,7 @@ object BoxArtRepository {
                         names.add(p.removePrefix("Named_Boxarts/"))
                     }
                 }
-                val minCount = if (system == ConsoleSystem.POKEMON_MINI) 5 else 50
+                val minCount = if (system == ConsoleSystem.NGPC) 5 else 50
                 if (names.size < minCount) null else names.sorted().joinToString("\n")
             }
         }.onFailure { Log.w(TAG, "GitHub tree fetch failed for $system: ${it.message}") }.getOrNull()

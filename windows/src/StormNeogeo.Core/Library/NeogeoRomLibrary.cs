@@ -17,12 +17,12 @@ namespace StormNeogeo.Core.Library;
 public enum NeogeoPlatformFilter
 {
     All = 0,
-    Gb = 1,
-    Gbc = 2,
-    Gba = 3,
+    NeoGeoMvs = 1,
+    NeoGeoCd = 2,
+    Ngp = 3,
     Favorites = 4,
-    Sgb = 5,
-    AnaloguePocket = 6,
+    NeoGeoAes = 5,
+    NeoGeoX = 6,
 }
 
 public enum NeogeoSortMode
@@ -395,9 +395,9 @@ public sealed partial class NeogeoRomLibrary
         string ext = Path.GetExtension(innerName).ToLowerInvariant();
         StormPlatform plat = ext switch
         {
-            ".ngp" or ".ngc" or ".ngpc" or ".npc" => StormPlatform.Gba,
-            ".chd" or ".cue" or ".iso" => StormPlatform.Gbc,
-            ".neo" => StormPlatform.Gb,
+            ".ngp" or ".ngc" or ".ngpc" or ".npc" => StormPlatform.Ngp,
+            ".chd" or ".cue" or ".iso" => StormPlatform.NeoGeoCd,
+            ".neo" => StormPlatform.NeoGeoMvs,
             
             
             
@@ -408,17 +408,17 @@ public sealed partial class NeogeoRomLibrary
         {
             if (data.Length > 0x21B8 && data[0x2100] == (byte)'M' && data[0x2101] == (byte)'N')
             {
-                plat = StormPlatform.PokemonMini;
+                plat = StormPlatform.Ngpc;
             }
             else if (data.Length >= 0xC0 && data[0xB2] == 0x96 && data[3] == 0xEA)
             {
-                plat = StormPlatform.Gba;
+                plat = StormPlatform.Ngp;
             }
             else if (data.Length >= 0x150)
             {
-                if ((data[0x143] & 0x80) != 0) plat = StormPlatform.Gbc;
-                else if (data[0x146] == 0x03 && data[0x14B] == 0x33) plat = StormPlatform.Sgb;
-                else plat = StormPlatform.Gb;
+                if ((data[0x143] & 0x80) != 0) plat = StormPlatform.NeoGeoCd;
+                else if (data[0x146] == 0x03 && data[0x14B] == 0x33) plat = StormPlatform.NeoGeoAes;
+                else plat = StormPlatform.NeoGeoMvs;
             }
         }
         if (plat == StormPlatform.None) return false;
@@ -436,7 +436,7 @@ public sealed partial class NeogeoRomLibrary
             md5Ascii.AsSpan(0, len).CopyTo(new Span<byte>(md5Dst, len));
         }
 
-        if (plat == StormPlatform.Gba && data.Length >= 0xC0)
+        if (plat == StormPlatform.Ngp && data.Length >= 0xC0)
         {
             fixed (byte* tDst = info.title)
             {
@@ -467,7 +467,7 @@ public sealed partial class NeogeoRomLibrary
                 regBytes.AsSpan(0, Math.Min(regBytes.Length, 15)).CopyTo(new Span<byte>(rDst, 15));
             }
         }
-        else if (plat == StormPlatform.PokemonMini && data.Length >= 0x21B8)
+        else if (plat == StormPlatform.Ngpc && data.Length >= 0x21B8)
         {
             fixed (byte* tDst = info.title)
             {
@@ -594,11 +594,11 @@ public sealed partial class NeogeoRomLibrary
 
         q = filter switch
         {
-            NeogeoPlatformFilter.Gb => q.Where(r => StormPlatform.Gb.MatchesLinkedGroup(r.Platform)),
-            NeogeoPlatformFilter.Sgb => q.Where(r => r.Platform == StormPlatform.Sgb || r.HardwareFlags.HasFlag(StormHwFlags.Sgb)),
-            NeogeoPlatformFilter.AnaloguePocket => q.Where(r => StormPlatform.AnaloguePocket.MatchesLinkedGroup(r.Platform)),
-            NeogeoPlatformFilter.Gbc => q.Where(r => r.Platform == StormPlatform.Gbc),
-            NeogeoPlatformFilter.Gba => q.Where(r => r.Platform == StormPlatform.Gba),
+            NeogeoPlatformFilter.NeoGeoMvs => q.Where(r => StormPlatform.NeoGeoMvs.MatchesLinkedGroup(r.Platform)),
+            NeogeoPlatformFilter.NeoGeoAes => q.Where(r => r.Platform == StormPlatform.NeoGeoAes || r.HardwareFlags.HasFlag(StormHwFlags.Sgb)),
+            NeogeoPlatformFilter.NeoGeoX => q.Where(r => StormPlatform.NeoGeoX.MatchesLinkedGroup(r.Platform)),
+            NeogeoPlatformFilter.NeoGeoCd => q.Where(r => r.Platform == StormPlatform.NeoGeoCd),
+            NeogeoPlatformFilter.Ngp => q.Where(r => r.Platform == StormPlatform.Ngp),
             NeogeoPlatformFilter.Favorites => q.Where(r => r.IsFavorite),
             _ => q,
         };
@@ -666,10 +666,10 @@ public sealed partial class NeogeoRomLibrary
             if (localKeys.Contains(key)) continue;
             string ext = entry.Platform switch
             {
-                StormPlatform.Gba => "gba",
-                StormPlatform.Gbc => "gbc",
-                StormPlatform.Sgb => "sgb",
-                StormPlatform.PokemonMini => "min",
+                StormPlatform.Ngp => "gba",
+                StormPlatform.NeoGeoCd => "gbc",
+                StormPlatform.NeoGeoAes => "sgb",
+                StormPlatform.Ngpc => "min",
                 _ => "gb",
             };
             merged.Add(new NeogeoRomRecord
@@ -923,9 +923,9 @@ public sealed partial class NeogeoRomLibrary
         {
             var systemsToTry = rom.Platform switch
             {
-                StormPlatform.Gb or StormPlatform.Sgb => new[] { "gb", "gbc" },
-                StormPlatform.Gbc => new[] { "gbc", "gb" },
-                StormPlatform.PokemonMini => new[] { "ngp" },
+                StormPlatform.NeoGeoMvs or StormPlatform.NeoGeoAes => new[] { "gb", "gbc" },
+                StormPlatform.NeoGeoCd => new[] { "gbc", "gb" },
+                StormPlatform.Ngpc => new[] { "ngp" },
                 _ => new[] { "gba" },
             };
 
@@ -1174,9 +1174,9 @@ public sealed partial class NeogeoRomLibrary
     {
         var systemsToTry = platform switch
         {
-            StormPlatform.Gb or StormPlatform.Sgb => new[] { "gb", "gbc" },
-            StormPlatform.Gbc => new[] { "gbc", "gb" },
-            StormPlatform.PokemonMini => new[] { "ngp" },
+            StormPlatform.NeoGeoMvs or StormPlatform.NeoGeoAes => new[] { "gb", "gbc" },
+            StormPlatform.NeoGeoCd => new[] { "gbc", "gb" },
+            StormPlatform.Ngpc => new[] { "ngp" },
             _ => new[] { "gba" },
         };
 

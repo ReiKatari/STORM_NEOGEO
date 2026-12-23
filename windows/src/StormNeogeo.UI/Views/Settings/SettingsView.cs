@@ -856,28 +856,6 @@ public class SettingsView : Grid
             NeogeoLoc.T("SetColorGba")
         ], (int)s.ColorCorrectionMode, i => s.ColorCorrectionMode = (StormColorCorrectionMode)i));
 
-        var palNames = NeogeoEmulatorSession.GetDmgPaletteNames().ToArray();
-        p.Children.Add(CreateCombo(NeogeoLoc.Format("SetDmgPalCountFmt", palNames.Length), palNames, Math.Clamp(s.DmgPaletteIndex, 0, palNames.Length - 1), i => s.DmgPaletteIndex = i));
-        string[] pmPalettes =
-        [
-            NeogeoLoc.T("PmPalClassicLcd"),
-            NeogeoLoc.T("PmPalOldPokemini"),
-            NeogeoLoc.T("PmPalBlackWhite"),
-            NeogeoLoc.T("PmPalGreen"),
-            NeogeoLoc.T("PmPalGreenVector"),
-            NeogeoLoc.T("PmPalRed"),
-            NeogeoLoc.T("PmPalRedVector"),
-            NeogeoLoc.T("PmPalBlueLcd"),
-            NeogeoLoc.T("PmPalLedBacklight"),
-            NeogeoLoc.T("PmPalGirlish"),
-            NeogeoLoc.T("PmPalBlue"),
-            NeogeoLoc.T("PmPalBlueVector"),
-            NeogeoLoc.T("PmPalSepia"),
-            NeogeoLoc.T("PmPalInvertedBw")
-        ];
-
-        p.Children.Add(CreateCombo(NeogeoLoc.T("SetPmPaletteLabel"), pmPalettes, Math.Clamp(s.PokeminiPaletteIndex, 0, 13), i => s.PokeminiPaletteIndex = Math.Clamp(i, 0, 13)));
-
         bool isLiteProfile = s.OptimizationProfile == StormOptimizationProfile.Lite;
         if (isLiteProfile)
         {
@@ -1098,7 +1076,6 @@ public class SettingsView : Grid
             }));
 
         p.Children.Add(CreateSlider(NeogeoLoc.T("SetGhostingCheck"), 0, 100, s.LcdGhosting, "%", v => s.LcdGhosting = (int)v));
-        p.Children.Add(CreateCheck(NeogeoLoc.T("SetSgbBorderCheck"), s.SgbBorders, v => s.SgbBorders = v));
         p.Children.Add(CreateCheck(NeogeoLoc.T("SetBoot3dCheck"), s.Show3DBootSplash, v => s.Show3DBootSplash = v));
         p.Children.Add(CreateCheck(NeogeoLoc.T("SetShowFpsOverlayChk"), s.ShowFpsOverlay, v =>
         {
@@ -1612,14 +1589,14 @@ public class SettingsView : Grid
             StormLinkMode.LanHost, StormLinkMode.LanClient,
             StormLinkMode.WirelessHost, StormLinkMode.WirelessClient,
             StormLinkMode.IrHost, StormLinkMode.IrClient,
-            StormLinkMode.DolphinJoyBus, StormLinkMode.GbPrinter, StormLinkMode.LocalLoopback
+            StormLinkMode.DolphinJoyBus, StormLinkMode.LocalLoopback
         ];
         string[] modeLabels =
         [
             NeogeoLoc.T("MpModeLanHost"), NeogeoLoc.T("MpModeLanClient"),
             NeogeoLoc.T("MpModeWirelessHost"), NeogeoLoc.T("MpModeWirelessClient"),
             NeogeoLoc.T("MpModeIrHost"), NeogeoLoc.T("MpModeIrClient"),
-            NeogeoLoc.T("MpModeDolphin"), NeogeoLoc.T("MpModePrinter"), NeogeoLoc.T("MpModeLoopback")
+            NeogeoLoc.T("MpModeDolphin"), NeogeoLoc.T("MpModeLoopback")
         ];
         int mIdx = Math.Max(0, Array.IndexOf(modes, _mpSelectedMode));
         p.Children.Add(CreateCombo(NeogeoLoc.T("MpUiLinkModeLabel"), modeLabels, mIdx, i => { _mpSelectedMode = modes[i]; LoadTab(_activeTabIndex); }));
@@ -1823,12 +1800,12 @@ public class SettingsView : Grid
             NeogeoLoc.T("BezelStyleRetroMagazine"),
             NeogeoLoc.T("BezelStyleCustom")
         ];
-        var activeProf = s.GetOverlayProfileForPlatform(StormNeogeoUiState.Instance.Emulator.ActivePlatform == StormPlatform.None ? StormPlatform.Gba : StormNeogeoUiState.Instance.Emulator.ActivePlatform);
+        var activeProf = s.GetOverlayProfileForPlatform(StormNeogeoUiState.Instance.Emulator.ActivePlatform == StormPlatform.None ? StormPlatform.Ngp : StormNeogeoUiState.Instance.Emulator.ActivePlatform);
         p.Children.Add(CreateCombo(NeogeoLoc.T("BezelThemeLabel"), bezelNames, (int)activeProf.BezelTheme, i =>
         {
             var theme = (SystemBezelTheme)i;
             if (theme != SystemBezelTheme.None) { s.ConsoleSkinEnabled = false; }
-            foreach (var plat in new[] { StormPlatform.Gb, StormPlatform.Gbc, StormPlatform.Gba, StormPlatform.PokemonMini })
+            foreach (var plat in new[] { StormPlatform.NeoGeoMvs, StormPlatform.NeoGeoCd, StormPlatform.Ngp, StormPlatform.Ngpc })
             {
                 s.GetOverlayProfileForPlatform(plat).BezelTheme = theme;
             }
@@ -1878,7 +1855,6 @@ public class SettingsView : Grid
             ("TurboR", NeogeoLoc.T("KeyTurboRLabel")),
             ("C", NeogeoLoc.T("KeyCLabel")),
             ("Power", NeogeoLoc.T("KeyPowerLabel")),
-            ("Shake", NeogeoLoc.T("KeyShakeLabel")),
             ("OpenMenu", NeogeoLoc.T("KeyOpenMenu")),
             ("FastForward", NeogeoLoc.T("KeyFfLabel")),
             ("HoldFastForward", NeogeoLoc.T("KeyHoldFastForward")),
@@ -2040,9 +2016,6 @@ public class SettingsView : Grid
         p.Children.Add(CreateCombo(NeogeoLoc.T("SetRsRight"), rsActionLabels, Math.Max(0, Array.IndexOf(rsActionKeys, s.RightStickRightAction)), i => { s.RightStickRightAction = rsActionKeys[i]; StormNeogeoUiState.Instance.Emulator.ApplySettings(s); }));
         p.Children.Add(CreateCombo(NeogeoLoc.T("SetRsUp"), rsActionLabels, Math.Max(0, Array.IndexOf(rsActionKeys, s.RightStickUpAction)), i => { s.RightStickUpAction = rsActionKeys[i]; StormNeogeoUiState.Instance.Emulator.ApplySettings(s); }));
         p.Children.Add(CreateCombo(NeogeoLoc.T("SetRsDown"), rsActionLabels, Math.Max(0, Array.IndexOf(rsActionKeys, s.RightStickDownAction)), i => { s.RightStickDownAction = rsActionKeys[i]; StormNeogeoUiState.Instance.Emulator.ApplySettings(s); }));
-
-        p.Children.Add(CreateCheck(NeogeoLoc.T("SetRtcSync"), s.UseHostRtc, v => s.UseHostRtc = v));
-        p.Children.Add(CreateSlider(NeogeoLoc.T("SetBoktaiSolarLabel"), 0, 10, s.SolarLuxLevel, "Lux", v => s.SolarLuxLevel = (int)v));
     }
 
     private static Border Create3DPhysicalKeyBadge(string keyName, bool highlighted)

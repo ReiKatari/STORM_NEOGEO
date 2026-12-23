@@ -49,10 +49,10 @@
     <string name="shader_cat_custom_short">Personalizados</string>
     <string name="shader_cat_handheld_short">Portátiles (LCD)</string>
     <string name="shader_cat_crt_short">CRT</string>
-    <string name="shader_cat_pixel_short">Pixel Art</string>
+    <string name="shader_cat_pixel_short">Píxel Art</string>
     <string name="shader_cat_upscale_short">Reescalado</string>
     <string name="shader_cat_analog_short">Analógico</string>
-    <string name="shader_preview_original">Original</string>
+    <string name="shader_preview_original">Sin filtro</string>
     <string name="shader_preview_after">Vista previa</string>
     <string name="shader_preview_split">Dividido</string>
     <string name="shader_preview_mode_after">Después</string>
@@ -128,7 +128,7 @@
     <string name="overlay_icon_target">Objetivo</string>
     <string name="overlay_icon_gamepad">Mando</string>
     <string name="overlay_icon_play">Iniciar</string>
-    <string name="overlay_icon_flash">Turbo</string>
+    <string name="overlay_icon_flash">Disparo rápido</string>
     <string name="overlay_icon_history">Retroceder</string>
     <string name="overlay_icon_ff">Avance</string>
     <string name="overlay_icon_save">Guardar</string>

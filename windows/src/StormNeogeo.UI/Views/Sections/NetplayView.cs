@@ -33,7 +33,6 @@ public class NetplayView : ScrollViewer
         StormLinkMode.IrHost,
         StormLinkMode.IrClient,
         StormLinkMode.DolphinJoyBus,
-        StormLinkMode.GbPrinter,
         StormLinkMode.LocalLoopback
     ];
 
@@ -46,7 +45,6 @@ public class NetplayView : ScrollViewer
         "MpModeIrHost",
         "MpModeIrClient",
         "MpModeDolphin",
-        "MpModePrinter",
         "MpModeLoopback"
     ];
 

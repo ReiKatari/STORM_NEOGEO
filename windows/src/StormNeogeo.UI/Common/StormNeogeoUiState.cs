@@ -538,11 +538,11 @@ public sealed class StormNeogeoUiState
                 if (localKeys.Contains($"{c.Platform}|{c.GetCleanTitleBeforeYear().ToLowerInvariant()}")) return false;
                 bool matchPlat = ActiveFilter switch
                 {
-                    NeogeoPlatformFilter.Gb => StormPlatform.Gb.MatchesLinkedGroup(c.Platform),
-                    NeogeoPlatformFilter.Sgb => c.Platform == StormPlatform.Sgb || c.HardwareFlags.HasFlag(StormHwFlags.Sgb),
-                    NeogeoPlatformFilter.AnaloguePocket => StormPlatform.AnaloguePocket.MatchesLinkedGroup(c.Platform),
-                    NeogeoPlatformFilter.Gbc => c.Platform == StormPlatform.Gbc,
-                    NeogeoPlatformFilter.Gba => c.Platform == StormPlatform.Gba,
+                    NeogeoPlatformFilter.NeoGeoMvs => StormPlatform.NeoGeoMvs.MatchesLinkedGroup(c.Platform),
+                    NeogeoPlatformFilter.NeoGeoAes => c.Platform == StormPlatform.NeoGeoAes || c.HardwareFlags.HasFlag(StormHwFlags.Sgb),
+                    NeogeoPlatformFilter.NeoGeoX => StormPlatform.NeoGeoX.MatchesLinkedGroup(c.Platform),
+                    NeogeoPlatformFilter.NeoGeoCd => c.Platform == StormPlatform.NeoGeoCd,
+                    NeogeoPlatformFilter.Ngp => c.Platform == StormPlatform.Ngp,
                     NeogeoPlatformFilter.Favorites => false,
                     _ => true,
                 };
@@ -574,10 +574,10 @@ public sealed class StormNeogeoUiState
 
     public static Color GetPlatformBadgeColor(StormPlatform platform) => platform switch
     {
-        StormPlatform.Gb => Color.Parse("#8BAC0F"),
-        StormPlatform.Gbc => Color.Parse("#7B42F6"),
-        StormPlatform.Gba => Color.Parse("#4F46E5"),
-        StormPlatform.Sgb => Color.Parse("#F59E0B"),
+        StormPlatform.NeoGeoMvs => Color.Parse("#8BAC0F"),
+        StormPlatform.NeoGeoCd => Color.Parse("#7B42F6"),
+        StormPlatform.Ngp => Color.Parse("#4F46E5"),
+        StormPlatform.NeoGeoAes => Color.Parse("#F59E0B"),
         _ => Color.Parse("#64748B"),
     };
 }

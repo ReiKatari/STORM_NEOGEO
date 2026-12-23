@@ -1534,8 +1534,8 @@ private fun SgwSelectedDetailsCard(
                 ) {
                     StormColorPill(
                         text = entry.platform.label,
-                        bg = if (entry.platform == SgwPlatform.GBC) pills.purpleBg else pills.cyanBg,
-                        textColor = if (entry.platform == SgwPlatform.GBC) pills.purpleText else pills.cyanText,
+                        bg = if (entry.platform == SgwPlatform.NEOGEO_CD) pills.purpleBg else pills.cyanBg,
+                        textColor = if (entry.platform == SgwPlatform.NEOGEO_CD) pills.purpleText else pills.cyanText,
                         fontSize = 9.5.sp,
                     )
                     if (copyTarget != null) {
@@ -1989,18 +1989,18 @@ private fun SgwEmptyState(
 
 private fun platformShortBadge(platform: SgwPlatform, @Suppress("UNUSED_PARAMETER") pills: StormPillPalette): Pair<String, Color> =
     platform.label to when (platform) {
-        SgwPlatform.GB, SgwPlatform.SGB, SgwPlatform.ANALOGUE_POCKET -> Color(0xD9059669)
-        SgwPlatform.GBC -> Color(0xD97C3AED)
-        SgwPlatform.GBA -> Color(0xD90284C7)
-        SgwPlatform.POKEMON_MINI -> Color(0xD90EA5E9)
+        SgwPlatform.NEOGEO_MVS, SgwPlatform.NEOGEO_AES, SgwPlatform.NEOGEO_X -> Color(0xD9059669)
+        SgwPlatform.NEOGEO_CD -> Color(0xD97C3AED)
+        SgwPlatform.NGP -> Color(0xD90284C7)
+        SgwPlatform.NGPC -> Color(0xD90EA5E9)
     }
 
 private fun consoleSystemShortBadge(system: ConsoleSystem): Pair<String, Color> =
     system.label to when (system) {
-        ConsoleSystem.GB, ConsoleSystem.SGB, ConsoleSystem.ANALOGUE_POCKET -> Color(0xD9059669)
-        ConsoleSystem.GBC -> Color(0xD97C3AED)
-        ConsoleSystem.GBA -> Color(0xD90284C7)
-        ConsoleSystem.POKEMON_MINI -> Color(0xD90EA5E9)
+        ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> Color(0xD9059669)
+        ConsoleSystem.NEOGEO_CD -> Color(0xD97C3AED)
+        ConsoleSystem.NGP -> Color(0xD90284C7)
+        ConsoleSystem.NGPC -> Color(0xD90EA5E9)
     }
 
 @Composable

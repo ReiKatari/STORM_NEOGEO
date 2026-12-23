@@ -55,10 +55,10 @@ object NeogeoPrefs {
     val gbaSkinDimmingState = mutableIntStateOf(100)
     val pmSkinDimmingState = mutableIntStateOf(100)
 
-    val gbOverlayState = mutableStateOf(defaultOverlayFor(ConsoleSystem.GB))
-    val gbcOverlayState = mutableStateOf(defaultOverlayFor(ConsoleSystem.GBC))
-    val gbaOverlayState = mutableStateOf(defaultOverlayFor(ConsoleSystem.GBA))
-    val pmOverlayState = mutableStateOf(defaultOverlayFor(ConsoleSystem.POKEMON_MINI))
+    val gbOverlayState = mutableStateOf(defaultOverlayFor(ConsoleSystem.NEOGEO_MVS))
+    val gbcOverlayState = mutableStateOf(defaultOverlayFor(ConsoleSystem.NEOGEO_CD))
+    val gbaOverlayState = mutableStateOf(defaultOverlayFor(ConsoleSystem.NGP))
+    val pmOverlayState = mutableStateOf(defaultOverlayFor(ConsoleSystem.NGPC))
     val romFoldersState = mutableStateOf<List<String>>(emptyList())
     val raHardcoreState = mutableStateOf(false)
     val installedVulkanDriversState = mutableStateOf<List<InstalledVulkanDriver>>(emptyList())
@@ -84,32 +84,32 @@ object NeogeoPrefs {
         private set
 
     fun defaultOverlayFor(system: ConsoleSystem): SystemOverlayProfile = when (system) {
-        ConsoleSystem.GB, ConsoleSystem.SGB, ConsoleSystem.ANALOGUE_POCKET -> SystemOverlayProfile(
-            layoutVersion = 9,
+        ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> SystemOverlayProfile(
+            layoutVersion = 10,
             buttonStyle = "dmg_magenta",
             shaderOverlay = NativeCore.FILTER_NEAREST,
             showShoulders = false,
             portraitControls = OrientationControlsLayout.defaultPortrait(hasShoulders = false),
             landscapeControls = OrientationControlsLayout.defaultLandscape(),
         )
-        ConsoleSystem.GBC -> SystemOverlayProfile(
-            layoutVersion = 9,
+        ConsoleSystem.NEOGEO_CD -> SystemOverlayProfile(
+            layoutVersion = 10,
             buttonStyle = "gbc_atomic_purple",
             shaderOverlay = NativeCore.FILTER_NEAREST,
             showShoulders = false,
             portraitControls = OrientationControlsLayout.defaultPortrait(hasShoulders = false),
             landscapeControls = OrientationControlsLayout.defaultLandscape(),
         )
-        ConsoleSystem.GBA -> SystemOverlayProfile(
-            layoutVersion = 9,
+        ConsoleSystem.NGP -> SystemOverlayProfile(
+            layoutVersion = 10,
             buttonStyle = "gba_indigo",
             shaderOverlay = NativeCore.FILTER_NEAREST,
             showShoulders = true,
             portraitControls = OrientationControlsLayout.defaultPortrait(hasShoulders = true),
             landscapeControls = OrientationControlsLayout.defaultLandscape(),
         )
-        ConsoleSystem.POKEMON_MINI -> SystemOverlayProfile(
-            layoutVersion = 9,
+        ConsoleSystem.NGPC -> SystemOverlayProfile(
+            layoutVersion = 10,
             buttonStyle = "pm_wooper_blue",
             shaderOverlay = NativeCore.FILTER_NEAREST,
             showShoulders = false,
@@ -201,10 +201,10 @@ object NeogeoPrefs {
         gbaSkinDimmingState.intValue = prefs.getInt("gba_skin_dimming", 100).coerceIn(30, 100)
         pmSkinDimmingState.intValue = prefs.getInt("pm_skin_dimming", 100).coerceIn(30, 100)
 
-        gbOverlayState.value = loadOverlayProfile(ConsoleSystem.GB)
-        gbcOverlayState.value = loadOverlayProfile(ConsoleSystem.GBC)
-        gbaOverlayState.value = loadOverlayProfile(ConsoleSystem.GBA)
-        pmOverlayState.value = loadOverlayProfile(ConsoleSystem.POKEMON_MINI)
+        gbOverlayState.value = loadOverlayProfile(ConsoleSystem.NEOGEO_MVS)
+        gbcOverlayState.value = loadOverlayProfile(ConsoleSystem.NEOGEO_CD)
+        gbaOverlayState.value = loadOverlayProfile(ConsoleSystem.NGP)
+        pmOverlayState.value = loadOverlayProfile(ConsoleSystem.NGPC)
         romFoldersState.value = loadRomFolders()
         raHardcoreState.value = prefs.getBoolean("ra_hardcore", false)
         installedVulkanDriversState.value = loadInstalledVulkanDrivers()
@@ -387,27 +387,27 @@ object NeogeoPrefs {
     }
 
     fun getSkinKey(system: ConsoleSystem): String = when (system) {
-        ConsoleSystem.GB, ConsoleSystem.SGB, ConsoleSystem.ANALOGUE_POCKET -> gbSkinState.value
-        ConsoleSystem.GBC -> gbcSkinState.value
-        ConsoleSystem.GBA -> gbaSkinState.value
-        ConsoleSystem.POKEMON_MINI -> pmSkinState.value
+        ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> gbSkinState.value
+        ConsoleSystem.NEOGEO_CD -> gbcSkinState.value
+        ConsoleSystem.NGP -> gbaSkinState.value
+        ConsoleSystem.NGPC -> pmSkinState.value
     }
 
     fun setSkinKey(system: ConsoleSystem, key: String) {
         when (system) {
-            ConsoleSystem.GB, ConsoleSystem.SGB, ConsoleSystem.ANALOGUE_POCKET -> {
+            ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> {
                 gbSkinState.value = key
                 prefs.edit().putString("gb_console_skin", key).apply()
             }
-            ConsoleSystem.GBC -> {
+            ConsoleSystem.NEOGEO_CD -> {
                 gbcSkinState.value = key
                 prefs.edit().putString("gbc_console_skin", key).apply()
             }
-            ConsoleSystem.GBA -> {
+            ConsoleSystem.NGP -> {
                 gbaSkinState.value = key
                 prefs.edit().putString("gba_console_skin", key).apply()
             }
-            ConsoleSystem.POKEMON_MINI -> {
+            ConsoleSystem.NGPC -> {
                 pmSkinState.value = key
                 prefs.edit().putString("pm_console_skin", key).apply()
             }
@@ -415,28 +415,28 @@ object NeogeoPrefs {
     }
 
     fun getSkinDimming(system: ConsoleSystem): Int = when (system) {
-        ConsoleSystem.GB, ConsoleSystem.SGB, ConsoleSystem.ANALOGUE_POCKET -> gbSkinDimmingState.intValue
-        ConsoleSystem.GBC -> gbcSkinDimmingState.intValue
-        ConsoleSystem.GBA -> gbaSkinDimmingState.intValue
-        ConsoleSystem.POKEMON_MINI -> pmSkinDimmingState.intValue
+        ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> gbSkinDimmingState.intValue
+        ConsoleSystem.NEOGEO_CD -> gbcSkinDimmingState.intValue
+        ConsoleSystem.NGP -> gbaSkinDimmingState.intValue
+        ConsoleSystem.NGPC -> pmSkinDimmingState.intValue
     }
 
     fun setSkinDimming(system: ConsoleSystem, percent: Int) {
         val clamped = percent.coerceIn(30, 100)
         when (system) {
-            ConsoleSystem.GB, ConsoleSystem.SGB, ConsoleSystem.ANALOGUE_POCKET -> {
+            ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> {
                 gbSkinDimmingState.intValue = clamped
                 prefs.edit().putInt("gb_skin_dimming", clamped).apply()
             }
-            ConsoleSystem.GBC -> {
+            ConsoleSystem.NEOGEO_CD -> {
                 gbcSkinDimmingState.intValue = clamped
                 prefs.edit().putInt("gbc_skin_dimming", clamped).apply()
             }
-            ConsoleSystem.GBA -> {
+            ConsoleSystem.NGP -> {
                 gbaSkinDimmingState.intValue = clamped
                 prefs.edit().putInt("gba_skin_dimming", clamped).apply()
             }
-            ConsoleSystem.POKEMON_MINI -> {
+            ConsoleSystem.NGPC -> {
                 pmSkinDimmingState.intValue = clamped
                 prefs.edit().putInt("pm_skin_dimming", clamped).apply()
             }
@@ -444,10 +444,10 @@ object NeogeoPrefs {
     }
 
     private fun overlayPrefKey(system: ConsoleSystem): String = when (system) {
-        ConsoleSystem.GB, ConsoleSystem.SGB, ConsoleSystem.ANALOGUE_POCKET -> "gb_overlay_profile_v1"
-        ConsoleSystem.GBC -> "gbc_overlay_profile_v1"
-        ConsoleSystem.GBA -> "gba_overlay_profile_v1"
-        ConsoleSystem.POKEMON_MINI -> "pm_overlay_profile_v1"
+        ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> "gb_overlay_profile_v1"
+        ConsoleSystem.NEOGEO_CD -> "gbc_overlay_profile_v1"
+        ConsoleSystem.NGP -> "gba_overlay_profile_v1"
+        ConsoleSystem.NGPC -> "pm_overlay_profile_v1"
     }
 
     fun loadOverlayProfile(system: ConsoleSystem): SystemOverlayProfile {
@@ -455,9 +455,11 @@ object NeogeoPrefs {
         if (!raw.isNullOrBlank()) {
             val decoded = runCatching { json.decodeFromString<SystemOverlayProfile>(raw) }.getOrNull()
             if (decoded != null) {
-                if (decoded.layoutVersion < 9) {
-                    val hasLR = system != ConsoleSystem.POKEMON_MINI && (decoded.showShoulders || system == ConsoleSystem.GBA)
-                    val migrated = if (decoded.layoutVersion < 6) {
+                if (decoded.layoutVersion < 10) {
+                    val hasLR = system != ConsoleSystem.NGPC && (decoded.showShoulders || system == ConsoleSystem.NGP)
+                    val baseMigrated = if (decoded.layoutVersion >= 9) {
+                        decoded.copy(layoutVersion = 10, showTurboButtons = true)
+                    } else if (decoded.layoutVersion < 6) {
                         val isCustom = decoded.layoutPreset.equals(OverlayLayoutPreset.CUSTOM.key, ignoreCase = true)
                         val nextPortraitScreen = if (!decoded.portraitScreen.useCustom) {
                             decoded.portraitScreen.copy(centerY = 0.30f, widthFraction = 0.94f, heightFraction = 0.43f)
@@ -471,7 +473,7 @@ object NeogeoPrefs {
                         }
                         if (decoded.layoutVersion < 2 || !isCustom) {
                             decoded.copy(
-                                layoutVersion = 9,
+                                layoutVersion = 10,
                                 showShoulders = hasLR,
                                 abSpacingPercent = 132,
                                 portraitScreen = nextPortraitScreen,
@@ -506,23 +508,23 @@ object NeogeoPrefs {
                                 ls
                             }
                             decoded.copy(
-                                layoutVersion = 9,
+                                layoutVersion = 10,
                                 showShoulders = hasLR,
                                 portraitScreen = nextPortraitScreen,
                                 landscapeScreen = nextLandscapeScreen,
                                 landscapeControls = nextLandscape,
                             )
                         }
-                    } else if (system == ConsoleSystem.POKEMON_MINI && !decoded.layoutPreset.equals(OverlayLayoutPreset.CUSTOM.key, ignoreCase = true)) {
+                    } else if (system == ConsoleSystem.NGPC && !decoded.layoutPreset.equals(OverlayLayoutPreset.CUSTOM.key, ignoreCase = true)) {
                         decoded.copy(
-                            layoutVersion = 9,
+                            layoutVersion = 10,
                             showShoulders = false,
                             portraitControls = OrientationControlsLayout.defaultPortraitPokemonMini(),
                             landscapeControls = OrientationControlsLayout.defaultLandscapePokemonMini(),
                         )
                     } else {
                         decoded.copy(
-                            layoutVersion = 9,
+                            layoutVersion = 10,
                             showShoulders = hasLR,
                             portraitControls = decoded.portraitControls.copy(
                                 rewindBtnPos = CustomControlPos(0.090f, 0.048f, 1.0f),
@@ -542,6 +544,8 @@ object NeogeoPrefs {
                             ),
                         )
                     }
+
+                    val migrated = baseMigrated.copy(layoutVersion = 10, showTurboButtons = true)
                     prefs.edit().putString(overlayPrefKey(system), json.encodeToString(migrated)).apply()
                     return migrated
                 }
@@ -552,18 +556,18 @@ object NeogeoPrefs {
     }
 
     fun getOverlayProfile(system: ConsoleSystem): SystemOverlayProfile = when (system) {
-        ConsoleSystem.GB, ConsoleSystem.SGB, ConsoleSystem.ANALOGUE_POCKET -> gbOverlayState.value
-        ConsoleSystem.GBC -> gbcOverlayState.value
-        ConsoleSystem.GBA -> gbaOverlayState.value
-        ConsoleSystem.POKEMON_MINI -> pmOverlayState.value
+        ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> gbOverlayState.value
+        ConsoleSystem.NEOGEO_CD -> gbcOverlayState.value
+        ConsoleSystem.NGP -> gbaOverlayState.value
+        ConsoleSystem.NGPC -> pmOverlayState.value
     }
 
     fun saveOverlayProfile(system: ConsoleSystem, profile: SystemOverlayProfile) {
         when (system) {
-            ConsoleSystem.GB, ConsoleSystem.SGB, ConsoleSystem.ANALOGUE_POCKET -> gbOverlayState.value = profile
-            ConsoleSystem.GBC -> gbcOverlayState.value = profile
-            ConsoleSystem.GBA -> gbaOverlayState.value = profile
-            ConsoleSystem.POKEMON_MINI -> pmOverlayState.value = profile
+            ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> gbOverlayState.value = profile
+            ConsoleSystem.NEOGEO_CD -> gbcOverlayState.value = profile
+            ConsoleSystem.NGP -> gbaOverlayState.value = profile
+            ConsoleSystem.NGPC -> pmOverlayState.value = profile
         }
         prefs.edit().putString(overlayPrefKey(system), json.encodeToString(profile)).apply()
         prefsRevisionState.intValue++
@@ -598,10 +602,10 @@ object NeogeoPrefs {
         coreConfigState.value = defaultCfg
         prefs.edit().putString("core_config_json", json.encodeToString(defaultCfg)).apply()
 
-        setSkinKey(ConsoleSystem.GB, "dmg_classic")
-        setSkinKey(ConsoleSystem.GBC, "gbc_atomic_purple")
-        setSkinKey(ConsoleSystem.GBA, "gba_indigo")
-        setSkinKey(ConsoleSystem.POKEMON_MINI, "pm_wooper_blue")
+        setSkinKey(ConsoleSystem.NEOGEO_MVS, "dmg_classic")
+        setSkinKey(ConsoleSystem.NEOGEO_CD, "gbc_atomic_purple")
+        setSkinKey(ConsoleSystem.NGP, "gba_indigo")
+        setSkinKey(ConsoleSystem.NGPC, "pm_wooper_blue")
         ConsoleSystem.entries.forEach { sys ->
             setSkinDimming(sys, 100)
             saveOverlayProfile(sys, defaultOverlayFor(sys))
@@ -763,7 +767,7 @@ object NeogeoPrefs {
 
     fun getRomFilter(): RomFilter {
         val name = prefs.getString("rom_filter", RomFilter.ALL.name) ?: RomFilter.ALL.name
-        return runCatching { RomFilter.valueOf(name) }.getOrDefault(RomFilter.ALL)
+        return runCatching { RomFilter.fromString(name) }.getOrDefault(RomFilter.ALL)
     }
 
     fun setRomFilter(filter: RomFilter) {

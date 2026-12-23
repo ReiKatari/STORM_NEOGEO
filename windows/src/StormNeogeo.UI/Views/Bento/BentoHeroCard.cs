@@ -89,7 +89,7 @@ public class BentoHeroCard : AuroraGlassCard
 
         _metaText = new TextBlock
         {
-            Text = "GB / GBC / GBA / SGB / Mini | STORM CORE",
+            Text = "MVS / AES / CD / NGP / NGPC | STORM CORE",
             FontSize = 11.5,
             Foreground = StormThemeBrushes.SecondaryText,
             TextTrimming = TextTrimming.CharacterEllipsis
@@ -269,10 +269,10 @@ public class BentoHeroCard : AuroraGlassCard
         {
             if (s.ShowPlatformBadge)
             {
-                _badgesRow.Children.Add(BentoRomCard.CreateTagBadge("GB", BentoRomCard.GetPlatformBadgeColor(StormPlatform.Gb), true));
-                _badgesRow.Children.Add(BentoRomCard.CreateTagBadge("GBC", BentoRomCard.GetPlatformBadgeColor(StormPlatform.Gbc), true));
-                _badgesRow.Children.Add(BentoRomCard.CreateTagBadge("GBA", BentoRomCard.GetPlatformBadgeColor(StormPlatform.Gba), true));
-                _badgesRow.Children.Add(BentoRomCard.CreateTagBadge("MINI", BentoRomCard.GetPlatformBadgeColor(StormPlatform.PokemonMini), true));
+                _badgesRow.Children.Add(BentoRomCard.CreateTagBadge("MVS", BentoRomCard.GetPlatformBadgeColor(StormPlatform.NeoGeoMvs), true));
+                _badgesRow.Children.Add(BentoRomCard.CreateTagBadge("AES", BentoRomCard.GetPlatformBadgeColor(StormPlatform.NeoGeoAes), true));
+                _badgesRow.Children.Add(BentoRomCard.CreateTagBadge("CD", BentoRomCard.GetPlatformBadgeColor(StormPlatform.NeoGeoCd), true));
+                _badgesRow.Children.Add(BentoRomCard.CreateTagBadge("NGPC", BentoRomCard.GetPlatformBadgeColor(StormPlatform.Ngpc), true));
             }
             _badgesRow.IsVisible = _badgesRow.Children.Count > 0;
             _titleText.Text = NeogeoLoc.Format("HeroReadyBannerFmt", NeogeoLoc.AppVersion);

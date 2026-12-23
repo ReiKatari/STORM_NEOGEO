@@ -26,12 +26,12 @@ public class BentoWorkspaceView : Grid
     private enum WorkspaceFilterKind
     {
         All = 0,
-        Gb = 1,
-        Gbc = 2,
-        Gba = 3,
+        NeoGeoMvs = 1,
+        NeoGeoCd = 2,
+        Ngp = 3,
         Mini = 4,
-        Sgb = 5,
-        AnaloguePocket = 6,
+        NeoGeoAes = 5,
+        NeoGeoX = 6,
         Favorites = 7,
         RusTranslations = 8,
         WithAchievements = 9,
@@ -327,14 +327,14 @@ public class BentoWorkspaceView : Grid
         var items = new List<BitmapHelper.IconDropdownItem>
         {
             new((int)WorkspaceFilterKind.All, NeogeoLoc.T("FilterAllPlatforms"), "ic_plat_all"),
-            new((int)WorkspaceFilterKind.Gb, StormPlatform.Gb.GetDisplayName(), "ic_plat_neogeo_mvs"),
-            new((int)WorkspaceFilterKind.Sgb, StormPlatform.Sgb.GetDisplayName(), "ic_plat_neogeo_aes"),
-            new((int)WorkspaceFilterKind.AnaloguePocket, StormPlatform.AnaloguePocket.GetDisplayName(), "ic_plat_neogeo_x"),
-            new((int)WorkspaceFilterKind.Gbc, StormPlatform.Gbc.GetDisplayName(), "ic_plat_neogeo_cd"),
-            new((int)WorkspaceFilterKind.Gba, StormPlatform.Gba.GetDisplayName(), "ic_plat_ngp"),
-            new((int)WorkspaceFilterKind.Mini, StormPlatform.PokemonMini.GetDisplayName(), "ic_plat_ngpc"),
+            new((int)WorkspaceFilterKind.NeoGeoMvs, StormPlatform.NeoGeoMvs.GetDisplayName(), "ic_plat_neogeo_mvs"),
+            new((int)WorkspaceFilterKind.NeoGeoAes, StormPlatform.NeoGeoAes.GetDisplayName(), "ic_plat_neogeo_aes"),
+            new((int)WorkspaceFilterKind.NeoGeoX, StormPlatform.NeoGeoX.GetDisplayName(), "ic_plat_neogeo_x"),
+            new((int)WorkspaceFilterKind.NeoGeoCd, StormPlatform.NeoGeoCd.GetDisplayName(), "ic_plat_neogeo_cd"),
+            new((int)WorkspaceFilterKind.Ngp, StormPlatform.Ngp.GetDisplayName(), "ic_plat_ngp"),
+            new((int)WorkspaceFilterKind.Mini, StormPlatform.Ngpc.GetDisplayName(), "ic_plat_ngpc"),
         };
-        int curKey = _activeWorkspaceFilter is WorkspaceFilterKind.Gb or WorkspaceFilterKind.Sgb or WorkspaceFilterKind.AnaloguePocket or WorkspaceFilterKind.Gbc or WorkspaceFilterKind.Gba or WorkspaceFilterKind.Mini
+        int curKey = _activeWorkspaceFilter is WorkspaceFilterKind.NeoGeoMvs or WorkspaceFilterKind.NeoGeoAes or WorkspaceFilterKind.NeoGeoX or WorkspaceFilterKind.NeoGeoCd or WorkspaceFilterKind.Ngp or WorkspaceFilterKind.Mini
             ? (int)_activeWorkspaceFilter
             : (int)WorkspaceFilterKind.All;
         var combo = BitmapHelper.CreateIconDropdown(items, curKey, key =>
@@ -343,11 +343,11 @@ public class BentoWorkspaceView : Grid
             _activeWorkspaceFilter = wf;
             var coreFilter = wf switch
             {
-                WorkspaceFilterKind.Gb => NeogeoPlatformFilter.Gb,
-                WorkspaceFilterKind.Sgb => NeogeoPlatformFilter.Sgb,
-                WorkspaceFilterKind.AnaloguePocket => NeogeoPlatformFilter.AnaloguePocket,
-                WorkspaceFilterKind.Gbc => NeogeoPlatformFilter.Gbc,
-                WorkspaceFilterKind.Gba => NeogeoPlatformFilter.Gba,
+                WorkspaceFilterKind.NeoGeoMvs => NeogeoPlatformFilter.NeoGeoMvs,
+                WorkspaceFilterKind.NeoGeoAes => NeogeoPlatformFilter.NeoGeoAes,
+                WorkspaceFilterKind.NeoGeoX => NeogeoPlatformFilter.NeoGeoX,
+                WorkspaceFilterKind.NeoGeoCd => NeogeoPlatformFilter.NeoGeoCd,
+                WorkspaceFilterKind.Ngp => NeogeoPlatformFilter.Ngp,
                 _ => NeogeoPlatformFilter.All,
             };
             StormNeogeoUiState.Instance.SetFilter(coreFilter);
@@ -362,8 +362,8 @@ public class BentoWorkspaceView : Grid
         var list = StormNeogeoUiState.Instance.GetFilteredRoms();
         return _activeWorkspaceFilter switch
         {
-            WorkspaceFilterKind.Sgb => list.Where(r => r.Platform == StormPlatform.Sgb || r.HardwareFlags.HasFlag(StormHwFlags.Sgb)).ToList(),
-            WorkspaceFilterKind.Mini => list.Where(r => r.Platform == StormPlatform.PokemonMini).ToList(),
+            WorkspaceFilterKind.NeoGeoAes => list.Where(r => r.Platform == StormPlatform.NeoGeoAes || r.HardwareFlags.HasFlag(StormHwFlags.Sgb)).ToList(),
+            WorkspaceFilterKind.Mini => list.Where(r => r.Platform == StormPlatform.Ngpc).ToList(),
             WorkspaceFilterKind.RusTranslations => list.Where(r => StormNeogeo.Core.Subsystems.SgwCatalogService.HasRussianTranslationMarker(r)).ToList(),
             WorkspaceFilterKind.WithAchievements => list.Where(r => !string.IsNullOrWhiteSpace(r.RaHash)).ToList(),
             WorkspaceFilterKind.RecentlyPlayed => list.Where(r => r.PlayTimeSeconds > 0).ToList(),
@@ -428,9 +428,9 @@ public class BentoWorkspaceView : Grid
             _activeWorkspaceFilter = filter;
             var coreFilter = filter switch
             {
-                WorkspaceFilterKind.Gb => NeogeoPlatformFilter.Gb,
-                WorkspaceFilterKind.Gbc => NeogeoPlatformFilter.Gbc,
-                WorkspaceFilterKind.Gba => NeogeoPlatformFilter.Gba,
+                WorkspaceFilterKind.NeoGeoMvs => NeogeoPlatformFilter.NeoGeoMvs,
+                WorkspaceFilterKind.NeoGeoCd => NeogeoPlatformFilter.NeoGeoCd,
+                WorkspaceFilterKind.Ngp => NeogeoPlatformFilter.Ngp,
                 WorkspaceFilterKind.Favorites => NeogeoPlatformFilter.Favorites,
                 _ => NeogeoPlatformFilter.All,
             };

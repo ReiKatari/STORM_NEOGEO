@@ -437,10 +437,10 @@ object RomFileReplacementManager {
     }
 
     private fun defaultExtFor(platform: SgwPlatform): String = when (platform) {
-        SgwPlatform.GB, SgwPlatform.SGB, SgwPlatform.ANALOGUE_POCKET -> "neo"
-        SgwPlatform.GBC -> "chd"
-        SgwPlatform.GBA -> "ngp"
-        SgwPlatform.POKEMON_MINI -> "ngc"
+        SgwPlatform.NEOGEO_MVS, SgwPlatform.NEOGEO_AES, SgwPlatform.NEOGEO_X -> "neo"
+        SgwPlatform.NEOGEO_CD -> "chd"
+        SgwPlatform.NGP -> "ngp"
+        SgwPlatform.NGPC -> "ngc"
     }
 
     private fun sanitizeArchiveRomEntryName(rawEntryName: String): String? {

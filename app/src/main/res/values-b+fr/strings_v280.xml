@@ -49,10 +49,10 @@
     <string name="shader_cat_custom_short">Personnalisés</string>
     <string name="shader_cat_handheld_short">Portables (LCD)</string>
     <string name="shader_cat_crt_short">CRT</string>
-    <string name="shader_cat_pixel_short">Pixel Art</string>
+    <string name="shader_cat_pixel_short">Pixel-Art</string>
     <string name="shader_cat_upscale_short">Mise à l\'échelle</string>
     <string name="shader_cat_analog_short">Analogique</string>
-    <string name="shader_preview_original">Original</string>
+    <string name="shader_preview_original">Image brute</string>
     <string name="shader_preview_after">Aperçu</string>
     <string name="shader_preview_split">Divisé</string>
     <string name="shader_preview_mode_after">Après</string>
@@ -119,7 +119,7 @@
     <string name="overlay_hotkey_circle">Cercle</string>
     <string name="overlay_hotkey_rounded_square">Carré Arrondi</string>
     <string name="overlay_hotkey_pill">Pilule Compacte</string>
-    <string name="overlay_hotkey_minimal">Minimal</string>
+    <string name="overlay_hotkey_minimal">Minimaliste</string>
     <string name="overlay_icon_text">Texte</string>
     <string name="overlay_icon_bolt">Éclair</string>
     <string name="overlay_icon_star">Étoile</string>
@@ -128,13 +128,13 @@
     <string name="overlay_icon_target">Cible</string>
     <string name="overlay_icon_gamepad">Manette</string>
     <string name="overlay_icon_play">Lecture</string>
-    <string name="overlay_icon_flash">Turbo</string>
+    <string name="overlay_icon_flash">Tir rapide</string>
     <string name="overlay_icon_history">Rembobiner</string>
     <string name="overlay_icon_ff">Avance</string>
     <string name="overlay_icon_save">Sauver</string>
     <string name="overlay_icon_load">Charger</string>
     <string name="overlay_icon_camera">Capture</string>
-    <string name="overlay_icon_menu">Menu</string>
+    <string name="overlay_icon_menu">Menu principal</string>
     <string name="overlay_icon_reset">RAZ</string>
     <string name="overlay_icon_bookmark">Emplacement</string>
     <string name="overlay_icon_tune">Réglages</string>

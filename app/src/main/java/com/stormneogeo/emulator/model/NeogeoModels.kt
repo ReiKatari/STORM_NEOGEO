@@ -4,19 +4,20 @@ import kotlinx.serialization.Serializable
 import ru.stormgames.neogeo.NativeCore
 
 enum class ConsoleSystem(
+    val id: Int,
     val label: String,
     val fullName: String,
     val linkedGroup: String,
 ) {
-    GB("SNK Neo Geo MVS", "SNK Neo Geo MVS", "neogeo_family"),
-    SGB("SNK Neo Geo AES", "SNK Neo Geo AES", "neogeo_family"),
-    ANALOGUE_POCKET("SNK Neo Geo X", "SNK Neo Geo X", "neogeo_family"),
-    GBC("SNK Neo Geo CD", "SNK Neo Geo CD", "neogeo_family"),
-    GBA("SNK Neo Geo Pocket", "SNK Neo Geo Pocket", "neogeo_family"),
-    POKEMON_MINI("SNK Neo Geo Pocket Color", "SNK Neo Geo Pocket Color", "neogeo_family");
+    NEOGEO_MVS(1, "SNK Neo Geo MVS", "SNK Neo Geo MVS", "neogeo_family"),
+    NEOGEO_AES(4, "SNK Neo Geo AES", "SNK Neo Geo AES", "neogeo_family"),
+    NEOGEO_X(6, "SNK Neo Geo X", "SNK Neo Geo X", "neogeo_family"),
+    NEOGEO_CD(2, "SNK Neo Geo CD", "SNK Neo Geo CD", "neogeo_family"),
+    NGP(3, "SNK Neo Geo Pocket", "SNK Neo Geo Pocket", "neogeo_family"),
+    NGPC(5, "SNK Neo Geo Pocket Color", "SNK Neo Geo Pocket Color", "neogeo_family");
 
     val isArcadeSystem: Boolean
-        get() = false
+        get() = this == NEOGEO_MVS
 
     fun supportedLeftControlModes(): List<Int> =
         if (isArcadeSystem) listOf(1, 2) else listOf(0, 1, 2)
@@ -31,13 +32,25 @@ enum class ConsoleSystem(
         this == other || linkedGroup == other.linkedGroup
 
     companion object {
-        fun fromPlatform(platform: Int): ConsoleSystem = when (platform) {
-            NativeCore.PLATFORM_SGB -> SGB
-            NativeCore.PLATFORM_ANALOGUE_POCKET -> ANALOGUE_POCKET
-            NativeCore.PLATFORM_GBC -> GBC
-            NativeCore.PLATFORM_GBA -> GBA
-            NativeCore.PLATFORM_POKEMON_MINI -> POKEMON_MINI
-            else -> GB
+        fun fromPlatform(platform: Int): ConsoleSystem =
+            entries.firstOrNull { it.id == platform } ?: NEOGEO_MVS
+
+        fun fromString(raw: String?): ConsoleSystem {
+            val k = raw?.trim()?.uppercase().orEmpty()
+            if (k.isEmpty()) return NEOGEO_MVS
+            entries.firstOrNull { it.name == k }?.let { return it }
+            k.toIntOrNull()?.let { idVal ->
+                entries.firstOrNull { it.id == idVal }?.let { return it }
+            }
+            return when (k) {
+                "GB", "MVS" -> NEOGEO_MVS
+                "SGB", "AES" -> NEOGEO_AES
+                "ANALOGUE_POCKET", "NEOGEOX" -> NEOGEO_X
+                "GBC", "NEOCD", "CD" -> NEOGEO_CD
+                "GBA" -> NGP
+                "POKEMON_MINI" -> NGPC
+                else -> NEOGEO_MVS
+            }
         }
     }
 }
@@ -48,23 +61,23 @@ enum class RomFilter {
     RECENTLY_PLAYED,
     UNPLAYED,
     HAS_SAVES,
-    GB,
-    SGB,
-    ANALOGUE_POCKET,
-    GBC,
-    GBA,
-    POKEMON_MINI,
+    NEOGEO_MVS,
+    NEOGEO_AES,
+    NEOGEO_X,
+    NEOGEO_CD,
+    NGP,
+    NGPC,
     RUS_TRANSLATIONS,
     RETRO_ACHIEVEMENTS;
 
     val targetSystem: ConsoleSystem?
         get() = when (this) {
-            GB -> ConsoleSystem.GB
-            SGB -> ConsoleSystem.SGB
-            ANALOGUE_POCKET -> ConsoleSystem.ANALOGUE_POCKET
-            GBC -> ConsoleSystem.GBC
-            GBA -> ConsoleSystem.GBA
-            POKEMON_MINI -> ConsoleSystem.POKEMON_MINI
+            NEOGEO_MVS -> ConsoleSystem.NEOGEO_MVS
+            NEOGEO_AES -> ConsoleSystem.NEOGEO_AES
+            NEOGEO_X -> ConsoleSystem.NEOGEO_X
+            NEOGEO_CD -> ConsoleSystem.NEOGEO_CD
+            NGP -> ConsoleSystem.NGP
+            NGPC -> ConsoleSystem.NGPC
             else -> null
         }
 
@@ -74,6 +87,23 @@ enum class RomFilter {
     fun matchesPlatform(platform: Int): Boolean {
         val group = linkedGroup ?: return true
         return ConsoleSystem.fromPlatform(platform).linkedGroup == group
+    }
+
+    companion object {
+        fun fromString(raw: String?): RomFilter {
+            val k = raw?.trim()?.uppercase().orEmpty()
+            if (k.isEmpty()) return ALL
+            entries.firstOrNull { it.name == k }?.let { return it }
+            return when (k) {
+                "GB" -> NEOGEO_MVS
+                "SGB" -> NEOGEO_AES
+                "ANALOGUE_POCKET" -> NEOGEO_X
+                "GBC" -> NEOGEO_CD
+                "GBA" -> NGP
+                "POKEMON_MINI" -> NGPC
+                else -> ALL
+            }
+        }
     }
 }
 

@@ -352,12 +352,12 @@ object SgwApiClient {
                     val name = obj.optCleanString("name")
                     if (id <= 0 || name.isBlank()) continue
                     when (name) {
-                        "SNK Neo Geo MVS" -> { resolvedPlatformIds[SgwPlatform.GB] = id; resolvedIdToPlatform[id] = SgwPlatform.GB }
-                        "SNK Neo Geo AES" -> { resolvedPlatformIds[SgwPlatform.SGB] = id; resolvedIdToPlatform[id] = SgwPlatform.SGB }
-                        "SNK Neo Geo X" -> { resolvedPlatformIds[SgwPlatform.ANALOGUE_POCKET] = id; resolvedIdToPlatform[id] = SgwPlatform.ANALOGUE_POCKET }
-                        "SNK Neo Geo CD" -> { resolvedPlatformIds[SgwPlatform.GBC] = id; resolvedIdToPlatform[id] = SgwPlatform.GBC }
-                        "SNK Neo Geo Pocket" -> { resolvedPlatformIds[SgwPlatform.GBA] = id; resolvedIdToPlatform[id] = SgwPlatform.GBA }
-                        "SNK Neo Geo Pocket Color" -> { resolvedPlatformIds[SgwPlatform.POKEMON_MINI] = id; resolvedIdToPlatform[id] = SgwPlatform.POKEMON_MINI }
+                        "SNK Neo Geo MVS" -> { resolvedPlatformIds[SgwPlatform.NEOGEO_MVS] = id; resolvedIdToPlatform[id] = SgwPlatform.NEOGEO_MVS }
+                        "SNK Neo Geo AES" -> { resolvedPlatformIds[SgwPlatform.NEOGEO_AES] = id; resolvedIdToPlatform[id] = SgwPlatform.NEOGEO_AES }
+                        "SNK Neo Geo X" -> { resolvedPlatformIds[SgwPlatform.NEOGEO_X] = id; resolvedIdToPlatform[id] = SgwPlatform.NEOGEO_X }
+                        "SNK Neo Geo CD" -> { resolvedPlatformIds[SgwPlatform.NEOGEO_CD] = id; resolvedIdToPlatform[id] = SgwPlatform.NEOGEO_CD }
+                        "SNK Neo Geo Pocket" -> { resolvedPlatformIds[SgwPlatform.NGP] = id; resolvedIdToPlatform[id] = SgwPlatform.NGP }
+                        "SNK Neo Geo Pocket Color" -> { resolvedPlatformIds[SgwPlatform.NGPC] = id; resolvedIdToPlatform[id] = SgwPlatform.NGPC }
                     }
                 }
             }
@@ -1082,10 +1082,10 @@ object SgwApiClient {
         }
         val safeBase = entry.title.replace(Regex("""[\\/:*?"<>|]"""), "_").trim().ifBlank { "game_${entry.id}" }
         val ext = when (entry.platform) {
-            SgwPlatform.GB, SgwPlatform.SGB, SgwPlatform.ANALOGUE_POCKET -> "neo"
-            SgwPlatform.GBC -> "chd"
-            SgwPlatform.GBA -> "ngp"
-            SgwPlatform.POKEMON_MINI -> "ngc"
+            SgwPlatform.NEOGEO_MVS, SgwPlatform.NEOGEO_AES, SgwPlatform.NEOGEO_X -> "neo"
+            SgwPlatform.NEOGEO_CD -> "chd"
+            SgwPlatform.NGP -> "ngp"
+            SgwPlatform.NGPC -> "ngc"
         }
         return "$safeBase.$ext"
     }

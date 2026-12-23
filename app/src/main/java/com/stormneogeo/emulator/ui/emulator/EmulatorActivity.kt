@@ -138,7 +138,7 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
 
     private var nativeHandle: Long = 0L
     private var romEntry: RomEntry? = null
-    private var activeSystem: ConsoleSystem = ConsoleSystem.GBA
+    private var activeSystem: ConsoleSystem = ConsoleSystem.NEOGEO_MVS
     private var glView: GLSurfaceView? = null
     private var vkView: SurfaceView? = null
     private var shaderSource: String = ""
@@ -304,13 +304,13 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
         }
         activeSystem = rom.consoleSystem
         videoWidthState.intValue = when (activeSystem) {
-            ConsoleSystem.GBA -> 240
-            ConsoleSystem.POKEMON_MINI -> 96
+            ConsoleSystem.NGP -> 240
+            ConsoleSystem.NGPC -> 96
             else -> 160
         }
         videoHeightState.intValue = when (activeSystem) {
-            ConsoleSystem.GBA -> 160
-            ConsoleSystem.POKEMON_MINI -> 64
+            ConsoleSystem.NGP -> 160
+            ConsoleSystem.NGPC -> 64
             else -> 144
         }
 
@@ -355,32 +355,32 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
 
         setContent {
             val initOverlayForTheme = when (activeSystem) {
-                ConsoleSystem.GB, ConsoleSystem.SGB, ConsoleSystem.ANALOGUE_POCKET -> NeogeoPrefs.gbOverlayState.value
-                ConsoleSystem.GBC -> NeogeoPrefs.gbcOverlayState.value
-                ConsoleSystem.GBA -> NeogeoPrefs.gbaOverlayState.value
-                ConsoleSystem.POKEMON_MINI -> NeogeoPrefs.pmOverlayState.value
+                ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> NeogeoPrefs.gbOverlayState.value
+                ConsoleSystem.NEOGEO_CD -> NeogeoPrefs.gbcOverlayState.value
+                ConsoleSystem.NGP -> NeogeoPrefs.gbaOverlayState.value
+                ConsoleSystem.NGPC -> NeogeoPrefs.pmOverlayState.value
             }
             val systemThemeOverride = remember(initOverlayForTheme.uiThemeKey) {
                 initOverlayForTheme.uiThemeKey.takeIf { it.isNotBlank() }?.let { Theme.fromPreference(it) }
             }
             StormWatermelonTheme(themeOverride = systemThemeOverride) {
                 val skinKey = when (activeSystem) {
-                    ConsoleSystem.GB, ConsoleSystem.SGB, ConsoleSystem.ANALOGUE_POCKET -> NeogeoPrefs.gbSkinState.value
-                    ConsoleSystem.GBC -> NeogeoPrefs.gbcSkinState.value
-                    ConsoleSystem.GBA -> NeogeoPrefs.gbaSkinState.value
-                    ConsoleSystem.POKEMON_MINI -> NeogeoPrefs.pmSkinState.value
+                    ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> NeogeoPrefs.gbSkinState.value
+                    ConsoleSystem.NEOGEO_CD -> NeogeoPrefs.gbcSkinState.value
+                    ConsoleSystem.NGP -> NeogeoPrefs.gbaSkinState.value
+                    ConsoleSystem.NGPC -> NeogeoPrefs.pmSkinState.value
                 }
                 val skinDim = when (activeSystem) {
-                    ConsoleSystem.GB, ConsoleSystem.SGB, ConsoleSystem.ANALOGUE_POCKET -> NeogeoPrefs.gbSkinDimmingState.intValue
-                    ConsoleSystem.GBC -> NeogeoPrefs.gbcSkinDimmingState.intValue
-                    ConsoleSystem.GBA -> NeogeoPrefs.gbaSkinDimmingState.intValue
-                    ConsoleSystem.POKEMON_MINI -> NeogeoPrefs.pmSkinDimmingState.intValue
+                    ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> NeogeoPrefs.gbSkinDimmingState.intValue
+                    ConsoleSystem.NEOGEO_CD -> NeogeoPrefs.gbcSkinDimmingState.intValue
+                    ConsoleSystem.NGP -> NeogeoPrefs.gbaSkinDimmingState.intValue
+                    ConsoleSystem.NGPC -> NeogeoPrefs.pmSkinDimmingState.intValue
                 }
                 val overlayProfile = when (activeSystem) {
-                    ConsoleSystem.GB, ConsoleSystem.SGB, ConsoleSystem.ANALOGUE_POCKET -> NeogeoPrefs.gbOverlayState.value
-                    ConsoleSystem.GBC -> NeogeoPrefs.gbcOverlayState.value
-                    ConsoleSystem.GBA -> NeogeoPrefs.gbaOverlayState.value
-                    ConsoleSystem.POKEMON_MINI -> NeogeoPrefs.pmOverlayState.value
+                    ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> NeogeoPrefs.gbOverlayState.value
+                    ConsoleSystem.NEOGEO_CD -> NeogeoPrefs.gbcOverlayState.value
+                    ConsoleSystem.NGP -> NeogeoPrefs.gbaOverlayState.value
+                    ConsoleSystem.NGPC -> NeogeoPrefs.pmOverlayState.value
                 }
                 val coreCfg = NeogeoPrefs.coreConfigState.value
                 val autoSkinBezel = NeogeoPrefs.autoSkinBezelOrientationState.value
@@ -743,7 +743,7 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
                             },
                             onOpenMultiplayer = { showMultiplayerState.value = true },
                             onOpenRaAccount = { showRaAccountState.value = true },
-                            onTriggerShake = if (activeSystem == ConsoleSystem.POKEMON_MINI) {
+                            onTriggerShake = if (activeSystem == ConsoleSystem.NGPC) {
                                 {
                                     sensorKeyMask.updateAndGet { it or NativeCore.KEY_SHAKE }
                                     pushCombinedKeys()
@@ -2078,7 +2078,7 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
             mgr.registerListener(this, rotSensor, SensorManager.SENSOR_DELAY_GAME)
         }
 
-        if (romSupportsTilt || activeSystem == ConsoleSystem.POKEMON_MINI || (wantDepthParallax && !depthUsesRotationVector)) {
+        if (romSupportsTilt || activeSystem == ConsoleSystem.NGPC || (wantDepthParallax && !depthUsesRotationVector)) {
             mgr.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let {
                 mgr.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME)
             }
@@ -2308,7 +2308,7 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
                     val ty = (event.values[1] / 9.81f).coerceIn(-2f, 2f)
                     NativeCore.nativeSetTilt(nativeHandle, tx, ty)
                 }
-                if (activeSystem == ConsoleSystem.POKEMON_MINI && !isPaused.get()) {
+                if (activeSystem == ConsoleSystem.NGPC && !isPaused.get()) {
                     val ax = event.values[0]
                     val ay = event.values[1]
                     val az = event.values[2]

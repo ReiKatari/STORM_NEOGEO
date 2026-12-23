@@ -300,7 +300,7 @@ supportActionBar?.hide()
                                 RomFilter.RUS_TRANSLATIONS -> SgwVersionMatcher.hasTranslationMarker(rom.fileName) ||
                                     installedMetaByUriState.value[rom.uriString]?.isRussian == true
                                 RomFilter.RETRO_ACHIEVEMENTS -> rom.md5.lowercase() in confirmedRaHashesState.value
-                                RomFilter.SGB -> ((rom.hwFlags and NativeCore.HW_SGB) != 0) || rom.platform == NativeCore.PLATFORM_SGB
+                                RomFilter.NEOGEO_AES -> ((rom.hwFlags and NativeCore.HW_SGB) != 0) || rom.platform == NativeCore.PLATFORM_SGB
                                 else -> activeFilter.matchesPlatform(rom.platform)
                             }
                             val matchesMod = RomModTagExtractor.matchesModFilter(rom, modFilterState.value)
@@ -839,12 +839,12 @@ supportActionBar?.hide()
     }
 
     private fun sgwPlatformToNative(plat: SgwPlatform): Int = when (plat) {
-        SgwPlatform.GB -> NativeCore.PLATFORM_GB
-        SgwPlatform.SGB -> NativeCore.PLATFORM_SGB
-        SgwPlatform.ANALOGUE_POCKET -> NativeCore.PLATFORM_ANALOGUE_POCKET
-        SgwPlatform.GBC -> NativeCore.PLATFORM_GBC
-        SgwPlatform.GBA -> NativeCore.PLATFORM_GBA
-        SgwPlatform.POKEMON_MINI -> NativeCore.PLATFORM_POKEMON_MINI
+        SgwPlatform.NEOGEO_MVS -> NativeCore.PLATFORM_GB
+        SgwPlatform.NEOGEO_AES -> NativeCore.PLATFORM_SGB
+        SgwPlatform.NEOGEO_X -> NativeCore.PLATFORM_ANALOGUE_POCKET
+        SgwPlatform.NEOGEO_CD -> NativeCore.PLATFORM_GBC
+        SgwPlatform.NGP -> NativeCore.PLATFORM_GBA
+        SgwPlatform.NGPC -> NativeCore.PLATFORM_POKEMON_MINI
     }
 
     private fun mergeLocalAndCloudRoms(
@@ -868,11 +868,11 @@ supportActionBar?.hide()
             val key = "${entry.platform.linkedGroup}|${entry.normalizedTitle.ifBlank { SgwVersionMatcher.normalizeTitle(entry.title) }}"
             if (key in localKeys) continue
             val ext = when (entry.platform) {
-                SgwPlatform.GBA -> "gba"
-                SgwPlatform.GBC -> "gbc"
-                SgwPlatform.SGB -> "sgb"
-                SgwPlatform.POKEMON_MINI -> "min"
-                SgwPlatform.GB, SgwPlatform.ANALOGUE_POCKET -> "gb"
+                SgwPlatform.NGP -> "gba"
+                SgwPlatform.NEOGEO_CD -> "gbc"
+                SgwPlatform.NEOGEO_AES -> "sgb"
+                SgwPlatform.NGPC -> "min"
+                SgwPlatform.NEOGEO_MVS, SgwPlatform.NEOGEO_X -> "gb"
             }
             val fileName = entry.fileName?.takeIf { it.isNotBlank() } ?: "${entry.title}.$ext"
             cloudEntries.add(

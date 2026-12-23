@@ -422,9 +422,9 @@ public sealed class NeogeoAppSettings
 
     public SystemOverlayProfile GetOverlayProfileForPlatform(StormPlatform platform) => platform switch
     {
-        StormPlatform.Gb or StormPlatform.Sgb => GbOverlayProfile,
-        StormPlatform.Gbc => GbcOverlayProfile,
-        StormPlatform.PokemonMini => PokemonMiniOverlayProfile,
+        StormPlatform.NeoGeoMvs or StormPlatform.NeoGeoAes => GbOverlayProfile,
+        StormPlatform.NeoGeoCd => GbcOverlayProfile,
+        StormPlatform.Ngpc => PokemonMiniOverlayProfile,
         _ => GbaOverlayProfile,
     };
 }
@@ -433,7 +433,7 @@ public sealed class NeogeoRomRecord
 {
     public string FilePath { get; set; } = string.Empty;
     public string FileName { get; set; } = string.Empty;
-    public StormPlatform Platform { get; set; } = StormPlatform.Gba;
+    public StormPlatform Platform { get; set; } = StormPlatform.Ngp;
     public string Title { get; set; } = string.Empty;
     public string GameCode { get; set; } = string.Empty;
     public string Maker { get; set; } = string.Empty;

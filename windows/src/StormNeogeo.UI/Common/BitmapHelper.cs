@@ -135,12 +135,12 @@ public static class BitmapHelper
 
     public static string GetPlatformIconName(StormNeogeo.Core.Native.StormPlatform plat) => plat switch
     {
-        StormNeogeo.Core.Native.StormPlatform.Gb => "ic_plat_neogeo_mvs",
-        StormNeogeo.Core.Native.StormPlatform.Sgb => "ic_plat_neogeo_aes",
-        StormNeogeo.Core.Native.StormPlatform.AnaloguePocket => "ic_plat_neogeo_x",
-        StormNeogeo.Core.Native.StormPlatform.Gbc => "ic_plat_neogeo_cd",
-        StormNeogeo.Core.Native.StormPlatform.Gba => "ic_plat_ngp",
-        StormNeogeo.Core.Native.StormPlatform.PokemonMini => "ic_plat_ngpc",
+        StormNeogeo.Core.Native.StormPlatform.NeoGeoMvs => "ic_plat_neogeo_mvs",
+        StormNeogeo.Core.Native.StormPlatform.NeoGeoAes => "ic_plat_neogeo_aes",
+        StormNeogeo.Core.Native.StormPlatform.NeoGeoX => "ic_plat_neogeo_x",
+        StormNeogeo.Core.Native.StormPlatform.NeoGeoCd => "ic_plat_neogeo_cd",
+        StormNeogeo.Core.Native.StormPlatform.Ngp => "ic_plat_ngp",
+        StormNeogeo.Core.Native.StormPlatform.Ngpc => "ic_plat_ngpc",
         _ => "ic_plat_all",
     };
 

@@ -345,14 +345,14 @@ public class RomInspectorPane : Border
 
         var s = StormNeogeoUiState.Instance.Settings;
         bool showCover = s.ShowLibretroCovers || s.ShowRaCovers;
-        var plat = rom?.Platform ?? StormPlatform.Gba;
+        var plat = rom?.Platform ?? StormPlatform.Ngp;
 
         _coreVal.Text = "STORM NEOGEO";
         string skinRaw = plat switch
         {
-            StormPlatform.Gb or StormPlatform.Sgb => s.GbConsoleSkin.ToString(),
-            StormPlatform.Gbc => s.GbcConsoleSkin.ToString(),
-            StormPlatform.PokemonMini => s.PokemonMiniConsoleSkin.ToString(),
+            StormPlatform.NeoGeoMvs or StormPlatform.NeoGeoAes => s.GbConsoleSkin.ToString(),
+            StormPlatform.NeoGeoCd => s.GbcConsoleSkin.ToString(),
+            StormPlatform.Ngpc => s.PokemonMiniConsoleSkin.ToString(),
             _ => s.GbaConsoleSkin.ToString(),
         };
         _skinVal.Text = string.Equals(skinRaw, "None", StringComparison.OrdinalIgnoreCase)

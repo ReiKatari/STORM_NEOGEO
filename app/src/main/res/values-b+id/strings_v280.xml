@@ -12,7 +12,7 @@
     <string name="shader_cat_featured">Unggulan</string>
     <string name="shader_cat_handheld">Genggam &amp; LCD</string>
     <string name="shader_cat_pixel">Piksel &amp; Penghalusan</string>
-    <string name="shader_cat_upscale_aa">Upscale &amp; Anti-Aliasing</string>
+    <string name="shader_cat_upscale_aa">Upscale &amp; Anti-Aliasing (Halus)</string>
     <string name="storage_volume_internal">Penyimpanan Internal</string>
     <string name="storage_volume_microsd">MicroSD</string>
     <string name="storage_volume_usb">USB OTG</string>
@@ -25,11 +25,11 @@
     <string name="shader_cat_all">Semua</string>
     <string name="shader_cat_builtin">Bawaan</string>
     <string name="shader_cat_custom_short">Kustom</string>
-    <string name="shader_cat_handheld_short">Handheld (LCD)</string>
+    <string name="shader_cat_handheld_short">Genggam (LCD)</string>
     <string name="shader_cat_crt_short">CRT</string>
-    <string name="shader_cat_pixel_short">Pixel Art</string>
-    <string name="shader_cat_upscale_short">Upscale</string>
-    <string name="shader_cat_analog_short">Analog</string>
+    <string name="shader_cat_pixel_short">Seni Piksel</string>
+    <string name="shader_cat_upscale_short">Perbesar</string>
+    <string name="shader_cat_analog_short">Efek Analog</string>
     <string name="shader_preview_original">Asli</string>
     <string name="shader_preview_after">Pratinjau</string>
     <string name="shader_preview_split">Bagi</string>
@@ -47,7 +47,7 @@
     <string name="action_remove">Hapus</string>
 
     <string name="filter_all_platforms">Semua Platform</string>
-    <string name="platform_selector_label">Platform</string>
+    <string name="platform_selector_label">Sistem Platform</string>
     <string name="input_player1_title">Pemain 1</string>
     <string name="input_player2_title">Pemain 2</string>
     <string name="input_swap_players">Tukar 1P / 2P</string>
@@ -103,18 +103,18 @@
     <string name="overlay_icon_star">Bintang</string>
     <string name="overlay_icon_shield">Perisai</string>
     <string name="overlay_icon_heart">Hati</string>
-    <string name="overlay_icon_target">Target</string>
-    <string name="overlay_icon_gamepad">Gamepad</string>
+    <string name="overlay_icon_target">Sasaran</string>
+    <string name="overlay_icon_gamepad">Pengontrol</string>
     <string name="overlay_icon_play">Mulai</string>
-    <string name="overlay_icon_flash">Turbo</string>
+    <string name="overlay_icon_flash">Tembak Cepat</string>
     <string name="overlay_icon_history">Putar Ulang</string>
     <string name="overlay_icon_ff">Cepat</string>
     <string name="overlay_icon_save">Simpan</string>
     <string name="overlay_icon_load">Muat</string>
     <string name="overlay_icon_camera">Foto</string>
-    <string name="overlay_icon_menu">Menu</string>
+    <string name="overlay_icon_menu">Menu Utama</string>
     <string name="overlay_icon_reset">Atur Ulang</string>
-    <string name="overlay_icon_bookmark">Slot</string>
+    <string name="overlay_icon_bookmark">Slot Simpan</string>
     <string name="overlay_icon_tune">Pengaturan</string>
     <string name="input_gamepad_deadzone">Zona Mati Stik Gamepad</string>
     <string name="region_brazil">BRA</string>

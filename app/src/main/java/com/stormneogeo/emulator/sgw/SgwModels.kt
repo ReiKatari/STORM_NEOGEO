@@ -12,20 +12,20 @@ enum class SgwPlatform(
     val linkedGroup: String,
     val queryApi: Boolean = true,
 ) {
-    GB(272, "SNK Neo Geo MVS", "neogeo_family"),
-    SGB(0, "SNK Neo Geo AES", "neogeo_family", queryApi = false),
-    ANALOGUE_POCKET(0, "SNK Neo Geo X", "neogeo_family", queryApi = false),
-    GBC(273, "SNK Neo Geo CD", "neogeo_family"),
-    GBA(274, "SNK Neo Geo Pocket", "neogeo_family"),
-    POKEMON_MINI(275, "SNK Neo Geo Pocket Color", "neogeo_family");
+    NEOGEO_MVS(272, "SNK Neo Geo MVS", "neogeo_family"),
+    NEOGEO_AES(0, "SNK Neo Geo AES", "neogeo_family", queryApi = false),
+    NEOGEO_X(0, "SNK Neo Geo X", "neogeo_family", queryApi = false),
+    NEOGEO_CD(273, "SNK Neo Geo CD", "neogeo_family"),
+    NGP(274, "SNK Neo Geo Pocket", "neogeo_family"),
+    NGPC(275, "SNK Neo Geo Pocket Color", "neogeo_family");
 
     fun toConsoleSystem(): ConsoleSystem = when (this) {
-        GB -> ConsoleSystem.GB
-        SGB -> ConsoleSystem.SGB
-        ANALOGUE_POCKET -> ConsoleSystem.ANALOGUE_POCKET
-        GBC -> ConsoleSystem.GBC
-        GBA -> ConsoleSystem.GBA
-        POKEMON_MINI -> ConsoleSystem.POKEMON_MINI
+        NEOGEO_MVS -> ConsoleSystem.NEOGEO_MVS
+        NEOGEO_AES -> ConsoleSystem.NEOGEO_AES
+        NEOGEO_X -> ConsoleSystem.NEOGEO_X
+        NEOGEO_CD -> ConsoleSystem.NEOGEO_CD
+        NGP -> ConsoleSystem.NGP
+        NGPC -> ConsoleSystem.NGPC
     }
 
     fun matchesFilter(entry: SgwGameEntry): Boolean =
@@ -42,21 +42,21 @@ enum class SgwPlatform(
             if (id <= 0) null else entries.firstOrNull { it.platformId == id }
 
         fun fromConsoleSystem(system: ConsoleSystem): SgwPlatform = when (system) {
-            ConsoleSystem.GB -> GB
-            ConsoleSystem.SGB -> SGB
-            ConsoleSystem.ANALOGUE_POCKET -> ANALOGUE_POCKET
-            ConsoleSystem.GBC -> GBC
-            ConsoleSystem.GBA -> GBA
-            ConsoleSystem.POKEMON_MINI -> POKEMON_MINI
+            ConsoleSystem.NEOGEO_MVS -> NEOGEO_MVS
+            ConsoleSystem.NEOGEO_AES -> NEOGEO_AES
+            ConsoleSystem.NEOGEO_X -> NEOGEO_X
+            ConsoleSystem.NEOGEO_CD -> NEOGEO_CD
+            ConsoleSystem.NGP -> NGP
+            ConsoleSystem.NGPC -> NGPC
         }
 
         fun fromNativePlatform(platform: Int): SgwPlatform = when (platform) {
-            NativeCore.PLATFORM_SGB -> SGB
-            NativeCore.PLATFORM_ANALOGUE_POCKET -> ANALOGUE_POCKET
-            NativeCore.PLATFORM_GBC -> GBC
-            NativeCore.PLATFORM_GBA -> GBA
-            NativeCore.PLATFORM_POKEMON_MINI -> POKEMON_MINI
-            else -> GB
+            NativeCore.PLATFORM_SGB -> NEOGEO_AES
+            NativeCore.PLATFORM_ANALOGUE_POCKET -> NEOGEO_X
+            NativeCore.PLATFORM_GBC -> NEOGEO_CD
+            NativeCore.PLATFORM_GBA -> NGP
+            NativeCore.PLATFORM_POKEMON_MINI -> NGPC
+            else -> NEOGEO_MVS
         }
     }
 }

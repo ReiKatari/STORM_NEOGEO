@@ -147,6 +147,7 @@ import com.stormneogeo.emulator.ui.theme.SpaceGrotesk
 import com.stormneogeo.emulator.ui.theme.WatermelonMono
 import com.stormneogeo.emulator.ui.theme.findComponentActivity
 import com.stormneogeo.emulator.ui.theme.watermelon
+import androidx.compose.foundation.layout.navigationBars
 
 @Composable
 fun WatermelonSwitch(
@@ -319,7 +320,7 @@ fun stormTopSystemBarInsets(): WindowInsets =
         .union(WindowInsets.displayCutout.only(WindowInsetsSides.Top))
 
 @Composable
-fun stormBottomSystemBarInsets(): WindowInsets = WindowInsets(0, 0, 0, 0)
+fun stormBottomSystemBarInsets(): WindowInsets = WindowInsets.navigationBars.union(WindowInsets.displayCutout.only(WindowInsetsSides.Bottom))
 
 @Composable
 fun stormHorizontalSafeInsets(): WindowInsets =
@@ -1554,12 +1555,12 @@ val POKEMINI_PALETTE_RES_IDS: List<Int> = listOf(
 
 fun platformIconRes(system: ConsoleSystem?): Int = when (system) {
     null -> R.drawable.ic_plat_all
-    ConsoleSystem.GB -> R.drawable.ic_plat_neogeo_mvs
-    ConsoleSystem.SGB -> R.drawable.ic_plat_neogeo_aes
-    ConsoleSystem.ANALOGUE_POCKET -> R.drawable.ic_plat_neogeo_x
-    ConsoleSystem.GBC -> R.drawable.ic_plat_neogeo_cd
-    ConsoleSystem.GBA -> R.drawable.ic_plat_ngp
-    ConsoleSystem.POKEMON_MINI -> R.drawable.ic_plat_ngpc
+    ConsoleSystem.NEOGEO_MVS -> R.drawable.ic_plat_neogeo_mvs
+    ConsoleSystem.NEOGEO_AES -> R.drawable.ic_plat_neogeo_aes
+    ConsoleSystem.NEOGEO_X -> R.drawable.ic_plat_neogeo_x
+    ConsoleSystem.NEOGEO_CD -> R.drawable.ic_plat_neogeo_cd
+    ConsoleSystem.NGP -> R.drawable.ic_plat_ngp
+    ConsoleSystem.NGPC -> R.drawable.ic_plat_ngpc
 }
 
 data class StormDropdownItem<T>(

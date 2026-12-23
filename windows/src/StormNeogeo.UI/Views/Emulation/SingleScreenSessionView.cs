@@ -51,8 +51,6 @@ public class SingleScreenSessionView : Grid
     private readonly Button _psBtn;
     private readonly TextBlock _exLabel;
     private readonly Button _exBtn;
-    private readonly TextBlock _shakeLabel;
-    private readonly Button _shakeBtn;
     private readonly List<TextBlock> _collapsibleHudLabels = [];
     private readonly Grid _stageHost;
     private readonly Image _chassisImage;
@@ -65,7 +63,6 @@ public class SingleScreenSessionView : Grid
     private readonly Neogeo3DBootOverlay _bootSplash;
     private readonly EmulationPauseOverlay _pauseOverlay;
     private readonly DispatcherTimer _uiTimer;
-    private readonly DispatcherTimer _shakePulseTimer;
     private bool _fgLoopActive;
     private bool _fgLoopScheduled;
 
@@ -104,7 +101,6 @@ public class SingleScreenSessionView : Grid
     private uint _pointerOverlayMask;
     private uint _keyboardTurboMask;
     private uint _pointerOverlayTurboMask;
-    private uint _hudShakeMask;
     private int _activeSlot;
     private bool _isPointerDownOnOverlay;
     private bool _lastHideTouchForGamepad;
@@ -163,13 +159,6 @@ public class SingleScreenSessionView : Grid
             () => ShowSpeedRadialOverlay(isFastForward: true));
         AttachSpeedHotkeyGestures(_ffBtn, _ffGesture, () => ShowSpeedRadialOverlay(isFastForward: true));
         actionsWrap.Children.Add(ffPair.Btn);
-
-        var shakeBtn = CreateHudPill(AuroraIconKind.Slot2Motion, NeogeoLoc.T("HudShakeBtn"), Color.Parse("#3B82F6"), TriggerPokemonMiniShake);
-        _shakeBtn = shakeBtn.Btn;
-        _shakeLabel = shakeBtn.Label;
-        _shakeBtn.IsVisible = false;
-        _collapsibleHudLabels.Add(shakeBtn.Label);
-        actionsWrap.Children.Add(shakeBtn.Btn);
 
         var fsBtn = CreateHudPill(AuroraIconKind.FullScreenExpand, NeogeoLoc.T("HudFullscreenBtn"), Color.Parse("#06B6D4"), () => StormNeogeoUiState.Instance.RequestToggleFullscreen());
         _fsBtn = fsBtn.Btn;
@@ -465,14 +454,6 @@ public class SingleScreenSessionView : Grid
         _uiTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
         _uiTimer.Tick += OnUiTick;
 
-        _shakePulseTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(220) };
-        _shakePulseTimer.Tick += (_, _) =>
-        {
-            _shakePulseTimer.Stop();
-            _hudShakeMask = 0;
-            PushMasks();
-        };
-
         StormNeogeoUiState.Instance.EmulationStarted += OnEmulationStarted;
         StormNeogeoUiState.Instance.EmulationStopped += OnEmulationStopped;
         NeogeoLoc.LanguageChanged += _ => Dispatcher.UIThread.Post(RefreshLocalization);
@@ -511,8 +492,6 @@ public class SingleScreenSessionView : Grid
         {
             _keyboardMask = 0;
             _pointerOverlayMask = 0;
-            _hudShakeMask = 0;
-            _shakePulseTimer.Stop();
             PushMasks();
         };
     }
@@ -522,9 +501,6 @@ public class SingleScreenSessionView : Grid
         _pauseOverlay.IsVisible = false;
         _keyboardMask = 0;
         _pointerOverlayMask = 0;
-        _hudShakeMask = 0;
-        _shakePulseTimer.Stop();
-        _shakeBtn.IsVisible = rom.Platform == StormPlatform.PokemonMini;
         _fpsHudOverlay.IsVisible = StormNeogeoUiState.Instance.Settings.ShowFpsOverlay;
         _fsExitBanner.IsVisible = false;
         UpdateFastForwardLabel();
@@ -549,8 +525,6 @@ public class SingleScreenSessionView : Grid
         _fgLoopActive = false;
         _fgLoopScheduled = false;
         _uiTimer.Stop();
-        _shakePulseTimer.Stop();
-        _hudShakeMask = 0;
         _fsExitBanner.IsVisible = false;
         _fpsHudOverlay.IsVisible = false;
         _lcdViewport.ResetHistory();
@@ -577,7 +551,7 @@ public class SingleScreenSessionView : Grid
         else
         {
             var plat = StormNeogeoUiState.Instance.Emulator.ActivePlatform;
-            if (plat == StormPlatform.None) plat = StormPlatform.Gba;
+            if (plat == StormPlatform.None) plat = StormPlatform.NeoGeoMvs;
             var palette = NeogeoConsoleSkinRenderer.ResolvePalette(plat, StormNeogeoUiState.Instance.Settings);
             _skinLabel.Text = palette.DisplayName == "None" ? NeogeoLoc.T("SkinNoneLabel") : palette.DisplayName;
         }
@@ -598,8 +572,6 @@ public class SingleScreenSessionView : Grid
         ToolTip.SetTip(_psBtn, _psLabel.Text);
         _exLabel.Text = NeogeoLoc.T("HudExitBtn");
         ToolTip.SetTip(_exBtn, _exLabel.Text);
-        _shakeLabel.Text = NeogeoLoc.T("HudShakeBtn");
-        ToolTip.SetTip(_shakeBtn, _shakeLabel.Text);
         _fsExitBannerLabel.Text = NeogeoLoc.T("HudExitFullscreenBanner");
         UpdateHardcoreHudButtons();
     }
@@ -769,7 +741,7 @@ public class SingleScreenSessionView : Grid
 
         var gpPoll = emu.Gamepad.PollFullState(settings.XInputXYAsTurbo, settings.Player1GamepadIndex);
         uint gpMask = gpPoll.ButtonMask;
-        uint visualMask = _keyboardMask | _pointerOverlayMask | _hudShakeMask | gpMask;
+        uint visualMask = _keyboardMask | _pointerOverlayMask | gpMask;
         if (visualMask != _lastOverlayMask)
         {
             _lastOverlayMask = visualMask;
@@ -852,7 +824,7 @@ public class SingleScreenSessionView : Grid
         var settings = StormNeogeoUiState.Instance.Settings;
         var effectiveFilter = settings.VideoFilter;
 
-        var plat = emu.ActivePlatform == StormPlatform.None ? StormPlatform.Gba : emu.ActivePlatform;
+        var plat = emu.ActivePlatform == StormPlatform.None ? StormPlatform.NeoGeoMvs : emu.ActivePlatform;
         var activeProf = settings.GetOverlayProfileForPlatform(plat);
         _lcdViewport.UpdateFromSession(
             emu,
@@ -888,11 +860,10 @@ public class SingleScreenSessionView : Grid
 
         var settings = StormNeogeoUiState.Instance.Settings;
         var plat = StormNeogeoUiState.Instance.Emulator.ActivePlatform;
-        if (plat == StormPlatform.None) plat = StormPlatform.Gba;
-        _shakeBtn.IsVisible = plat == StormPlatform.PokemonMini;
+        if (plat == StormPlatform.None) plat = StormPlatform.NeoGeoMvs;
 
-        int natW = _lcdW > 0 ? _lcdW : (plat == StormPlatform.Gba ? 240 : (plat == StormPlatform.PokemonMini ? 96 : 160));
-        int natH = _lcdH > 0 ? _lcdH : (plat == StormPlatform.Gba ? 160 : (plat == StormPlatform.PokemonMini ? 64 : 144));
+        int natW = _lcdW > 0 ? _lcdW : (plat is StormPlatform.Ngp or StormPlatform.Ngpc ? 160 : 320);
+        int natH = _lcdH > 0 ? _lcdH : (plat is StormPlatform.Ngp or StormPlatform.Ngpc ? 152 : 224);
 
         var palette = NeogeoConsoleSkinRenderer.ResolvePalette(plat, settings);
         _skinLabel.Text = palette.DisplayName == "None" ? NeogeoLoc.T("SkinNoneLabel") : palette.DisplayName;
@@ -949,7 +920,7 @@ public class SingleScreenSessionView : Grid
 
         var settings = StormNeogeoUiState.Instance.Settings;
         var plat = StormNeogeoUiState.Instance.Emulator.ActivePlatform;
-        if (plat == StormPlatform.None) plat = StormPlatform.Gba;
+        if (plat == StormPlatform.None) plat = StormPlatform.NeoGeoMvs;
         var prof = settings.GetOverlayProfileForPlatform(plat);
         var vp = _lastViewportRect.Width > 0
             ? _lastViewportRect
@@ -1040,18 +1011,9 @@ public class SingleScreenSessionView : Grid
         var emu = StormNeogeoUiState.Instance.Emulator;
         emu.SetKeyboardMask(_keyboardMask);
         emu.SetP2KeyboardMask(_p2KeyboardMask);
-        emu.SetOverlayMask(_pointerOverlayMask | _hudShakeMask);
+        emu.SetOverlayMask(_pointerOverlayMask);
         emu.SetKeyboardTurboMask(_keyboardTurboMask);
         emu.SetOverlayTurboMask(_pointerOverlayTurboMask);
-    }
-
-    private void TriggerPokemonMiniShake()
-    {
-        _hudShakeMask = (uint)StormKeyMask.Shake;
-        PushMasks();
-        _shakePulseTimer.Stop();
-        _shakePulseTimer.Start();
-        Focus();
     }
 
     private void OnViewKeyDown(object? sender, KeyEventArgs e)
@@ -1148,9 +1110,6 @@ public class SingleScreenSessionView : Grid
             return;
         }
 
-        bool isPmShakeKey = StormNeogeoUiState.Instance.Emulator.ActivePlatform == StormPlatform.PokemonMini &&
-                            MatchesBinding(e.Key, settings.KeyBindings, "Shake");
-
         if (MatchesBinding(e.Key, settings.KeyBindings, "OpenMenu"))
         {
             TogglePauseMenu();
@@ -1170,14 +1129,14 @@ public class SingleScreenSessionView : Grid
             e.Handled = true;
             return;
         }
-        if (!isPmShakeKey && MatchesBinding(e.Key, settings.KeyBindings, "HoldFastForward"))
+        if (MatchesBinding(e.Key, settings.KeyBindings, "HoldFastForward"))
         {
             var emu = StormNeogeoUiState.Instance.Emulator;
             if (!emu.IsFastForward) { emu.SetFastForward(true, settings.FastForwardMultiplier); UpdateFastForwardLabel(); }
             e.Handled = true;
             return;
         }
-        if (!isPmShakeKey && MatchesBinding(e.Key, settings.KeyBindings, "FastForward"))
+        if (MatchesBinding(e.Key, settings.KeyBindings, "FastForward"))
         {
             var emu = StormNeogeoUiState.Instance.Emulator;
             if (string.Equals(settings.FastForwardMode, "hold", StringComparison.OrdinalIgnoreCase))
@@ -1233,17 +1192,15 @@ public class SingleScreenSessionView : Grid
             return;
         }
         var settings = StormNeogeoUiState.Instance.Settings;
-        bool isPmShakeKey = StormNeogeoUiState.Instance.Emulator.ActivePlatform == StormPlatform.PokemonMini &&
-                            MatchesBinding(e.Key, settings.KeyBindings, "Shake");
 
-        if (!isPmShakeKey && MatchesBinding(e.Key, settings.KeyBindings, "HoldFastForward"))
+        if (MatchesBinding(e.Key, settings.KeyBindings, "HoldFastForward"))
         {
             StormNeogeoUiState.Instance.Emulator.SetFastForward(false, 1.0f);
             UpdateFastForwardLabel();
             e.Handled = true;
             return;
         }
-        if (!isPmShakeKey && MatchesBinding(e.Key, settings.KeyBindings, "FastForward") &&
+        if (MatchesBinding(e.Key, settings.KeyBindings, "FastForward") &&
             string.Equals(settings.FastForwardMode, "hold", StringComparison.OrdinalIgnoreCase))
         {
             StormNeogeoUiState.Instance.Emulator.SetFastForward(false, 1.0f);
@@ -1311,7 +1268,6 @@ public class SingleScreenSessionView : Grid
         if (MatchesBinding(key, map, "Start")) return (uint)StormKeyMask.Start;
         if (MatchesBinding(key, map, "Select")) return (uint)StormKeyMask.Select;
         if (MatchesBinding(key, map, "Power")) return (uint)StormKeyMask.Power;
-        if (MatchesBinding(key, map, "Shake")) return (uint)StormKeyMask.Shake;
         return 0;
     }
 
@@ -1322,33 +1278,33 @@ public class SingleScreenSessionView : Grid
         if (!s.ConsoleSkinEnabled)
         {
             s.ConsoleSkinEnabled = true;
-            if (plat is StormPlatform.Gb or StormPlatform.Sgb && s.GbConsoleSkin == GbConsoleSkin.None)
-                s.GbConsoleSkin = GbConsoleSkin.DmgClassicGray;
-            else if (plat == StormPlatform.Gbc && s.GbcConsoleSkin == GbcConsoleSkin.None)
-                s.GbcConsoleSkin = GbcConsoleSkin.AtomicPurple;
-            else if (plat == StormPlatform.PokemonMini && s.PokemonMiniConsoleSkin == PokemonMiniConsoleSkin.None)
-                s.PokemonMiniConsoleSkin = PokemonMiniConsoleSkin.WooperBlue;
-            else if (plat == StormPlatform.Gba && s.GbaConsoleSkin == GbaConsoleSkin.None)
-                s.GbaConsoleSkin = GbaConsoleSkin.GbaIndigo;
+            if (plat is StormPlatform.NeoGeoMvs or StormPlatform.NeoGeoAes && s.GbConsoleSkin == GbConsoleSkin.None)
+                s.GbConsoleSkin = (GbConsoleSkin)1;
+            else if (plat == StormPlatform.NeoGeoCd && s.GbcConsoleSkin == GbcConsoleSkin.None)
+                s.GbcConsoleSkin = (GbcConsoleSkin)1;
+            else if (plat == StormPlatform.Ngpc && s.PokemonMiniConsoleSkin == PokemonMiniConsoleSkin.None)
+                s.PokemonMiniConsoleSkin = (PokemonMiniConsoleSkin)1;
+            else if (plat is StormPlatform.Ngp or StormPlatform.NeoGeoX && s.GbaConsoleSkin == GbaConsoleSkin.None)
+                s.GbaConsoleSkin = (GbaConsoleSkin)1;
             StormNeogeoUiState.Instance.NotifySkinOrOverlayChanged();
             Focus();
             return;
         }
 
         bool turnedOff = false;
-        if (plat is StormPlatform.Gb or StormPlatform.Sgb)
+        if (plat is StormPlatform.NeoGeoMvs or StormPlatform.NeoGeoAes)
         {
             int n = Enum.GetValues<GbConsoleSkin>().Length;
             s.GbConsoleSkin = (GbConsoleSkin)(((int)s.GbConsoleSkin + 1) % n);
             turnedOff = s.GbConsoleSkin == GbConsoleSkin.None;
         }
-        else if (plat == StormPlatform.Gbc)
+        else if (plat == StormPlatform.NeoGeoCd)
         {
             int n = Enum.GetValues<GbcConsoleSkin>().Length;
             s.GbcConsoleSkin = (GbcConsoleSkin)(((int)s.GbcConsoleSkin + 1) % n);
             turnedOff = s.GbcConsoleSkin == GbcConsoleSkin.None;
         }
-        else if (plat == StormPlatform.PokemonMini)
+        else if (plat == StormPlatform.Ngpc)
         {
             int n = Enum.GetValues<PokemonMiniConsoleSkin>().Length;
             s.PokemonMiniConsoleSkin = (PokemonMiniConsoleSkin)(((int)s.PokemonMiniConsoleSkin + 1) % n);
@@ -1368,7 +1324,7 @@ public class SingleScreenSessionView : Grid
     private void ToggleControlsDeck()
     {
         var plat = StormNeogeoUiState.Instance.Emulator.ActivePlatform;
-        if (plat == StormPlatform.None) plat = StormPlatform.Gba;
+        if (plat == StormPlatform.None) plat = StormPlatform.NeoGeoMvs;
         var prof = StormNeogeoUiState.Instance.Settings.GetOverlayProfileForPlatform(plat);
         prof.ShowControlsDeck = !prof.ShowControlsDeck;
         StormNeogeoUiState.Instance.NotifySkinOrOverlayChanged();

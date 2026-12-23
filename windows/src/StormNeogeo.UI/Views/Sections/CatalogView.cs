@@ -28,12 +28,12 @@ public sealed class CatalogView : Grid
     private enum CatalogFilterKind
     {
         All = 0,
-        Gb = 1,
-        Sgb = 4,
-        AnaloguePocket = 5,
-        Gbc = 2,
-        Gba = 3,
-        PokemonMini = 6,
+        NeoGeoMvs = 1,
+        NeoGeoAes = 4,
+        NeoGeoX = 5,
+        NeoGeoCd = 2,
+        Ngp = 3,
+        Ngpc = 6,
         Translations = 7,
         Updates = 8,
     }
@@ -542,14 +542,14 @@ public sealed class CatalogView : Grid
         var items = new List<BitmapHelper.IconDropdownItem>
         {
             new((int)CatalogFilterKind.All, NeogeoLoc.T("FilterAllPlatforms"), "ic_plat_all"),
-            new((int)CatalogFilterKind.Gb, StormPlatform.Gb.GetDisplayName(), "ic_plat_neogeo_mvs"),
-            new((int)CatalogFilterKind.Sgb, StormPlatform.Sgb.GetDisplayName(), "ic_plat_neogeo_aes"),
-            new((int)CatalogFilterKind.AnaloguePocket, StormPlatform.AnaloguePocket.GetDisplayName(), "ic_plat_neogeo_x"),
-            new((int)CatalogFilterKind.Gbc, StormPlatform.Gbc.GetDisplayName(), "ic_plat_neogeo_cd"),
-            new((int)CatalogFilterKind.Gba, StormPlatform.Gba.GetDisplayName(), "ic_plat_ngp"),
-            new((int)CatalogFilterKind.PokemonMini, StormPlatform.PokemonMini.GetDisplayName(), "ic_plat_ngpc"),
+            new((int)CatalogFilterKind.NeoGeoMvs, StormPlatform.NeoGeoMvs.GetDisplayName(), "ic_plat_neogeo_mvs"),
+            new((int)CatalogFilterKind.NeoGeoAes, StormPlatform.NeoGeoAes.GetDisplayName(), "ic_plat_neogeo_aes"),
+            new((int)CatalogFilterKind.NeoGeoX, StormPlatform.NeoGeoX.GetDisplayName(), "ic_plat_neogeo_x"),
+            new((int)CatalogFilterKind.NeoGeoCd, StormPlatform.NeoGeoCd.GetDisplayName(), "ic_plat_neogeo_cd"),
+            new((int)CatalogFilterKind.Ngp, StormPlatform.Ngp.GetDisplayName(), "ic_plat_ngp"),
+            new((int)CatalogFilterKind.Ngpc, StormPlatform.Ngpc.GetDisplayName(), "ic_plat_ngpc"),
         };
-        int curKey = _activeFilter is CatalogFilterKind.Gb or CatalogFilterKind.Sgb or CatalogFilterKind.AnaloguePocket or CatalogFilterKind.Gbc or CatalogFilterKind.Gba or CatalogFilterKind.PokemonMini
+        int curKey = _activeFilter is CatalogFilterKind.NeoGeoMvs or CatalogFilterKind.NeoGeoAes or CatalogFilterKind.NeoGeoX or CatalogFilterKind.NeoGeoCd or CatalogFilterKind.Ngp or CatalogFilterKind.Ngpc
             ? (int)_activeFilter
             : (int)CatalogFilterKind.All;
         var combo = BitmapHelper.CreateIconDropdown(items, curKey, key =>
@@ -566,12 +566,12 @@ public sealed class CatalogView : Grid
     {
         var allGames = StormNeogeoUiState.Instance.CatalogGames;
         int allCount = allGames.Count;
-        int gbCount = allGames.Count(g => StormPlatform.Gb.MatchesLinkedGroup(g.Platform));
+        int gbCount = allGames.Count(g => StormPlatform.NeoGeoMvs.MatchesLinkedGroup(g.Platform));
         int sgbCount = gbCount;
         int pocketCount = gbCount;
-        int gbcCount = allGames.Count(g => g.Platform == StormPlatform.Gbc);
-        int gbaCount = allGames.Count(g => g.Platform == StormPlatform.Gba);
-        int pmCount = allGames.Count(g => g.Platform == StormPlatform.PokemonMini);
+        int gbcCount = allGames.Count(g => g.Platform == StormPlatform.NeoGeoCd);
+        int gbaCount = allGames.Count(g => g.Platform == StormPlatform.Ngp);
+        int pmCount = allGames.Count(g => g.Platform == StormPlatform.Ngpc);
         int transCount = allGames.Count(g => g.IsTranslationRelease || g.HasTranslation || g.IsRussianTranslation);
         int updateCount = StormNeogeoUiState.Instance.AvailableRomUpdates.Count;
         _headerUpdatesBadge.IsVisible = updateCount > 0;
@@ -583,12 +583,12 @@ public sealed class CatalogView : Grid
             label.Text = kind switch
             {
                 CatalogFilterKind.All => NeogeoLoc.T("FilterAllPlatforms"),
-                CatalogFilterKind.Gb => $"SNK Neo Geo MVS ({gbCount})",
-                CatalogFilterKind.Sgb => $"SNK Neo Geo AES ({sgbCount})",
-                CatalogFilterKind.AnaloguePocket => $"SNK Neo Geo X ({pocketCount})",
-                CatalogFilterKind.Gbc => $"SNK Neo Geo CD ({gbcCount})",
-                CatalogFilterKind.Gba => $"SNK Neo Geo Pocket ({gbaCount})",
-                CatalogFilterKind.PokemonMini => $"SNK Neo Geo Pocket Color ({pmCount})",
+                CatalogFilterKind.NeoGeoMvs => $"SNK Neo Geo MVS ({gbCount})",
+                CatalogFilterKind.NeoGeoAes => $"SNK Neo Geo AES ({sgbCount})",
+                CatalogFilterKind.NeoGeoX => $"SNK Neo Geo X ({pocketCount})",
+                CatalogFilterKind.NeoGeoCd => $"SNK Neo Geo CD ({gbcCount})",
+                CatalogFilterKind.Ngp => $"SNK Neo Geo Pocket ({gbaCount})",
+                CatalogFilterKind.Ngpc => $"SNK Neo Geo Pocket Color ({pmCount})",
                 CatalogFilterKind.Translations => $"{NeogeoLoc.T("CatalogFilterTranslations")} ({transCount})",
                 CatalogFilterKind.Updates => string.Format(CultureInfo.InvariantCulture, NeogeoLoc.T("CatalogFilterUpdatesFmt"), updateCount),
                 _ => label.Text
@@ -626,12 +626,12 @@ public sealed class CatalogView : Grid
         IEnumerable<SgwCatalogGame> filtered = _activeFilter switch
         {
             CatalogFilterKind.All => allGames,
-            CatalogFilterKind.Gb => allGames.Where(g => StormPlatform.Gb.MatchesLinkedGroup(g.Platform)),
-            CatalogFilterKind.Sgb => allGames.Where(g => StormPlatform.Sgb.MatchesLinkedGroup(g.Platform)),
-            CatalogFilterKind.AnaloguePocket => allGames.Where(g => StormPlatform.AnaloguePocket.MatchesLinkedGroup(g.Platform)),
-            CatalogFilterKind.Gbc => allGames.Where(g => g.Platform == StormPlatform.Gbc),
-            CatalogFilterKind.Gba => allGames.Where(g => g.Platform == StormPlatform.Gba),
-            CatalogFilterKind.PokemonMini => allGames.Where(g => g.Platform == StormPlatform.PokemonMini),
+            CatalogFilterKind.NeoGeoMvs => allGames.Where(g => StormPlatform.NeoGeoMvs.MatchesLinkedGroup(g.Platform)),
+            CatalogFilterKind.NeoGeoAes => allGames.Where(g => StormPlatform.NeoGeoAes.MatchesLinkedGroup(g.Platform)),
+            CatalogFilterKind.NeoGeoX => allGames.Where(g => StormPlatform.NeoGeoX.MatchesLinkedGroup(g.Platform)),
+            CatalogFilterKind.NeoGeoCd => allGames.Where(g => g.Platform == StormPlatform.NeoGeoCd),
+            CatalogFilterKind.Ngp => allGames.Where(g => g.Platform == StormPlatform.Ngp),
+            CatalogFilterKind.Ngpc => allGames.Where(g => g.Platform == StormPlatform.Ngpc),
             CatalogFilterKind.Translations => allGames.Where(g => g.IsTranslationRelease || g.HasTranslation || g.IsRussianTranslation),
             CatalogFilterKind.Updates => updatesList.GroupBy(u => $"{u.RemoteGame.Platform}|{u.RemoteGame.GameId}|{u.RemoteGame.IsTranslationRelease}|{u.RemoteGame.TranslationReleaseId}").Select(g => g.First().RemoteGame),
             _ => allGames

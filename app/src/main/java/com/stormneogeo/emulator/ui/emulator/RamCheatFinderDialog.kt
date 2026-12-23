@@ -64,7 +64,7 @@ fun RamCheatFinderDialog(
     val colors = watermelon
     val context = LocalContext.current
     val regions = remember(system) {
-        if (system == ConsoleSystem.GBA) {
+        if (system == ConsoleSystem.NGP) {
             listOf(
                 NativeCore.MEM_IWRAM to R.string.ram_region_iwram,
                 NativeCore.MEM_EWRAM to R.string.ram_region_ewram,
@@ -221,14 +221,14 @@ fun RamCheatFinderDialog(
                 ) {
                     items(hits, key = { it.offset }) { hit ->
                         val baseAddr = when {
-                            system == ConsoleSystem.GBA && selectedRegion == NativeCore.MEM_EWRAM -> 0x02000000
-                            system == ConsoleSystem.GBA -> 0x03000000
+                            system == ConsoleSystem.NGP && selectedRegion == NativeCore.MEM_EWRAM -> 0x02000000
+                            system == ConsoleSystem.NGP -> 0x03000000
                             selectedRegion == NativeCore.MEM_HRAM -> 0xFF80
                             selectedRegion == NativeCore.MEM_CART_RAM -> 0xA000
                             else -> 0xC000
                         }
                         val fullAddr = baseAddr + hit.offset
-                        val hexAddr = "0x" + fullAddr.toString(16).uppercase().padStart(if (system == ConsoleSystem.GBA) 8 else 4, '0')
+                        val hexAddr = "0x" + fullAddr.toString(16).uppercase().padStart(if (system == ConsoleSystem.NGP) 8 else 4, '0')
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
@@ -257,7 +257,7 @@ fun RamCheatFinderDialog(
                             Spacer(Modifier.width(6.dp))
                             RamBtn(stringResource(R.string.ram_add_cheat_btn), Color(0xFF7B42F6), Color.White, Modifier) {
                                 val wv = writeInput.trim().toIntOrNull() ?: hit.value
-                                val code = if (system == ConsoleSystem.GBA) {
+                                val code = if (system == ConsoleSystem.NGP) {
                                     "${fullAddr.toString(16).uppercase().padStart(8, '0')}:${wv.toString(16).uppercase().padStart(valueSize * 2, '0')}"
                                 } else {
                                     "01${(wv and 0xFF).toString(16).uppercase().padStart(2, '0')}${(fullAddr and 0xFF).toString(16).uppercase().padStart(2, '0')}${((fullAddr ushr 8) and 0xFF).toString(16).uppercase().padStart(2, '0')}"
