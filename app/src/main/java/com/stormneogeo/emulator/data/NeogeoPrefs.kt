@@ -85,7 +85,7 @@ object NeogeoPrefs {
 
     fun defaultOverlayFor(system: ConsoleSystem): SystemOverlayProfile = when (system) {
         ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> SystemOverlayProfile(
-            layoutVersion = 10,
+            layoutVersion = 12,
             buttonStyle = "dmg_magenta",
             shaderOverlay = NativeCore.FILTER_NEAREST,
             showShoulders = false,
@@ -93,7 +93,7 @@ object NeogeoPrefs {
             landscapeControls = OrientationControlsLayout.defaultLandscape(),
         )
         ConsoleSystem.NEOGEO_CD -> SystemOverlayProfile(
-            layoutVersion = 10,
+            layoutVersion = 12,
             buttonStyle = "gbc_atomic_purple",
             shaderOverlay = NativeCore.FILTER_NEAREST,
             showShoulders = false,
@@ -101,7 +101,7 @@ object NeogeoPrefs {
             landscapeControls = OrientationControlsLayout.defaultLandscape(),
         )
         ConsoleSystem.NGP -> SystemOverlayProfile(
-            layoutVersion = 10,
+            layoutVersion = 12,
             buttonStyle = "gba_indigo",
             shaderOverlay = NativeCore.FILTER_NEAREST,
             showShoulders = true,
@@ -109,7 +109,7 @@ object NeogeoPrefs {
             landscapeControls = OrientationControlsLayout.defaultLandscape(),
         )
         ConsoleSystem.NGPC -> SystemOverlayProfile(
-            layoutVersion = 10,
+            layoutVersion = 12,
             buttonStyle = "pm_wooper_blue",
             shaderOverlay = NativeCore.FILTER_NEAREST,
             showShoulders = false,
@@ -455,10 +455,10 @@ object NeogeoPrefs {
         if (!raw.isNullOrBlank()) {
             val decoded = runCatching { json.decodeFromString<SystemOverlayProfile>(raw) }.getOrNull()
             if (decoded != null) {
-                if (decoded.layoutVersion < 10) {
+                if (decoded.layoutVersion < 12) {
                     val hasLR = system != ConsoleSystem.NGPC && (decoded.showShoulders || system == ConsoleSystem.NGP)
                     val baseMigrated = if (decoded.layoutVersion >= 9) {
-                        decoded.copy(layoutVersion = 10, showTurboButtons = true)
+                        decoded.copy(layoutVersion = 12, showTurboButtons = false)
                     } else if (decoded.layoutVersion < 6) {
                         val isCustom = decoded.layoutPreset.equals(OverlayLayoutPreset.CUSTOM.key, ignoreCase = true)
                         val nextPortraitScreen = if (!decoded.portraitScreen.useCustom) {
@@ -473,7 +473,7 @@ object NeogeoPrefs {
                         }
                         if (decoded.layoutVersion < 2 || !isCustom) {
                             decoded.copy(
-                                layoutVersion = 10,
+                                layoutVersion = 12,
                                 showShoulders = hasLR,
                                 abSpacingPercent = 132,
                                 portraitScreen = nextPortraitScreen,
@@ -508,7 +508,7 @@ object NeogeoPrefs {
                                 ls
                             }
                             decoded.copy(
-                                layoutVersion = 10,
+                                layoutVersion = 12,
                                 showShoulders = hasLR,
                                 portraitScreen = nextPortraitScreen,
                                 landscapeScreen = nextLandscapeScreen,
@@ -517,14 +517,14 @@ object NeogeoPrefs {
                         }
                     } else if (system == ConsoleSystem.NGPC && !decoded.layoutPreset.equals(OverlayLayoutPreset.CUSTOM.key, ignoreCase = true)) {
                         decoded.copy(
-                            layoutVersion = 10,
+                            layoutVersion = 12,
                             showShoulders = false,
                             portraitControls = OrientationControlsLayout.defaultPortraitPokemonMini(),
                             landscapeControls = OrientationControlsLayout.defaultLandscapePokemonMini(),
                         )
                     } else {
                         decoded.copy(
-                            layoutVersion = 10,
+                            layoutVersion = 12,
                             showShoulders = hasLR,
                             portraitControls = decoded.portraitControls.copy(
                                 rewindBtnPos = CustomControlPos(0.090f, 0.048f, 1.0f),
@@ -545,7 +545,7 @@ object NeogeoPrefs {
                         )
                     }
 
-                    val migrated = baseMigrated.copy(layoutVersion = 10, showTurboButtons = true)
+                    val migrated = baseMigrated.copy(layoutVersion = 12, showTurboButtons = false)
                     prefs.edit().putString(overlayPrefKey(system), json.encodeToString(migrated)).apply()
                     return migrated
                 }

@@ -291,7 +291,7 @@ data class ScreenRectConfig(
 
 @Serializable
 data class SystemOverlayProfile(
-    val layoutVersion: Int = 8, // 7 = flexible per-element visibility/scale + configurable RIGHT_STICK
+    val layoutVersion: Int = 12, // 12 = authentic no-turbo defaults + volumetric 3D layout
     val layoutPreset: String = OverlayLayoutPreset.CLASSIC_HANDHELD.key,
     val buttonStyle: String = "storm_neon",
     val customAccentColorHex: String = "",
@@ -326,7 +326,7 @@ data class SystemOverlayProfile(
     val swapDpadAndStick: Boolean = false,
     val showRightStick: Boolean = false,
     val rightStickMapping: String = RightStickMapping.AB_LR.key,
-    val showTurboButtons: Boolean = true,
+    val showTurboButtons: Boolean = false,
     val portraitScreen: ScreenRectConfig = ScreenRectConfig(
         useCustom = false, screenPreset = 0, hideSkinInFullscreen = true, centerX = 0.50f, centerY = 0.30f, widthFraction = 0.94f, heightFraction = 0.43f, aspectMode = 0, rotationDeg = 0,
     ),

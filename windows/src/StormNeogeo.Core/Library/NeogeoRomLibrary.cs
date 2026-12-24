@@ -153,7 +153,7 @@ public sealed partial class NeogeoRomLibrary
     public static bool IsSupportedRomExtension(string filePath)
     {
         string ext = Path.GetExtension(filePath).ToLowerInvariant();
-        return ext is ".neo" or ".chd" or ".cue" or ".iso" or ".ngp" or ".ngc" or ".ngpc" or ".npc" or ".zip" or ".7z";
+        return ext is ".neo" or ".cue" or ".bin" or ".chd" or ".iso" or ".ccd" or ".img" or ".mds" or ".mdf" or ".m3u" or ".ngp" or ".ngc" or ".ngpc" or ".npc" or ".zip" or ".7z";
     }
 
     public async Task ScanDirectoriesAsync(IEnumerable<string>? userFolders, CancellationToken ct = default)
@@ -184,8 +184,9 @@ public sealed partial class NeogeoRomLibrary
 
                 try
                 {
-                    var files = Directory.EnumerateFiles(dir, "*.*", SearchOption.AllDirectories)
-                        .Where(IsSupportedRomExtension);
+                    var files = OpticalManifestHelper.FilterDiscoveredFiles(
+                        Directory.EnumerateFiles(dir, "*.*", SearchOption.AllDirectories)
+                            .Where(IsSupportedRomExtension));
 
                     foreach (string file in files)
                     {
@@ -242,7 +243,7 @@ public sealed partial class NeogeoRomLibrary
             foreach (var f in Directory.EnumerateFiles(tmp, "*.*", SearchOption.AllDirectories))
             {
                 string ext = Path.GetExtension(f).ToLowerInvariant();
-                if (ext is ".neo" or ".chd" or ".cue" or ".iso" or ".ngp" or ".ngc" or ".ngpc" or ".npc")
+                if (ext is ".neo" or ".cue" or ".bin" or ".chd" or ".iso" or ".ccd" or ".img" or ".mds" or ".mdf" or ".m3u" or ".ngp" or ".ngc" or ".ngpc" or ".npc")
                 {
                     romBytes = File.ReadAllBytes(f);
                     innerEntryName = Path.GetFileName(f);
@@ -271,7 +272,7 @@ public sealed partial class NeogeoRomLibrary
             {
                 if (string.IsNullOrEmpty(entry.Name) || entry.Length <= 0 || entry.Length > maxRomBytes) continue;
                 string ext = Path.GetExtension(entry.Name).ToLowerInvariant();
-                if (ext is ".neo" or ".chd" or ".cue" or ".iso" or ".ngp" or ".ngc" or ".ngpc" or ".npc")
+                if (ext is ".neo" or ".cue" or ".bin" or ".chd" or ".iso" or ".ccd" or ".img" or ".mds" or ".mdf" or ".m3u" or ".ngp" or ".ngc" or ".ngpc" or ".npc")
                 {
                     match = entry;
                     break;
@@ -396,7 +397,7 @@ public sealed partial class NeogeoRomLibrary
         StormPlatform plat = ext switch
         {
             ".ngp" or ".ngc" or ".ngpc" or ".npc" => StormPlatform.Ngp,
-            ".chd" or ".cue" or ".iso" => StormPlatform.NeoGeoCd,
+            ".cue" or ".bin" or ".chd" or ".iso" or ".ccd" or ".img" or ".mds" or ".mdf" or ".m3u" => StormPlatform.NeoGeoCd,
             ".neo" => StormPlatform.NeoGeoMvs,
             
             

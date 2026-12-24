@@ -156,7 +156,7 @@ public sealed class SystemOverlayProfile
     public bool ShowLR { get; set; } = false;
     public bool SeparateABButtons { get; set; } = false;
     public int AbSpacingPercent { get; set; } = 128; // 95..200%
-    public bool ShowTurboButtons { get; set; } = true;
+    public bool ShowTurboButtons { get; set; } = false;
     public int LeftControlMode { get; set; } = 0; // 0=D-Pad, 1=Virtual Stick, 2=Invisible Floating Stick
     public SystemBezelTheme BezelTheme { get; set; } = SystemBezelTheme.None;
     public string CustomBezelPath { get; set; } = string.Empty;
@@ -603,6 +603,7 @@ public static class NeogeoSettingsStore
 
     private static void MigrateBadgeDefaultsIfNeeded(NeogeoAppSettings settings)
     {
+        bool changed = false;
         if (settings.UiBadgeDefaultsVersion < 2)
         {
             settings.ShowPlatformBadge = false;
@@ -610,8 +611,18 @@ public static class NeogeoSettingsStore
             settings.ShowHardwareBadges = true;
             settings.ShowRaBadge = true;
             settings.UiBadgeDefaultsVersion = 2;
-            Save(settings);
+            changed = true;
         }
+        if (settings.UiBadgeDefaultsVersion < 3)
+        {
+            if (settings.GbOverlayProfile != null) settings.GbOverlayProfile.ShowTurboButtons = false;
+            if (settings.GbcOverlayProfile != null) settings.GbcOverlayProfile.ShowTurboButtons = false;
+            if (settings.GbaOverlayProfile != null) settings.GbaOverlayProfile.ShowTurboButtons = false;
+            if (settings.PokemonMiniOverlayProfile != null) settings.PokemonMiniOverlayProfile.ShowTurboButtons = false;
+            settings.UiBadgeDefaultsVersion = 3;
+            changed = true;
+        }
+        if (changed) Save(settings);
     }
 
     public static void Save(NeogeoAppSettings settings)

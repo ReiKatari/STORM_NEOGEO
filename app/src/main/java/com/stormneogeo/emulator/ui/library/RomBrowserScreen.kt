@@ -1349,7 +1349,7 @@ private fun LibraryPlatformDropdown(
     modifier: Modifier = Modifier,
     iconOnlyTrigger: Boolean = false,
 ) {
-    val allLabel = "${stringResource(R.string.info_platform)}: ${stringResource(R.string.rom_filter_all)}"
+    val allLabel = stringResource(R.string.filter_all_platforms)
 
     val items = remember(allLabel) {
         listOf(

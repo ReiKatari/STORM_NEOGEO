@@ -27,7 +27,7 @@ import java.security.MessageDigest
 import java.util.zip.ZipInputStream
 
 object RomRepository {
-    private val ROM_EXTENSIONS = setOf("neo", "chd", "cue", "iso", "ngp", "ngc", "ngpc", "npc")
+    private val ROM_EXTENSIONS = setOf("neo", "cue", "bin", "chd", "iso", "ccd", "img", "mds", "mdf", "m3u", "ngp", "ngc", "ngpc", "npc")
     private val GENERIC_ROM_BASENAMES = setOf("disc", "disk", "game", "rom", "cdrom", "track01", "track 01", "image", "data")
     private val ARCHIVE_EXTENSIONS = setOf("zip", "7z")
     private val AUTO_DISCOVERY_SUBDIRS = listOf(
@@ -173,6 +173,7 @@ object RomRepository {
     ) {
         if (depth > 8) return
         val children = dir.listFiles() ?: return
+        val excludedTracks = OpticalManifestHelper.collectExcludedLocalFileNames(children)
         for (child in children) {
             if (child.isDirectory) {
                 scanLocalDir(context, child, existingByUri, out, depth + 1, forceRescan)
@@ -181,6 +182,7 @@ object RomRepository {
             val name = child.name
             val ext = name.substringAfterLast('.', "").lowercase()
             if (ext !in ROM_EXTENSIONS && ext !in ARCHIVE_EXTENSIONS) continue
+            if (name.lowercase() in excludedTracks) continue
             val uri = Uri.fromFile(child)
             val uriStr = uri.toString()
             val isArchive = ext in ARCHIVE_EXTENSIONS
@@ -220,6 +222,7 @@ object RomRepository {
     ) {
         if (depth > 8) return
         val children = dir.listFiles()
+        val excludedTracks = OpticalManifestHelper.collectExcludedDocFileNames(context, children)
         for (child in children) {
             val childName = child.name ?: continue
             if (child.isDirectory) {
@@ -228,6 +231,7 @@ object RomRepository {
             }
             val ext = childName.substringAfterLast('.', "").lowercase()
             if (ext !in ROM_EXTENSIONS && ext !in ARCHIVE_EXTENSIONS) continue
+            if (childName.lowercase() in excludedTracks) continue
 
             val uriStr = child.uri.toString()
             val isArchive = ext in ARCHIVE_EXTENSIONS
