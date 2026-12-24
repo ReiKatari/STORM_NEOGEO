@@ -386,12 +386,17 @@ fun ConsoleBezelOverlayView(
         if (wInt <= 1 || hInt <= 1) return@BoxWithConstraints
 
         val isPortraitLayout = hInt > wInt
-        val studioBmp = remember(system, style, isPortraitLayout, profile.customBezelPath, wInt, hInt) {
-            if (style == SystemBezelStyle.CUSTOM) {
-                BezelRepository.loadScaledBitmap(profile.customBezelPath, wInt, hInt)
-                    ?: BezelRepository.loadStudioBezelBitmap(context, SystemBezelStyle.HARDWARE_ART.key, isPortraitLayout, wInt, hInt, system)
-            } else {
-                BezelRepository.loadStudioBezelBitmap(context, style.key, isPortraitLayout, wInt, hInt, system)
+        val studioBmp by produceState<ImageBitmap?>(
+            initialValue = null,
+            system, style, isPortraitLayout, profile.customBezelPath, wInt, hInt,
+        ) {
+            value = kotlinx.coroutines.withContext(Dispatchers.IO) {
+                if (style == SystemBezelStyle.CUSTOM) {
+                    BezelRepository.loadScaledBitmap(profile.customBezelPath, wInt, hInt)
+                        ?: BezelRepository.loadStudioBezelBitmap(context, SystemBezelStyle.HARDWARE_ART.key, isPortraitLayout, wInt, hInt, system)
+                } else {
+                    BezelRepository.loadStudioBezelBitmap(context, style.key, isPortraitLayout, wInt, hInt, system)
+                }
             }
         }
 
@@ -416,9 +421,10 @@ fun ConsoleBezelOverlayView(
                     val holePath = Path().apply {
                         addRoundRect(RoundRect(rect = screenRect, cornerRadius = CornerRadius(6f, 6f)))
                     }
+                    val loadedStudioBmp = studioBmp
                     clipPath(holePath, clipOp = ClipOp.Difference) {
-                        if (studioBmp != null) {
-                            drawStudioImageBezelFrame(studioBmp, wInt, hInt, screenRect, dimFactor)
+                        if (loadedStudioBmp != null) {
+                            drawStudioImageBezelFrame(loadedStudioBmp, wInt, hInt, screenRect, dimFactor)
                         } else {
                             val effectiveStyle = if (style == SystemBezelStyle.CUSTOM) SystemBezelStyle.HARDWARE_ART else style
                             drawProceduralBezelArtwork(size.width, size.height, screenRect, system, effectiveStyle, dimFactor)
@@ -939,43 +945,47 @@ fun BezelMiniPreview(
         val wPx = with(density) { maxWidth.toPx() }.roundToInt().coerceAtLeast(80)
         val hPx = with(density) { maxHeight.toPx() }.roundToInt().coerceAtLeast(45)
 
-        val previewBitmap = remember(wPx, hPx, system, style, customPath) {
-            val bmp = ImageBitmap(wPx, hPx, ImageBitmapConfig.Argb8888)
-            val canvas = ComposeCanvas(bmp)
-            val scope = CanvasDrawScope()
-            scope.draw(density, layoutDirection, canvas, Size(wPx.toFloat(), hPx.toFloat())) {
-                val rect = Rect(wPx * 0.21f, hPx * 0.08f, wPx * 0.79f, hPx * 0.92f)
-                if (style == SystemBezelStyle.NONE) {
-                    drawRect(Color(0xFF0A0D16), size = size)
-                } else {
-                    val previewBmp = if (style == SystemBezelStyle.CUSTOM) {
-                        BezelRepository.loadScaledBitmap(customPath, wPx, hPx)
-                            ?: BezelRepository.loadStudioBezelBitmap(ctx, SystemBezelStyle.HARDWARE_ART.key, false, wPx, hPx, system)
+        val previewBitmap by produceState<ImageBitmap?>(
+            initialValue = null,
+            wPx, hPx, system, style, customPath,
+        ) {
+            value = kotlinx.coroutines.withContext(Dispatchers.IO) {
+                val bmp = ImageBitmap(wPx, hPx, ImageBitmapConfig.Argb8888)
+                val canvas = ComposeCanvas(bmp)
+                val scope = CanvasDrawScope()
+                scope.draw(density, layoutDirection, canvas, Size(wPx.toFloat(), hPx.toFloat())) {
+                    val rect = Rect(wPx * 0.21f, hPx * 0.08f, wPx * 0.79f, hPx * 0.92f)
+                    if (style == SystemBezelStyle.NONE) {
+                        drawRect(Color(0xFF0A0D16), size = size)
                     } else {
-                        BezelRepository.loadStudioBezelBitmap(ctx, style.key, false, wPx, hPx, system)
-                    }
-                    val hole = Path().apply { addRoundRect(RoundRect(rect, CornerRadius(4f, 4f))) }
-                    clipPath(hole, ClipOp.Difference) {
-                        if (previewBmp != null) {
-                            drawStudioImageBezelFrame(previewBmp, wPx, hPx, rect, 1f)
+                        val previewBmp = if (style == SystemBezelStyle.CUSTOM) {
+                            BezelRepository.loadScaledBitmap(customPath, wPx, hPx)
+                                ?: BezelRepository.loadStudioBezelBitmap(ctx, SystemBezelStyle.HARDWARE_ART.key, false, wPx, hPx, system)
                         } else {
-                            drawProceduralBezelArtwork(size.width, size.height, rect, system, if (style == SystemBezelStyle.CUSTOM) SystemBezelStyle.HARDWARE_ART else style, 1f)
+                            BezelRepository.loadStudioBezelBitmap(ctx, style.key, false, wPx, hPx, system)
                         }
+                        val hole = Path().apply { addRoundRect(RoundRect(rect, CornerRadius(4f, 4f))) }
+                        clipPath(hole, ClipOp.Difference) {
+                            if (previewBmp != null) {
+                                drawStudioImageBezelFrame(previewBmp, wPx, hPx, rect, 1f)
+                            } else {
+                                drawProceduralBezelArtwork(size.width, size.height, rect, system, if (style == SystemBezelStyle.CUSTOM) SystemBezelStyle.HARDWARE_ART else style, 1f)
+                            }
+                        }
+                        drawBezelInnerFrame(rect, theme, 1f)
                     }
-                    drawBezelInnerFrame(rect, theme, 1f)
+                    drawRect(
+                        brush = Brush.verticalGradient(listOf(Color(0xFF1E293B), Color(0xFF0F172A))),
+                        topLeft = Offset(rect.left, rect.top),
+                        size = Size(rect.width, rect.height),
+                    )
                 }
-                // Mini LCD sample frame inside cutout
-                drawRect(
-                    brush = Brush.verticalGradient(listOf(Color(0xFF1E293B), Color(0xFF0F172A))),
-                    topLeft = Offset(rect.left, rect.top),
-                    size = Size(rect.width, rect.height),
-                )
+                bmp
             }
-            bmp
         }
 
         Canvas(modifier = Modifier.fillMaxSize()) {
-            drawImage(previewBitmap)
+            previewBitmap?.let { drawImage(it) }
         }
         Text(
             text = stringResource(theme.chipCodeRes),

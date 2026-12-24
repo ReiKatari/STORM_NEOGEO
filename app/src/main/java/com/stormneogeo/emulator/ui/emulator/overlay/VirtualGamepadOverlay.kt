@@ -230,9 +230,9 @@ fun computeOverlayControlRects(
     fun dpPx(v: Float): Float = v * densityPx.coerceIn(1.5f, 4.5f)
     fun ctrlScale(s: Float): Float = s.coerceIn(0.60f, 1.60f)
     val minDim = minOf(w, h)
-    val dpadR = (minDim * (if (isLandscape) 0.152f else 0.155f) * baseScale * ctrlScale(activeControls.dpadPos.scale)).coerceIn(dpPx(if (isLandscape) 40f else 48f), dpPx(86f))
-    val rStickR = (minDim * 0.132f * baseScale * ctrlScale(activeControls.rightStickPos.scale)).coerceIn(dpPx(42f), dpPx(78f))
-    val baseAbR = (minDim * (if (isLandscape) 0.078f else 0.080f) * baseScale).coerceIn(dpPx(24f), dpPx(34f))
+    val dpadR = (minDim * (if (isLandscape) 0.156f else 0.166f) * baseScale * ctrlScale(activeControls.dpadPos.scale)).coerceIn(dpPx(if (isLandscape) 42f else 52f), dpPx(92f))
+    val rStickR = (minDim * 0.136f * baseScale * ctrlScale(activeControls.rightStickPos.scale)).coerceIn(dpPx(44f), dpPx(80f))
+    val baseAbR = (minDim * (if (isLandscape) 0.084f else 0.086f) * baseScale).coerceIn(dpPx(27f), dpPx(38f))
     val abClusterScale = ctrlScale(activeControls.abPos.scale)
     val btnAR = (baseAbR * if (profile.separateABButtons) ctrlScale(activeControls.btnAPos.scale) else abClusterScale).coerceIn(dpPx(18f), dpPx(48f))
     val btnBR = (baseAbR * if (profile.separateABButtons) ctrlScale(activeControls.btnBPos.scale) else abClusterScale).coerceIn(dpPx(18f), dpPx(48f))
@@ -429,7 +429,7 @@ fun computeOverlayControlRects(
         startC.x.coerceIn(safeLeftPx + startW * 0.55f + 6f, (w - safeRightPx - startW * 0.55f - 6f).coerceAtLeast(safeLeftPx + startW * 0.55f + 6f)),
         startC.y.coerceIn(safeTopPx + startH + 6f, (h - safeBottomPx - startH - 6f).coerceAtLeast(safeTopPx + startH + 6f)),
     )
-    val landscapeHotkeyReservePx = if (isLandscape && profile.showQuickStrip) dpPx(112f) else 0f
+    val landscapeHotkeyReservePx = if (isLandscape && profile.showQuickStrip) dpPx(120f) else 0f
     val minShLY = safeTopPx + landscapeHotkeyReservePx + shLH * 0.5f + 8f
     val minShRY = safeTopPx + landscapeHotkeyReservePx + shRH * 0.5f + 8f
     val baseLC = Offset(
@@ -899,6 +899,23 @@ fun VirtualGamepadOverlay(
             return null
         }
 
+        val latestRects by rememberUpdatedState(rects)
+        val latestProfile by rememberUpdatedState(profile)
+        val latestSystem by rememberUpdatedState(system)
+        val latestLeftMode by rememberUpdatedState(leftMode)
+        val latestHideControls by rememberUpdatedState(hideGameplayControls)
+        val latestOnKeyMask by rememberUpdatedState(onKeyMaskChanged)
+        val latestOnTurboMask by rememberUpdatedState(onTurboMaskChanged)
+        val latestResolveNonDpad by rememberUpdatedState(::resolveNonDpadMaskAt)
+        val latestResolveTurbo by rememberUpdatedState(::resolveTurboMaskAt)
+        val latestResolveDir by rememberUpdatedState(::resolveDirectionalMask)
+        val latestResolveRStick by rememberUpdatedState(::resolveRightStickKeyMasks)
+        val latestIsInDpad by rememberUpdatedState(::isInsideDpadArea)
+        val latestIsInRStick by rememberUpdatedState(::isInsideRightStickArea)
+        val latestDispatchQuick by rememberUpdatedState(::dispatchQuickActionAt)
+        val latestUpdateStick by rememberUpdatedState(::updateStickDisplacement)
+        val latestUpdateRStick by rememberUpdatedState(::updateRightStickDisplacement)
+
         // Multi-touch surface capturing all physical-style virtual buttons
         Box(
             modifier = Modifier
@@ -912,48 +929,48 @@ fun VirtualGamepadOverlay(
                         MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
                             val pid = ev.getPointerId(idx)
                             val pt = Offset(ev.getX(idx), ev.getY(idx))
-                            val quickId = dispatchQuickActionAt(pt)
+                            val quickId = latestDispatchQuick(pt)
                             if (quickId != null) {
                                 pointerQuickButtons[pid] = quickId
-                            } else if (!hideGameplayControls) {
-                                val nonDpadFirst = if (leftMode == 2) resolveNonDpadMaskAt(pt) else 0
-                                val turboFirst = if (leftMode == 2 && nonDpadFirst == 0) resolveTurboMaskAt(pt) else 0
+                            } else if (!latestHideControls) {
+                                val nonDpadFirst = if (latestLeftMode == 2) latestResolveNonDpad(pt) else 0
+                                val turboFirst = if (latestLeftMode == 2 && nonDpadFirst == 0) latestResolveTurbo(pt) else 0
                                 if (nonDpadFirst != 0) {
                                     pointerButtons[pid] = nonDpadFirst
                                     changed = true
                                 } else if (turboFirst != 0) {
                                     pointerTurboButtons[pid] = turboFirst
                                     changed = true
-                                } else if (stickPointerId == -1 && isInsideDpadArea(pt, 1.25f)) {
+                                } else if (stickPointerId == -1 && latestIsInDpad(pt, 1.25f)) {
                                     stickPointerId = pid
-                                    if (leftMode == 2) {
+                                    if (latestLeftMode == 2) {
                                         floatingStickOrigin = pt
                                         stickDx = 0f
                                         stickDy = 0f
                                         pointerButtons[pid] = 0
                                     } else {
-                                        val dx = pt.x - rects.dpadCenter.x
-                                        val dy = pt.y - rects.dpadCenter.y
-                                        updateStickDisplacement(dx, dy)
-                                        pointerButtons[pid] = resolveDirectionalMask(dx, dy)
+                                        val dx = pt.x - latestRects.dpadCenter.x
+                                        val dy = pt.y - latestRects.dpadCenter.y
+                                        latestUpdateStick(dx, dy)
+                                        pointerButtons[pid] = latestResolveDir(dx, dy)
                                     }
                                     changed = true
-                                } else if (rightStickPointerId == -1 && isInsideRightStickArea(pt, 1.25f)) {
+                                } else if (rightStickPointerId == -1 && latestIsInRStick(pt, 1.25f)) {
                                     rightStickPointerId = pid
-                                    val dx = pt.x - rects.rightStickCenter.x
-                                    val dy = pt.y - rects.rightStickCenter.y
-                                    updateRightStickDisplacement(dx, dy)
-                                    val (rm, rtm) = resolveRightStickKeyMasks(dx, dy)
+                                    val dx = pt.x - latestRects.rightStickCenter.x
+                                    val dy = pt.y - latestRects.rightStickCenter.y
+                                    latestUpdateRStick(dx, dy)
+                                    val (rm, rtm) = latestResolveRStick(dx, dy)
                                     if (rm != 0) pointerButtons[pid] = rm
                                     if (rtm != 0) pointerTurboButtons[pid] = rtm
                                     changed = true
                                 } else {
-                                    val mask = resolveNonDpadMaskAt(pt)
+                                    val mask = latestResolveNonDpad(pt)
                                     if (mask != 0) {
                                         pointerButtons[pid] = mask
                                         changed = true
                                     } else {
-                                        val tMask = resolveTurboMaskAt(pt)
+                                        val tMask = latestResolveTurbo(pt)
                                         if (tMask != 0) {
                                             pointerTurboButtons[pid] = tMask
                                             changed = true
@@ -965,15 +982,15 @@ fun VirtualGamepadOverlay(
                         MotionEvent.ACTION_MOVE -> {
                             for (i in 0 until ev.pointerCount) {
                                 val pid = ev.getPointerId(i)
-                                if (pid in pointerQuickButtons || hideGameplayControls) continue
+                                if (pid in pointerQuickButtons || latestHideControls) continue
                                 val pt = Offset(ev.getX(i), ev.getY(i))
                                 if (pid == stickPointerId) {
-                                    val origin = if (leftMode == 2) (floatingStickOrigin ?: rects.dpadCenter) else rects.dpadCenter
+                                    val origin = if (latestLeftMode == 2) (floatingStickOrigin ?: latestRects.dpadCenter) else latestRects.dpadCenter
                                     val dx = pt.x - origin.x
                                     val dy = pt.y - origin.y
-                                    if (leftMode != 0 || isInsideDpadArea(pt, 1.32f)) {
-                                        updateStickDisplacement(dx, dy)
-                                        val mask = resolveDirectionalMask(dx, dy)
+                                    if (latestLeftMode != 0 || latestIsInDpad(pt, 1.32f)) {
+                                        latestUpdateStick(dx, dy)
+                                        val mask = latestResolveDir(dx, dy)
                                         val prev = pointerButtons[pid] ?: 0
                                         if (mask != prev) {
                                             pointerButtons[pid] = mask
@@ -983,7 +1000,7 @@ fun VirtualGamepadOverlay(
                                         stickPointerId = -1
                                         stickDx = 0f
                                         stickDy = 0f
-                                        val mask = resolveNonDpadMaskAt(pt)
+                                        val mask = latestResolveNonDpad(pt)
                                         val prev = pointerButtons[pid] ?: 0
                                         if (mask != prev) {
                                             if (mask == 0) pointerButtons.remove(pid) else pointerButtons[pid] = mask
@@ -991,10 +1008,10 @@ fun VirtualGamepadOverlay(
                                         }
                                     }
                                 } else if (pid == rightStickPointerId) {
-                                    val dx = pt.x - rects.rightStickCenter.x
-                                    val dy = pt.y - rects.rightStickCenter.y
-                                    updateRightStickDisplacement(dx, dy)
-                                    val (rm, rtm) = resolveRightStickKeyMasks(dx, dy)
+                                    val dx = pt.x - latestRects.rightStickCenter.x
+                                    val dy = pt.y - latestRects.rightStickCenter.y
+                                    latestUpdateRStick(dx, dy)
+                                    val (rm, rtm) = latestResolveRStick(dx, dy)
                                     val prevRm = pointerButtons[pid] ?: 0
                                     if (rm != prevRm) {
                                         if (rm == 0) pointerButtons.remove(pid) else pointerButtons[pid] = rm
@@ -1005,25 +1022,25 @@ fun VirtualGamepadOverlay(
                                         if (rtm == 0) pointerTurboButtons.remove(pid) else pointerTurboButtons[pid] = rtm
                                         changed = true
                                     }
-                                } else if (stickPointerId == -1 && isInsideDpadArea(pt, 1.25f)) {
+                                } else if (stickPointerId == -1 && latestIsInDpad(pt, 1.25f)) {
                                     stickPointerId = pid
-                                    val dx = pt.x - rects.dpadCenter.x
-                                    val dy = pt.y - rects.dpadCenter.y
-                                    updateStickDisplacement(dx, dy)
-                                    val mask = resolveDirectionalMask(dx, dy)
+                                    val dx = pt.x - latestRects.dpadCenter.x
+                                    val dy = pt.y - latestRects.dpadCenter.y
+                                    latestUpdateStick(dx, dy)
+                                    val mask = latestResolveDir(dx, dy)
                                     val prev = pointerButtons[pid] ?: 0
                                     if (mask != prev) {
                                         pointerButtons[pid] = mask
                                         changed = true
                                     }
                                 } else {
-                                    val mask = resolveNonDpadMaskAt(pt)
+                                    val mask = latestResolveNonDpad(pt)
                                     val prev = pointerButtons[pid] ?: 0
                                     if (mask != prev) {
                                         if (mask == 0) pointerButtons.remove(pid) else pointerButtons[pid] = mask
                                         changed = true
                                     }
-                                    val tMask = if (mask == 0) resolveTurboMaskAt(pt) else 0
+                                    val tMask = if (mask == 0) latestResolveTurbo(pt) else 0
                                     val prevTurbo = pointerTurboButtons[pid] ?: 0
                                     if (tMask != prevTurbo) {
                                         if (tMask == 0) pointerTurboButtons.remove(pid) else pointerTurboButtons[pid] = tMask
@@ -1077,19 +1094,19 @@ fun VirtualGamepadOverlay(
                         if (combined != prevCombined) {
                             val newlyPressed = combined and prevCombined.inv()
                             if (newlyPressed != 0) {
-                                triggerHapticTick(vibrator, profile.hapticsEnabled)
+                                triggerHapticTick(vibrator, latestProfile.hapticsEnabled)
                             }
                             activeTouchMask = combined
-                            onKeyMaskChanged(combined)
+                            latestOnKeyMask(combined)
                         }
                         var combinedTurbo = 0
                         for (m in pointerTurboButtons.values) combinedTurbo = combinedTurbo or m
                         if (combinedTurbo != activeTurboMask) {
                             if ((combinedTurbo and activeTurboMask.inv()) != 0) {
-                                triggerHapticTick(vibrator, profile.hapticsEnabled)
+                                triggerHapticTick(vibrator, latestProfile.hapticsEnabled)
                             }
                             activeTurboMask = combinedTurbo
-                            onTurboMaskChanged(combinedTurbo)
+                            latestOnTurboMask(combinedTurbo)
                         }
                     }
                     pointerButtons.isNotEmpty() || pointerTurboButtons.isNotEmpty() || stickPointerId != -1 || rightStickPointerId != -1 || pointerQuickButtons.isNotEmpty()
@@ -2680,8 +2697,8 @@ private fun PillButton(
                 Text(
                     text = label,
                     color = textColor,
-                    fontFamily = WatermelonMono,
-                    fontSize = 10.sp,
+                    fontFamily = SpaceGrotesk,
+                    fontSize = 11.5.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 0.5.sp,
                     textAlign = TextAlign.Center,

@@ -63,6 +63,9 @@ int detect_platform_from_name(const std::string& path_or_name) {
     if (low.find(".ngp") != std::string::npos) return NG_PLAT_NGP;
     if (low.find(".chd") != std::string::npos || low.find(".cue") != std::string::npos ||
         low.find(".iso") != std::string::npos || low.find(".bin") != std::string::npos ||
+        low.find(".ccd") != std::string::npos || low.find(".img") != std::string::npos ||
+        low.find(".mds") != std::string::npos || low.find(".mdf") != std::string::npos ||
+        low.find(".m3u") != std::string::npos ||
         low.find("neocd") != std::string::npos || low.find("neo geo cd") != std::string::npos) {
         return NG_PLAT_CD;
     }
@@ -708,7 +711,7 @@ STORM_NEOGEO_API int storm_neogeo_inspect_rom_file(const char* rom_path, StormNe
     {
         std::string low_p = to_lower(rom_path);
         bool valid_ext = false;
-        for (const char* ext : {".neo", ".chd", ".cue", ".iso", ".ngp", ".ngc", ".ngpc", ".npc", ".zip", ".7z"}) {
+        for (const char* ext : {".neo", ".cue", ".bin", ".chd", ".iso", ".ccd", ".img", ".mds", ".mdf", ".m3u", ".ngp", ".ngc", ".ngpc", ".npc", ".zip", ".7z"}) {
             if (low_p.size() >= std::strlen(ext) && low_p.compare(low_p.size() - std::strlen(ext), std::strlen(ext), ext) == 0) { valid_ext = true; break; }
         }
         if (!valid_ext) return -2;
