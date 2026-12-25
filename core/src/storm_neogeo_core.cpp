@@ -195,6 +195,7 @@ struct LibretroApi {
     void (*set_controller_port_device)(unsigned, unsigned) = nullptr;
     void (*cheat_reset)(void) = nullptr;
     void (*cheat_set)(unsigned, bool, const char*) = nullptr;
+    bool (*swap_disc)(const char*) = nullptr;
 
     void clear() {
         if (handle) close_lib(handle);
@@ -228,6 +229,7 @@ struct LibretroApi {
         set_controller_port_device = reinterpret_cast<decltype(set_controller_port_device)>(sym_lib(handle, "retro_set_controller_port_device"));
         cheat_reset = reinterpret_cast<decltype(cheat_reset)>(sym_lib(handle, "retro_cheat_reset"));
         cheat_set = reinterpret_cast<decltype(cheat_set)>(sym_lib(handle, "retro_cheat_set"));
+        swap_disc = reinterpret_cast<decltype(swap_disc)>(sym_lib(handle, "neocd_storm_swap_disc"));
         if (!init || !run || !load_game || !set_environment || !set_video_refresh || !set_input_poll || !set_input_state) {
             clear();
             return false;
@@ -260,6 +262,8 @@ struct StormNeogeoContext {
     std::string system_dir;
     std::string save_dir;
     uint32_t player_keys[4] = {};
+    bool mvs_test_pressed = false;
+    bool mvs_service_pressed = false;
     int upscale_scale = 1;
     int upscale_mode = STORM_UPSCALE_NONE;
     int cpu_overclock_pct = 100;
@@ -484,8 +488,11 @@ static int16_t RETRO_CALLCONV cb_input_state(unsigned port, unsigned device, uns
     StormNeogeoContext* ctx = tls_ctx;
     if (!ctx || port >= 4 || device != RETRO_DEVICE_JOYPAD) return 0;
     const uint32_t m = ctx->player_keys[port];
+    const bool test_on = (port == 0) && (((m & STORM_KEY_TEST) != 0) || ctx->mvs_test_pressed);
+    const bool svc_on = (port == 0) && (((m & STORM_KEY_SERVICE) != 0) || ctx->mvs_service_pressed);
     // Geolith, NeoCD, and mednafen_ngp all follow Neo Geo libretro mapping:
     // JOYPAD_B = A, JOYPAD_A = B, JOYPAD_Y = C, JOYPAD_X = D.
+    // Geolith maps JOYPAD_L3 -> Test switch and JOYPAD_R3 -> Service button.
     if (id == RETRO_DEVICE_ID_JOYPAD_MASK) {
         int16_t bits = 0;
         if (m & STORM_KEY_A)      bits |= (1 << RETRO_DEVICE_ID_JOYPAD_B);
@@ -499,6 +506,8 @@ static int16_t RETRO_CALLCONV cb_input_state(unsigned port, unsigned device, uns
         if (m & STORM_KEY_DOWN)   bits |= (1 << RETRO_DEVICE_ID_JOYPAD_DOWN);
         if (m & STORM_KEY_LEFT)   bits |= (1 << RETRO_DEVICE_ID_JOYPAD_LEFT);
         if (m & STORM_KEY_RIGHT)  bits |= (1 << RETRO_DEVICE_ID_JOYPAD_RIGHT);
+        if (test_on)              bits |= (1 << RETRO_DEVICE_ID_JOYPAD_L3);
+        if (svc_on)               bits |= (1 << RETRO_DEVICE_ID_JOYPAD_R3);
         return bits;
     }
     switch (id) {
@@ -514,6 +523,8 @@ static int16_t RETRO_CALLCONV cb_input_state(unsigned port, unsigned device, uns
         case RETRO_DEVICE_ID_JOYPAD_DOWN:   return (m & STORM_KEY_DOWN) ? 1 : 0;
         case RETRO_DEVICE_ID_JOYPAD_LEFT:   return (m & STORM_KEY_LEFT) ? 1 : 0;
         case RETRO_DEVICE_ID_JOYPAD_RIGHT:  return (m & STORM_KEY_RIGHT) ? 1 : 0;
+        case RETRO_DEVICE_ID_JOYPAD_L3:     return test_on ? 1 : 0;
+        case RETRO_DEVICE_ID_JOYPAD_R3:     return svc_on ? 1 : 0;
         default: return 0;
     }
 }
@@ -763,6 +774,28 @@ STORM_NEOGEO_API void storm_neogeo_set_keys(StormNeogeoContext* ctx, uint32_t ma
 }
 STORM_NEOGEO_API void storm_neogeo_set_player_keys(StormNeogeoContext* ctx, int port, uint32_t mask) {
     if (ctx && port >= 0 && port < 4) ctx->player_keys[port] = mask;
+}
+STORM_NEOGEO_API void storm_neogeo_set_mvs_service(StormNeogeoContext* ctx, int test_pressed, int service_pressed) {
+    if (!ctx) return;
+    std::lock_guard<std::recursive_mutex> lk(ctx->mutex);
+    ctx->mvs_test_pressed = (test_pressed != 0);
+    ctx->mvs_service_pressed = (service_pressed != 0);
+}
+STORM_NEOGEO_API int storm_neogeo_swap_disc(StormNeogeoContext* ctx, const char* disc_path) {
+    if (!ctx || !disc_path || !disc_path[0]) return -1;
+    std::error_code ec;
+    if (!std::filesystem::is_regular_file(disc_path, ec)) return -1;
+    std::lock_guard<std::recursive_mutex> lk(ctx->mutex);
+    if (!ctx->rom_loaded || ctx->api.kind != NG_CORE_NEOCD || !ctx->api.swap_disc) return -2;
+    tls_ctx = ctx;
+    const bool ok = ctx->api.swap_disc(disc_path);
+    tls_ctx = nullptr;
+    if (!ok) return -3;
+    std::string stem = std::filesystem::path(disc_path).stem().string();
+    std::strncpy(ctx->rom_info.title, stem.c_str(), sizeof(ctx->rom_info.title) - 1);
+    ctx->rom_info.title[sizeof(ctx->rom_info.title) - 1] = '\0';
+    ctx->rom_info.rom_size = static_cast<uint32_t>(std::filesystem::file_size(disc_path, ec));
+    return 0;
 }
 
 STORM_NEOGEO_API int storm_neogeo_run_frame(StormNeogeoContext* ctx) {

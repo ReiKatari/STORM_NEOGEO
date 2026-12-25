@@ -36,9 +36,11 @@ class Ecosystem20RulesAuditTest {
         assertTrue(libraCpp.contains("GL_TEXTURE_BASE_LEVEL"))
         assertTrue(libraCpp.contains("force_no_mipmaps = true"))
 
-        val skslCs = File(root, "windows/src/StormNeogeo.UI/Views/Emulation/RetroArchSkslShaderEngine.cs")
-            .readText(Charsets.UTF_8)
-        assertTrue(skslCs.contains("SearchOption.AllDirectories"))
+        val winShadersJs = File(root, "windows/ui/shaders.js").readText(Charsets.UTF_8)
+        assertTrue(winShadersJs.contains("FRAG_PROGRAMS") && winShadersJs.contains("createProgram"))
+        val winViewportJs = File(root, "windows/ui/viewport.js").readText(Charsets.UTF_8)
+        assertTrue(winViewportJs.contains("STORM_SHADERS") && winViewportJs.contains("webgl2"))
+        assertTrue(File(root, "windows/assets/shaders/shaders_catalog.json").isFile)
     }
 
     @Test
@@ -70,10 +72,12 @@ class Ecosystem20RulesAuditTest {
         )
         for (ic in icons) {
             assertTrue("Missing Android icon $ic", File(root, "app/src/main/res/drawable-nodpi/$ic").isFile)
-            assertTrue("Missing Windows icon $ic", File(root, "windows/src/StormNeogeo.UI/Assets/Icons/Dropdowns/$ic").isFile)
         }
         assertTrue("Missing ic_plat_neogeo_family.xml", File(root, "app/src/main/res/drawable/ic_plat_neogeo_family.xml").isFile)
-        assertTrue("Missing Windows ic_plat_neogeo_family.png", File(root, "windows/src/StormNeogeo.UI/Assets/Icons/Dropdowns/ic_plat_neogeo_family.png").isFile)
+        assertTrue("Missing Windows bezel manifest", File(root, "windows/assets/bezels/bezel_manifest.json").isFile)
+        assertTrue("Missing Windows skins3d manifest", File(root, "windows/assets/skins3d/skins3d_manifest.json").isFile)
+        assertTrue("Missing Windows TV card", File(root, "windows/assets/tv_card_indian_head.png").isFile)
+        assertTrue("Missing Windows guide", File(root, "windows/assets/guide/01_library.png").isFile)
     }
 
     @Test

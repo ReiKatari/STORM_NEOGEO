@@ -1276,14 +1276,14 @@
     <string name="action_turbo_r">Турбо R</string>
     <string name="overlay_show_turbo">Кнопки Турбо A/B</string>
     <string name="overlay_show_turbo_sub">Показывать отдельные экранные кнопки TA и TB для автоогня</string>
-    <string name="ctrl_bezel_fmt">Безел и боковые рамки %1$s</string>
+    <string name="ctrl_bezel_fmt">Безель и боковые рамки %1$s</string>
     <string name="bezel_picker_title">Безели и рамки систем</string>
     <string name="bezel_choose_btn">Выбрать</string>
     <string name="bezel_auto_adapt_hint">Автоподстройка под горизонтальный (боковые арты) и вертикальный (верхний и нижний декор) вид</string>
     <string name="bezel_import_png">Импорт PNG-безеля (RetroArch / Bezel Project)</string>
     <string name="bezel_import_png_sub">Автоматическая адаптация PNG, JPG и WebP под обе ориентации</string>
-    <string name="bezel_dimming_title">Яркость безела</string>
-    <string name="bezel_style_none">Без безела</string>
+    <string name="bezel_dimming_title">Яркость безеля</string>
+    <string name="bezel_style_none">Без безеля</string>
     <string name="bezel_style_none_desc">Чистые тёмные поля без рисунков</string>
     <string name="bezel_style_hardware_art">Арт консоли</string>
     <string name="bezel_style_hardware_art_desc">Боковые арты с консолью, геймпадом и логотипом в стиле RetroArch</string>
@@ -1297,7 +1297,7 @@
     <string name="bezel_style_museum_dark_desc">Шлифованный тёмный алюминий и тонкая кромка</string>
     <string name="bezel_style_retro_magazine">Ретро 90-х</string>
     <string name="bezel_style_retro_magazine_desc">Яркая геометрия 90-х в цветах приставки</string>
-    <string name="bezel_style_custom">Свой PNG-безел</string>
+    <string name="bezel_style_custom">Свой PNG-безель</string>
     <string name="bezel_style_custom_desc">Импортированная картинка RetroArch / Bezel Project</string>
     <string name="shader_name_dot_glsl">dot.glsl (Точечный LCD)</string>
     <string name="shader_desc_dot_glsl">Классический шейдер RetroArch dot.glsl с матрицей точек</string>

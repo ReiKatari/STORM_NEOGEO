@@ -13,6 +13,10 @@ import com.stormneogeo.emulator.ui.emulator.overlay.computeOverlayControlRects
 import com.stormneogeo.emulator.ui.emulator.skin.NeogeoSkinId
 import com.stormneogeo.emulator.ui.emulator.skin.computeGameViewportRect
 import com.stormneogeo.emulator.ui.library.resolveRomRegionBadge
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -134,26 +138,31 @@ class SkinsAndOverlayLayoutAuditTest {
         assertEquals(pmSkins.size, pmSkins.map { it.key }.distinct().size)
         assertTrue((gbSkins + gbcSkins + gbaSkins + pmSkins).map { it.key }.distinct().size >= 50)
 
-        // Verify Windows enums in NeogeoSettingsStore.cs have >= 10 non-None entries per platform
+        // Verify Windows Rust skins3d_manifest.json & bezel_manifest.json across all 7 Neo Geo platforms
         val repoRoot = resolveRepoRoot()
-        val storeCs = File(repoRoot, "windows/src/StormNeogeo.Core/Configuration/NeogeoSettingsStore.cs")
-            .readText(Charsets.UTF_8)
+        val skinsManifest = Json.parseToJsonElement(
+            File(repoRoot, "windows/assets/skins3d/skins3d_manifest.json").readText(Charsets.UTF_8),
+        ).jsonObject["skins"]!!.jsonArray
 
-        fun countEnumMembers(enumName: String): Int {
-            val start = storeCs.indexOf("public enum $enumName")
-            assertTrue("Missing enum $enumName", start >= 0)
-            val openBrace = storeCs.indexOf('{', start)
-            val closeBrace = storeCs.indexOf('}', openBrace)
-            val body = storeCs.substring(openBrace + 1, closeBrace)
-            return body.lines()
-                .map { it.trim() }
-                .count { line -> line.isNotEmpty() && !line.startsWith("//") && !line.startsWith("None") && line.contains('=') }
+        val winPlatforms = listOf("hyper_neogeo_64", "neogeo_aes", "neogeo_cd", "neogeo_mvs", "neogeo_x", "ngp", "ngpc")
+        var winTotalAssets = 0
+        for (plat in winPlatforms) {
+            val entries = skinsManifest.filter { it.jsonObject["platform"]?.jsonPrimitive?.content == plat }
+            assertTrue("Windows $plat skins3d_manifest must have >= 5 skins (found ${entries.size})", entries.size >= 5)
+            entries.forEach { el ->
+                val obj = el.jsonObject
+                val pFile = obj["portraitAssetFile"]?.jsonPrimitive?.content ?: ""
+                val lFile = obj["landscapeAssetFile"]?.jsonPrimitive?.content ?: ""
+                assertTrue("Missing portrait skin3d asset $pFile", File(repoRoot, "windows/assets/skins3d/$pFile").isFile)
+                assertTrue("Missing landscape skin3d asset $lFile", File(repoRoot, "windows/assets/skins3d/$lFile").isFile)
+                winTotalAssets += 2
+            }
         }
-
-        assertTrue("Windows GB skins >= 12", countEnumMembers("GbConsoleSkin") >= 12)
-        assertTrue("Windows GBC skins >= 12", countEnumMembers("GbcConsoleSkin") >= 12)
-        assertTrue("Windows GBA skins >= 16", countEnumMembers("GbaConsoleSkin") >= 16)
-        assertTrue("Windows Pokemon Mini skins >= 10", countEnumMembers("PokemonMiniConsoleSkin") >= 10)
+        assertTrue("Expected >= 70 Windows skin3d .webp assets (found $winTotalAssets)", winTotalAssets >= 70)
+        val bezelManifest = Json.parseToJsonElement(
+            File(repoRoot, "windows/assets/bezels/bezel_manifest.json").readText(Charsets.UTF_8),
+        ).jsonObject["bezels"]!!.jsonArray
+        assertTrue("Expected >= 35 Windows bezel entries (found ${bezelManifest.size})", bezelManifest.size >= 35)
     }
 
     @Test
@@ -277,18 +286,11 @@ class SkinsAndOverlayLayoutAuditTest {
         assertTrue("Credits must list Beetle NeoPop", creditsBlock.contains("\"Beetle NeoPop\""))
         assertFalse("Credits must NOT list STORM CORE", creditsBlock.contains("\"STORM CORE\""))
 
-        // 2. Windows SettingsView & BentoHardwareCard wire all 5 STORM COMPILER profiles
-        val winSettings = File(repoRoot, "windows/src/StormNeogeo.UI/Views/Settings/SettingsView.cs")
-            .readText(Charsets.UTF_8)
-        listOf(
-            "StormCompilerModeAuto",
-            "StormCompilerModeCompatibility",
-            "StormCompilerModeBalanced",
-            "StormCompilerModePerformance",
-            "StormCompilerModeUltra",
-        ).forEach { key ->
-            assertTrue("Windows SettingsView missing $key", winSettings.contains(key))
-        }
+        // 2. Windows Rust models & core_abi wire STORM COMPILER auto mode
+        val winModels = File(repoRoot, "windows/src/models.rs").readText(Charsets.UTF_8)
+        val winCoreAbi = File(repoRoot, "windows/src/core_abi.rs").readText(Charsets.UTF_8)
+        assertTrue("Windows models.rs missing STORM_COMPILER_AUTO", winModels.contains("STORM_COMPILER_AUTO") && winModels.contains("compiler_mode: 4"))
+        assertTrue("Windows core_abi.rs missing set_compiler_config", winCoreAbi.contains("set_compiler_config"))
 
         // 3. Region badge resolution across GB / SGB / GBC / GBA / Pokemon Mini
         val testRoms = listOf(

@@ -344,3 +344,25 @@ void retro_deinit(void)
         neocd = nullptr;
     }
 }
+
+extern "C" {
+#if defined(_WIN32)
+__declspec(dllexport)
+#else
+__attribute__((visibility("default")))
+#endif
+bool neocd_storm_swap_disc(const char* disc_path)
+{
+    if (!neocd || !disc_path || !disc_path[0])
+        return false;
+
+    if (!neocd->cdrom.loadCd(disc_path))
+        return false;
+
+    neocd->cdrom.seek(0);
+    if (neocd->usingHleBios)
+        HleBios::buildTrackTable();
+
+    return true;
+}
+}

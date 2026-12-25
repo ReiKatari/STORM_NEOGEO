@@ -57,8 +57,9 @@ class EcosystemRules25To27Test {
         )
         for (icon in requiredIcons) {
             assertTrue("Missing Android icon $icon", File(root, "app/src/main/res/drawable-nodpi/$icon").isFile)
-            assertTrue("Missing Windows icon $icon", File(root, "windows/src/StormNeogeo.UI/Assets/Icons/Dropdowns/$icon").isFile)
         }
+        assertTrue("Missing Windows TV card", File(root, "windows/assets/tv_card_indian_head.png").isFile)
+        assertTrue("Missing Windows guide", File(root, "windows/assets/guide/01_library.png").isFile)
 
         // Verify Android helper mappings & fallback
         assertEquals(R.drawable.ic_reg_all, sgwRegionIconRes("ALL"))
@@ -79,23 +80,19 @@ class EcosystemRules25To27Test {
         // Verify region normalization includes BR & KR
         assertEquals(listOf("BR", "KR"), SgwVersionMatcher.normalizeRegions(listOf("BRA", "KOR")))
 
-        // Verify Android & Windows SGW screens wire StormIconDropdown / CreateIconDropdown
+        // Verify Android & Windows SGW wiring
         val sgwKt = File(root, "app/src/main/java/com/stormneogeo/emulator/ui/sgw/StormGamesWorldScreen.kt").readText(Charsets.UTF_8)
         assertTrue(sgwKt.contains("ic_reg_bra"))
         assertTrue(sgwKt.contains("ic_reg_kor"))
         assertTrue(sgwKt.contains("ic_src_other_team"))
         assertTrue(sgwKt.contains("StormIconDropdown"))
 
-        val catCs = File(root, "windows/src/StormNeogeo.UI/Views/Sections/CatalogView.cs").readText(Charsets.UTF_8)
-        assertTrue(catCs.contains("CreateCatalogSourceCombo"))
-        assertTrue(catCs.contains("CreateCatalogRegionCombo"))
-        assertTrue(catCs.contains("GetRegionIconName"))
-        assertTrue(catCs.contains("GetSourceIconName"))
-
-        val bmpCs = File(root, "windows/src/StormNeogeo.UI/Common/BitmapHelper.cs").readText(Charsets.UTF_8)
-        assertTrue(bmpCs.contains("ic_reg_bra"))
-        assertTrue(bmpCs.contains("ic_reg_kor"))
-        assertTrue(bmpCs.contains("ic_src_other_team"))
+        val winSpec = File(root, "windows/src/spec.rs").readText(Charsets.UTF_8)
+        assertTrue(winSpec.contains("SGW_SLUG: &str = \"STORM_NEOGEO\""))
+        val winSgw = File(root, "windows/src/sgw.rs").readText(Charsets.UTF_8)
+        assertTrue(winSgw.contains("fetch_platforms") && winSgw.contains("fetch_games"))
+        val winAppJs = File(root, "windows/ui/app.js").readText(Charsets.UTF_8)
+        assertTrue(winAppJs.contains("sgwPlatform") && winAppJs.contains("sgwLang") && winAppJs.contains("renderSgwView"))
     }
 
     @Test
@@ -132,9 +129,10 @@ class EcosystemRules25To27Test {
         assertTrue(galleryKt.contains("selectedStableKey"))
         assertTrue(galleryKt.contains("val isRowSelected = entry.stableKey == selectedStableKey"))
 
-        val winSettingsCs = File(root, "windows/src/StormNeogeo.UI/Views/Settings/SettingsView.cs").readText(Charsets.UTF_8)
-        assertTrue(winSettingsCs.contains("selectedEntryId"))
-        assertTrue(winSettingsCs.contains("string.Equals(entry.Id, selectedEntryId, StringComparison.Ordinal)"))
+        val winShadersJs = File(root, "windows/ui/shaders.js").readText(Charsets.UTF_8)
+        assertTrue(winShadersJs.contains("FRAG_PROGRAMS") && winShadersJs.contains("sharp_bilinear"))
+        val winViewportJs = File(root, "windows/ui/viewport.js").readText(Charsets.UTF_8)
+        assertTrue(winViewportJs.contains("STORM_SHADERS") && winViewportJs.contains("setShader("))
     }
 
     @Test
@@ -201,11 +199,11 @@ class EcosystemRules25To27Test {
         assertTrue(emuKt.contains("bufferEmptied"))
         assertTrue(emuKt.contains("if (paused && rewindHeld.get())"))
 
-        val winSessionCs = File(root, "windows/src/StormNeogeo.Core/Engine/NeogeoEmulatorSession.cs").readText(Charsets.UTF_8)
-        assertTrue(winSessionCs.contains("if (rwRc != 0 || rwAvail <= 0)"))
+        val winCoreAbi = File(root, "windows/src/core_abi.rs").readText(Charsets.UTF_8)
+        assertTrue(winCoreAbi.contains("pub fn rewind_step(") && winCoreAbi.contains("pub fn set_fast_forward("))
+        assertTrue(winCoreAbi.contains("flush_rewind_audio"))
 
-        val winViewCs = File(root, "windows/src/StormNeogeo.UI/Views/Emulation/SingleScreenSessionView.cs").readText(Charsets.UTF_8)
-        assertTrue(winViewCs.contains("SpeedHotkeyGestureHandler"))
-        assertTrue(winViewCs.contains("ShowSpeedRadialOverlay"))
+        val winAppJs = File(root, "windows/ui/app.js").readText(Charsets.UTF_8)
+        assertTrue(winAppJs.contains("hk_rewind") && winAppJs.contains("hk_ff"))
     }
 }

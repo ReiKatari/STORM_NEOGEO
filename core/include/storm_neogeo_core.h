@@ -20,7 +20,7 @@ extern "C" {
   #define STORM_NEOGEO_API __attribute__((visibility("default")))
 #endif
 
-#define STORM_NEOGEO_VERSION_STRING "1.0.7"
+#define STORM_NEOGEO_VERSION_STRING "1.0.8"
 
 /* Key bitmask */
 enum {
@@ -35,8 +35,10 @@ enum {
     STORM_KEY_R      = 1u << 8,
     STORM_KEY_L      = 1u << 9,
     STORM_KEY_C      = 1u << 10,
-    STORM_KEY_POWER  = 1u << 11,
-    STORM_KEY_SHAKE  = 1u << 12,
+    STORM_KEY_POWER   = 1u << 11,
+    STORM_KEY_SHAKE   = 1u << 12,
+    STORM_KEY_TEST    = 1u << 13,
+    STORM_KEY_SERVICE = 1u << 14,
 };
 
 /* Platform identifiers */
@@ -318,6 +320,8 @@ STORM_NEOGEO_API void storm_neogeo_free_buffer(void* ptr);
 /* Execution */
 STORM_NEOGEO_API void storm_neogeo_set_keys(StormNeogeoContext* ctx, uint32_t mask);
 STORM_NEOGEO_API void storm_neogeo_set_player_keys(StormNeogeoContext* ctx, int port, uint32_t mask);
+STORM_NEOGEO_API void storm_neogeo_set_mvs_service(StormNeogeoContext* ctx, int test_pressed, int service_pressed);
+STORM_NEOGEO_API int  storm_neogeo_swap_disc(StormNeogeoContext* ctx, const char* disc_path);
 STORM_NEOGEO_API int storm_neogeo_run_frame(StormNeogeoContext* ctx);
 STORM_NEOGEO_API void storm_neogeo_set_fast_forward(StormNeogeoContext* ctx, float mult);
 

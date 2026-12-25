@@ -315,7 +315,7 @@ static unsigned geo_input_poll_stat_a(void) {
     }
 
     if (input_state_cb(0, RETRO_DEVICE_JOYPAD, 0, bindmap_stat_a[2].k))
-        c &= bindmap_stat_a[2].k;
+        c &= bindmap_stat_a[2].v;
 
     c |= coins34;
 

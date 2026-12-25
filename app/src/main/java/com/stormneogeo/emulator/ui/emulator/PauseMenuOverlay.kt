@@ -132,6 +132,7 @@ import com.stormneogeo.emulator.ui.common.StormChoiceOption
 import com.stormneogeo.emulator.ui.common.StormDsDialogScaffold
 import com.stormneogeo.emulator.ui.common.StormDsPreferenceCard
 import com.stormneogeo.emulator.ui.common.StormDsSwitch
+import com.stormneogeo.emulator.ui.common.StormHintTrigger
 import com.stormneogeo.emulator.ui.common.StormModalBackBarLandscapeReservedHeight
 import com.stormneogeo.emulator.ui.common.StormModalBackBarReservedHeight
 import com.stormneogeo.emulator.ui.common.StormSettingsChoiceDialog
@@ -201,6 +202,7 @@ private data class PauseTileItem(
     val extendedOnly: Boolean = false,
     val destructive: Boolean = false,
     val lockedInHardcore: Boolean = false,
+    val hintText: String? = null,
     val onClick: () -> Unit,
 )
 
@@ -321,7 +323,7 @@ fun PauseMenuOverlay(
     val rwBadge = if (raHardcoreActive) "HC" else if (rewindAvailableFrames > 0) "$rwSpeedStr \u2022 ${stringResource(R.string.unit_frames_short, rewindAvailableFrames)}" else rwSpeedStr
 
     val allTiles = listOf(
-        PauseTileItem("save_state", stringResource(R.string.pause_save_state), Icons.Filled.Download, "#$activeQuickSlot") {
+        PauseTileItem("save_state", stringResource(R.string.pause_save_state), Icons.Filled.Download, "#$activeQuickSlot", hintText = stringResource(R.string.hint_pause_save_state)) {
             onQuickSave(activeQuickSlot); onResume()
         },
         PauseTileItem(
@@ -330,14 +332,14 @@ fun PauseMenuOverlay(
             icon = Icons.Filled.Upload,
             badge = if (raHardcoreActive) "HC" else "#$activeQuickSlot",
             lockedInHardcore = raHardcoreActive,
-        ) {
+         hintText = stringResource(R.string.hint_pause_load_state),) {
             if (raHardcoreActive) {
                 onHardcoreBlocked(context.getString(R.string.ra_hardcore_blocked_load_state))
             } else {
                 onQuickLoad(activeQuickSlot); onResume()
             }
         },
-        PauseTileItem("fast_forward", stringResource(R.string.pause_fast_forward), Icons.Filled.FastForward, ffBadge) {
+        PauseTileItem("fast_forward", stringResource(R.string.pause_fast_forward), Icons.Filled.FastForward, ffBadge, hintText = stringResource(R.string.hint_pause_fast_forward)) {
             onToggleFastForward()
         },
         PauseTileItem(
@@ -346,32 +348,32 @@ fun PauseMenuOverlay(
             icon = Icons.Filled.History,
             badge = rwBadge,
             lockedInHardcore = raHardcoreActive,
-        ) {
+         hintText = stringResource(R.string.hint_pause_rewind),) {
             if (raHardcoreActive) {
                 onHardcoreBlocked(context.getString(R.string.ra_hardcore_blocked_rewind))
             } else {
                 onRewindStep()
             }
         },
-        PauseTileItem("multiplayer", stringResource(R.string.pause_multiplayer), Icons.Filled.Cable, linkBadge) {
+        PauseTileItem("multiplayer", stringResource(R.string.pause_multiplayer), Icons.Filled.Cable, linkBadge, hintText = stringResource(R.string.hint_pause_multiplayer)) {
             onOpenMultiplayer()
         },
-        PauseTileItem("screenshot", stringResource(R.string.pause_screenshot), Icons.Filled.CameraAlt) {
+        PauseTileItem("screenshot", stringResource(R.string.pause_screenshot), Icons.Filled.CameraAlt, hintText = stringResource(R.string.hint_pause_screenshot)) {
             onTakeScreenshot(); onResume()
         },
-        PauseTileItem("skins", stringResource(R.string.skin_bezel_unified_title), Icons.Filled.Devices, system.label) {
+        PauseTileItem("skins", stringResource(R.string.skin_bezel_unified_title), Icons.Filled.Devices, system.label, hintText = stringResource(R.string.hint_pause_skins)) {
             onOpenSkinPicker()
         },
-        PauseTileItem("overlay", stringResource(R.string.pause_overlay), Icons.Filled.Gamepad) {
+        PauseTileItem("overlay", stringResource(R.string.pause_overlay), Icons.Filled.Gamepad, hintText = stringResource(R.string.hint_pause_overlay)) {
             onOpenOverlayPicker()
         },
-        PauseTileItem("screen", stringResource(R.string.pause_screen), Icons.Filled.AspectRatio) {
+        PauseTileItem("screen", stringResource(R.string.pause_screen), Icons.Filled.AspectRatio, hintText = stringResource(R.string.hint_pause_screen)) {
             onOpenLayoutEditor()
         },
-        PauseTileItem("video", stringResource(R.string.pause_video), Icons.Filled.Palette, "${cfg.resolutionScale}x", extendedOnly = true) {
+        PauseTileItem("video", stringResource(R.string.pause_video), Icons.Filled.Palette, "${cfg.resolutionScale}x", extendedOnly = true, hintText = stringResource(R.string.hint_pause_video)) {
             subDialog = PauseSubDialog.VIDEO
         },
-        PauseTileItem("audio", stringResource(R.string.pause_audio), Icons.Filled.GraphicEq, extendedOnly = true) {
+        PauseTileItem("audio", stringResource(R.string.pause_audio), Icons.Filled.GraphicEq, extendedOnly = true, hintText = stringResource(R.string.hint_pause_audio)) {
             subDialog = PauseSubDialog.AUDIO_MIXER
         },
         PauseTileItem(
@@ -380,7 +382,7 @@ fun PauseMenuOverlay(
             icon = Icons.Filled.Tune,
             badge = if (raHardcoreActive) "HC" else null,
             lockedInHardcore = raHardcoreActive,
-        ) {
+         hintText = stringResource(R.string.hint_pause_cheats),) {
             if (raHardcoreActive) {
                 onHardcoreBlocked(context.getString(R.string.ra_hardcore_blocked_cheats))
             } else {
@@ -394,26 +396,26 @@ fun PauseMenuOverlay(
             badge = if (raHardcoreActive) "HC" else null,
             extendedOnly = true,
             lockedInHardcore = raHardcoreActive,
-        ) {
+         hintText = stringResource(R.string.hint_pause_ram_finder),) {
             if (raHardcoreActive) {
                 onHardcoreBlocked(context.getString(R.string.ra_hardcore_blocked_ram_finder))
             } else {
                 onOpenRamFinder()
             }
         },
-PauseTileItem("sensors", stringResource(R.string.pause_sensors), Icons.Filled.Sensors, extendedOnly = true) {
+PauseTileItem("sensors", stringResource(R.string.pause_sensors), Icons.Filled.Sensors, extendedOnly = true, hintText = stringResource(R.string.hint_pause_sensors)) {
             subDialog = PauseSubDialog.SENSORS
         },
-        PauseTileItem("achievements", stringResource(R.string.pause_achievements), Icons.Filled.EmojiEvents, raBadge) {
+        PauseTileItem("achievements", stringResource(R.string.pause_achievements), Icons.Filled.EmojiEvents, raBadge, hintText = stringResource(R.string.hint_pause_achievements)) {
             subDialog = PauseSubDialog.ACHIEVEMENTS
         },
-        PauseTileItem("settings", stringResource(R.string.settings), Icons.Filled.Settings) {
+        PauseTileItem("settings", stringResource(R.string.settings), Icons.Filled.Settings, hintText = stringResource(R.string.hint_pause_settings)) {
             onOpenSettings()
         },
-        PauseTileItem("reset", stringResource(R.string.pause_reset), Icons.Filled.RestartAlt, destructive = true) {
+        PauseTileItem("reset", stringResource(R.string.pause_reset), Icons.Filled.RestartAlt, destructive = true, hintText = stringResource(R.string.hint_pause_reset)) {
             confirmAction = ConfirmAction.RESET
         },
-        PauseTileItem("exit", stringResource(R.string.pause_exit), Icons.AutoMirrored.Filled.Logout, destructive = true) {
+        PauseTileItem("exit", stringResource(R.string.pause_exit), Icons.AutoMirrored.Filled.Logout, destructive = true, hintText = stringResource(R.string.hint_pause_exit)) {
             confirmAction = ConfirmAction.EXIT
         },
     )
@@ -706,6 +708,12 @@ PauseTileItem("sensors", stringResource(R.string.pause_sensors), Icons.Filled.Se
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.weight(1f, fill = false)) {
                                     Icon(Icons.Filled.DashboardCustomize, contentDescription = null, tint = if (isExtended) colors.green else colors.text2, modifier = Modifier.size(15.dp))
                                     Text(stringResource(R.string.pause_extended_menu), color = colors.text, fontFamily = SpaceGrotesk, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    StormHintTrigger(
+                                        title = stringResource(R.string.pause_extended_menu),
+                                        message = stringResource(R.string.general_extended_pause_sub),
+                                        iconSize = 14.dp,
+                                        modifier = Modifier.size(22.dp),
+                                    )
                                 }
                                 Switch(
                                     checked = isExtended,
@@ -726,6 +734,12 @@ PauseTileItem("sensors", stringResource(R.string.pause_sensors), Icons.Filled.Se
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                                     Icon(Icons.Filled.Tune, contentDescription = null, tint = colors.green, modifier = Modifier.size(15.dp))
                                     Text(stringResource(R.string.pause_customize), color = colors.text, fontFamily = SpaceGrotesk, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
+                                    StormHintTrigger(
+                                        title = stringResource(R.string.pause_customize),
+                                        message = stringResource(R.string.hint_pause_customize_btn),
+                                        iconSize = 14.dp,
+                                        modifier = Modifier.size(22.dp),
+                                    )
                                 }
                             }
                         }
@@ -1059,6 +1073,12 @@ PauseTileItem("sensors", stringResource(R.string.pause_sensors), Icons.Filled.Se
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
+                        StormHintTrigger(
+                            title = stringResource(R.string.pause_extended_menu),
+                            message = stringResource(R.string.general_extended_pause_sub),
+                            iconSize = 14.dp,
+                            modifier = Modifier.size(22.dp),
+                        )
                     }
                     Switch(
                         checked = isExtended,
@@ -1288,6 +1308,16 @@ private fun PauseTileCard(
                 textAlign = TextAlign.Center,
             )
         }
+        if (!tile.hintText.isNullOrBlank()) {
+            StormHintTrigger(
+                title = tile.label,
+                message = tile.hintText,
+                iconSize = 13.dp,
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .size(22.dp),
+            )
+        }
         if (!tile.badge.isNullOrBlank()) {
             val badgeBg = if (tile.lockedInHardcore) Color(0x33FACC15) else colors.greenDim
             val badgeFg = if (tile.lockedInHardcore) Color(0xFFFACC15) else colors.green
@@ -1355,6 +1385,14 @@ private fun PauseCustomizerDialog(
                         Icon(tile.icon, contentDescription = null, tint = if (tile.destructive) colors.red else colors.green, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(tile.label, color = colors.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        if (!tile.hintText.isNullOrBlank()) {
+                            StormHintTrigger(
+                                title = tile.label,
+                                message = tile.hintText,
+                                iconSize = 14.dp,
+                                modifier = Modifier.size(24.dp),
+                            )
+                        }
                         Icon(
                             imageVector = Icons.Filled.KeyboardArrowUp,
                             contentDescription = null,
@@ -1891,7 +1929,10 @@ val fsrQualities = listOf(
                     onClick = { showBezelPicker = true },
                 )
 
-                Text(stringResource(R.string.vid_scale), color = colors.text, fontFamily = WatermelonMono, fontSize = 11.5.sp)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(stringResource(R.string.vid_scale), color = colors.text, fontFamily = WatermelonMono, fontSize = 11.5.sp)
+                    StormHintTrigger(title = stringResource(R.string.vid_scale), message = stringResource(R.string.hint_pause_res_scale), iconSize = 14.dp, modifier = Modifier.size(22.dp))
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                     listOf(1, 2, 3, 4).forEach { sc ->
                         val sel = cfg.resolutionScale == sc
@@ -1916,7 +1957,10 @@ val fsrQualities = listOf(
                     }
                 }
 
-                Text(stringResource(R.string.vid_upscaler), color = colors.text, fontFamily = WatermelonMono, fontSize = 11.5.sp)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(stringResource(R.string.vid_upscaler), color = colors.text, fontFamily = WatermelonMono, fontSize = 11.5.sp)
+                    StormHintTrigger(title = stringResource(R.string.vid_upscaler), message = stringResource(R.string.hint_pause_upscaler), iconSize = 14.dp, modifier = Modifier.size(22.dp))
+                }
                 upscaleModes.chunked(2).forEach { pair ->
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                         pair.forEach { (id, titleRes) ->
@@ -1948,8 +1992,11 @@ val fsrQualities = listOf(
                 }
                 val previewPalIndex = dmgPalSlider.roundToInt().coerceIn(0, paletteCount - 1)
                 val palName = NativeCore.nativeGetDmgPaletteName(previewPalIndex) ?: "DMG Olive"
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(stringResource(R.string.pause_dmg_palette_fmt, previewPalIndex + 1, paletteCount), color = colors.text, fontSize = 12.sp)
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                        Text(stringResource(R.string.pause_dmg_palette_fmt, previewPalIndex + 1, paletteCount), color = colors.text, fontSize = 12.sp)
+                        StormHintTrigger(title = stringResource(R.string.vid_dmg_palette_title), message = stringResource(R.string.hint_pause_palette), iconSize = 14.dp, modifier = Modifier.size(22.dp))
+                    }
                     Text(palName, color = colors.green, fontFamily = WatermelonMono, fontSize = 11.sp)
                 }
                 Slider(
@@ -1968,8 +2015,11 @@ val fsrQualities = listOf(
                 var lcdGhostSlider by remember(cfg.lcdGhosting) {
                     mutableFloatStateOf(cfg.lcdGhosting.toFloat())
                 }
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(stringResource(R.string.pause_lcd_ghosting), color = colors.text, fontSize = 12.sp)
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                        Text(stringResource(R.string.pause_lcd_ghosting), color = colors.text, fontSize = 12.sp)
+                        StormHintTrigger(title = stringResource(R.string.pause_lcd_ghosting), message = stringResource(R.string.hint_setting_lcd_ghosting), iconSize = 14.dp, modifier = Modifier.size(22.dp))
+                    }
                     Text("${lcdGhostSlider.roundToInt().coerceIn(0, 100)}%", color = colors.green, fontFamily = WatermelonMono, fontSize = 11.sp)
                 }
                 Slider(
@@ -1987,6 +2037,8 @@ val fsrQualities = listOf(
 
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.pause_sgb_borders), color = colors.text, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                    StormHintTrigger(title = stringResource(R.string.pause_sgb_borders), message = stringResource(R.string.hint_pause_sgb_borders), iconSize = 14.dp, modifier = Modifier.size(24.dp))
+                    Spacer(Modifier.width(4.dp))
                     WatermelonSwitch(
                         checked = cfg.sgbBorders,
                         onCheckedChange = { c ->
@@ -2004,7 +2056,10 @@ val fsrQualities = listOf(
                         overlayProf.retroArchShaderPath.substringAfterLast('/').substringAfterLast('\\')
                     }
                 }
-                Text(stringResource(R.string.vid_shader_preset), color = colors.text, fontFamily = WatermelonMono, fontSize = 11.5.sp)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(stringResource(R.string.vid_shader_preset), color = colors.text, fontFamily = WatermelonMono, fontSize = 11.5.sp)
+                    StormHintTrigger(title = stringResource(R.string.vid_shader_preset), message = stringResource(R.string.hint_pause_shader_preset), iconSize = 14.dp, modifier = Modifier.size(22.dp))
+                }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
@@ -2041,7 +2096,10 @@ val fsrQualities = listOf(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Text(stringResource(R.string.vid_builtin_filter), color = colors.text, fontFamily = WatermelonMono, fontSize = 11.5.sp)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(stringResource(R.string.vid_builtin_filter), color = colors.text, fontFamily = WatermelonMono, fontSize = 11.5.sp)
+                        StormHintTrigger(title = stringResource(R.string.vid_builtin_filter), message = stringResource(R.string.hint_pause_builtin_filter), iconSize = 14.dp, modifier = Modifier.size(22.dp))
+                    }
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
@@ -2137,8 +2195,11 @@ val fsrQualities = listOf(
                     mutableFloatStateOf(cfg.fsrSharpness.toFloat())
                 }
                 Column(modifier = Modifier.fillMaxWidth().alpha(if (interlock.fsrParamsLocked) 0.48f else 1f)) {
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(stringResource(R.string.vid_fsr_sharpness), color = colors.text, fontSize = 12.sp)
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                            Text(stringResource(R.string.vid_fsr_sharpness), color = colors.text, fontSize = 12.sp)
+                            StormHintTrigger(title = stringResource(R.string.vid_fsr_sharpness), message = stringResource(R.string.hint_setting_fsr_sharpness), iconSize = 14.dp, modifier = Modifier.size(22.dp))
+                        }
                         Text("${fsrSharpnessSlider.roundToInt().coerceIn(0, 100)}%", color = colors.green, fontFamily = WatermelonMono, fontSize = 11.sp)
                     }
                     Slider(
@@ -2178,6 +2239,8 @@ val fsrQualities = listOf(
                             fontSize = 10.5.sp,
                         )
                     }
+                    StormHintTrigger(title = stringResource(R.string.vid_frame_gen_title), message = stringResource(R.string.hint_pause_frame_gen), iconSize = 14.dp, modifier = Modifier.size(24.dp))
+                    Spacer(Modifier.width(4.dp))
                     StormDsSwitch(
                         checked = cfg.frameGenerationEnabled && frameGenEnabled,
                         enabled = frameGenEnabled,
@@ -2351,6 +2414,8 @@ private fun AudioMixerDialog(
         ) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.aud_enable), color = colors.text, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                StormHintTrigger(title = stringResource(R.string.aud_enable), message = stringResource(R.string.hint_setting_aud_enable), iconSize = 14.dp, modifier = Modifier.size(24.dp))
+                Spacer(Modifier.width(4.dp))
                 StormDsSwitch(
                     checked = !cfg.audioMuted,
                     onCheckedChange = { enabled ->
@@ -2364,8 +2429,11 @@ private fun AudioMixerDialog(
             var masterVolSlider by remember(cfg.masterVolume) {
                 mutableFloatStateOf(cfg.masterVolume)
             }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(stringResource(R.string.aud_master), color = colors.text, fontSize = 12.5.sp)
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.aud_master), color = colors.text, fontSize = 12.5.sp)
+                    StormHintTrigger(title = stringResource(R.string.aud_master), message = stringResource(R.string.hint_setting_aud_master), iconSize = 14.dp, modifier = Modifier.size(22.dp))
+                }
                 Text("${(masterVolSlider * 100).roundToInt()}%", color = colors.green, fontFamily = WatermelonMono, fontSize = 11.sp)
             }
             Slider(
@@ -2382,8 +2450,11 @@ private fun AudioMixerDialog(
             chNameResIds.forEachIndexed { idx, nameRes ->
                 val vol = cfg.channelVolumes.getOrElse(idx) { 1f }
                 var chVolSlider by remember(vol) { mutableFloatStateOf(vol) }
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(stringResource(nameRes), color = colors.text2, fontSize = 12.sp)
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                        Text(stringResource(nameRes), color = colors.text2, fontSize = 12.sp)
+                        StormHintTrigger(title = stringResource(nameRes), message = stringResource(R.string.hint_pause_audio_channel), iconSize = 14.dp, modifier = Modifier.size(22.dp))
+                    }
                     Text("${(chVolSlider * 100).roundToInt()}%", color = colors.green, fontFamily = WatermelonMono, fontSize = 11.sp)
                 }
                 Slider(
@@ -2504,6 +2575,8 @@ private fun CheatsDialog(
                         Text(item.name, color = colors.text, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                         Text(item.code, color = colors.text2, fontFamily = WatermelonMono, fontSize = 10.5.sp)
                     }
+                    StormHintTrigger(title = item.name, message = stringResource(R.string.hint_pause_cheat_toggle), iconSize = 14.dp, modifier = Modifier.size(24.dp))
+                    Spacer(Modifier.width(4.dp))
                     StormDsSwitch(checked = item.enabled, onCheckedChange = { c ->
                         val next = cheats.map { if (it.id == item.id) it.copy(enabled = c) else it }
                         cheats = next; NeogeoPrefs.saveCheatsForRom(key, next); onCheatsUpdated(next)
@@ -2538,6 +2611,8 @@ private fun SensorsDialog(
         Column(modifier = Modifier.weight(1f, fill = false).padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.sensor_rumble), color = colors.text, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                StormHintTrigger(title = stringResource(R.string.sensor_rumble), message = stringResource(R.string.hint_pause_rumble), iconSize = 14.dp, modifier = Modifier.size(24.dp))
+                Spacer(Modifier.width(4.dp))
                 StormDsSwitch(checked = cfg.rumbleEnabled, onCheckedChange = { c -> NeogeoPrefs.updateCoreConfig { it.copy(rumbleEnabled = c) } })
             }
         }

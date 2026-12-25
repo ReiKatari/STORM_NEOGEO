@@ -72,9 +72,8 @@ class EcosystemRules21To24Test {
             .readText(Charsets.UTF_8)
         assertFalse("Pause menu must not expose 1P/2P virtual touch port toggle", pauseKt.contains("setActiveVirtualPort"))
 
-        val winPauseCs = File(root, "windows/src/StormNeogeo.UI/Views/Emulation/EmulationPauseOverlay.cs")
-            .readText(Charsets.UTF_8)
-        assertFalse("Windows Pause overlay must not expose ActivePort toggle", winPauseCs.contains("SetActiveVirtualPort"))
+        val winAppJs = File(root, "windows/ui/app.js").readText(Charsets.UTF_8)
+        assertFalse("Windows app.js pause overlay must not expose SetActiveVirtualPort toggle", winAppJs.contains("SetActiveVirtualPort"))
 
         val emuKt = File(root, "app/src/main/java/com/stormneogeo/emulator/ui/emulator/EmulatorActivity.kt")
             .readText(Charsets.UTF_8)
@@ -87,15 +86,10 @@ class EcosystemRules21To24Test {
         assertTrue(coreCpp.contains("ctx->netplay.poll_remote_input"))
         assertTrue(coreCpp.contains("storm_neogeo_netplay_pop_outbound_packet"))
 
-        val winSessionCs = File(root, "windows/src/StormNeogeo.Core/Engine/NeogeoEmulatorSession.cs")
-            .readText(Charsets.UTF_8)
-        assertTrue(winSessionCs.contains("StickDeadzone"))
-        assertFalse(winSessionCs.contains("_activeVirtualPort == 2 ? virtualMask"))
-
-        val winSettingsCs = File(root, "windows/src/StormNeogeo.UI/Views/Settings/SettingsView.cs")
-            .readText(Charsets.UTF_8)
-        assertTrue(winSettingsCs.contains("Player2KeyBindings"))
-        assertTrue(winSettingsCs.contains("GamepadDeadzonePercent"))
+        val winInputRs = File(root, "windows/src/input.rs").readText(Charsets.UTF_8)
+        assertTrue(winInputRs.contains("struct XInputGamepad") && winInputRs.contains("thumb_lx") && winInputRs.contains("thumb_rx"))
+        assertTrue(winAppJs.contains("renderNetplayView") && winAppJs.contains("renderSettingsTab"))
+        assertTrue(winAppJs.contains("\"controls\"") && winAppJs.contains("\"hotkeys\""))
     }
 
     @Test
@@ -111,16 +105,13 @@ class EcosystemRules21To24Test {
         assertTrue(emuKt.contains("isPhysicalGamepadDevice"))
         assertTrue(emuKt.contains("refreshConnectedGamepadState"))
 
-        val winStoreCs = File(root, "windows/src/StormNeogeo.Core/Configuration/NeogeoSettingsStore.cs")
-            .readText(Charsets.UTF_8)
-        assertTrue(winStoreCs.contains("public bool HideTouchOnGamepad { get; set; } = true;"))
+        val winModelsRs = File(root, "windows/src/models.rs").readText(Charsets.UTF_8)
+        assertTrue(winModelsRs.contains("overlay_visible: false"))
 
-        val winSessionViewCs = File(root, "windows/src/StormNeogeo.UI/Views/Emulation/SingleScreenSessionView.cs")
-            .readText(Charsets.UTF_8)
-        assertTrue(winSessionViewCs.contains("IsAnyControllerConnected()"))
+        val winInputRs = File(root, "windows/src/input.rs").readText(Charsets.UTF_8)
+        assertTrue(winInputRs.contains("load_xinput"))
 
-        val winOverlayCs = File(root, "windows/src/StormNeogeo.UI/Views/Emulation/NeogeoOverlayRenderer.cs")
-            .readText(Charsets.UTF_8)
-        assertTrue(winOverlayCs.contains("profile.ShowControlsDeck && !hideControlsDeck"))
+        val winViewportJs = File(root, "windows/ui/viewport.js").readText(Charsets.UTF_8)
+        assertTrue(winViewportJs.contains("renderPad("))
     }
 }

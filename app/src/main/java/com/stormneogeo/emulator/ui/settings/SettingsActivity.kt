@@ -1056,6 +1056,7 @@ private fun SettingsScreen(
                     } else {
                         StormDsSeekBarPreferenceCard(
                             title = stringResource(R.string.sys_overclock),
+                        hintText = stringResource(R.string.hint_setting_overclock),
                             valueText = "${cfg.cpuOverclockPct}%",
                             value = cfg.cpuOverclockPct.toFloat(),
                             valueRange = 50f..400f,
@@ -1070,16 +1071,19 @@ private fun SettingsScreen(
 
                     StormDsPreferenceCard(
                         title = stringResource(R.string.sys_frame_skip),
+                        hintText = stringResource(R.string.hint_setting_frame_skip),
                         summary = if (cfg.frameSkip == 0) stringResource(R.string.off_label) else "${cfg.frameSkip}",
                         onClick = { activeChoiceDialog = SettingsChoiceKind.FRAME_SKIP },
                     )
                     StormDsPreferenceCard(
                         title = stringResource(R.string.sys_run_ahead),
+                        hintText = stringResource(R.string.hint_setting_run_ahead),
                         summary = if (cfg.runAheadFrames == 0) stringResource(R.string.off_label) else stringResource(R.string.unit_frames_short, cfg.runAheadFrames),
                         onClick = { activeChoiceDialog = SettingsChoiceKind.RUN_AHEAD },
                     )
                     StormDsSwitchPreferenceCard(
                         title = stringResource(R.string.sys_rewind),
+                        hintText = stringResource(R.string.hint_setting_rewind),
                         checked = cfg.rewindEnabled,
                         onCheckedChange = { c -> NeogeoPrefs.updateCoreConfig { it.copy(rewindEnabled = c) } },
                     )
@@ -1087,6 +1091,7 @@ private fun SettingsScreen(
                     StormDsPreferenceCategory(stringResource(R.string.sys_cat_bios))
                     StormDsSwitchPreferenceCard(
                         title = stringResource(R.string.sys_skip_bios),
+                        hintText = stringResource(R.string.hint_setting_skip_bios),
                         checked = cfg.skipBiosIntro,
                         onCheckedChange = { c -> NeogeoPrefs.updateCoreConfig { it.copy(skipBiosIntro = c) } },
                     )
@@ -1354,6 +1359,7 @@ private fun SettingsScreen(
 
                     StormDsSeekBarPreferenceCard(
                         title = stringResource(R.string.vid_fsr_sharpness),
+                        hintText = stringResource(R.string.hint_setting_fsr_sharpness),
                         valueText = "${cfg.fsrSharpness.coerceIn(0, 100)}%",
                         value = cfg.fsrSharpness.toFloat(),
                         valueRange = 0f..100f,
@@ -1402,6 +1408,7 @@ private fun SettingsScreen(
                     if (cfg.depth3dMode != 0) {
                         StormDsPreferenceCard(
                             title = stringResource(R.string.vid_depth3d_strength_title),
+                            hintText = stringResource(R.string.hint_setting_depth3d_strength),
                             summary = "${cfg.depth3dStrength}%",
                             onClick = { activeChoiceDialog = SettingsChoiceKind.DEPTH3D_STRENGTH },
                         )
@@ -1439,6 +1446,7 @@ private fun SettingsScreen(
 
                     StormDsSeekBarPreferenceCard(
                         title = stringResource(R.string.pause_lcd_ghosting),
+                        hintText = stringResource(R.string.hint_setting_lcd_ghosting),
                         valueText = "${cfg.lcdGhosting.coerceIn(0, 100)}%",
                         value = cfg.lcdGhosting.toFloat(),
                         valueRange = 0f..100f,
@@ -1497,16 +1505,19 @@ private fun SettingsScreen(
                     StormDsPreferenceCategory(stringResource(R.string.aud_cat_output))
                     StormDsSwitchPreferenceCard(
                         title = stringResource(R.string.aud_enable),
+                        hintText = stringResource(R.string.hint_setting_aud_enable),
                         checked = !cfg.audioMuted,
                         onCheckedChange = { enabled -> NeogeoPrefs.updateCoreConfig { it.copy(audioMuted = !enabled) } },
                     )
                     StormDsSwitchPreferenceCard(
                         title = stringResource(R.string.aud_mute_ff),
+                        hintText = stringResource(R.string.hint_setting_aud_mute_ff),
                         checked = cfg.muteAudioOnFastForward,
                         onCheckedChange = { m -> NeogeoPrefs.updateCoreConfig { it.copy(muteAudioOnFastForward = m) } },
                     )
                     StormDsSeekBarPreferenceCard(
                         title = stringResource(R.string.aud_master),
+                        hintText = stringResource(R.string.hint_setting_aud_master),
                         valueText = "${(cfg.masterVolume * 100).roundToInt()}%",
                         value = cfg.masterVolume * 100f,
                         valueRange = 0f..150f,
@@ -1570,6 +1581,7 @@ private fun SettingsScreen(
                     )
                     StormDsSwitchPreferenceCard(
                         title = stringResource(R.string.aud_drc),
+                        hintText = stringResource(R.string.hint_setting_aud_drc),
                         checked = cfg.dynamicRateControl,
                         onCheckedChange = { c -> NeogeoPrefs.updateCoreConfig { it.copy(dynamicRateControl = c) } },
                     )
@@ -1688,6 +1700,7 @@ private fun SettingsScreen(
                     )
                     StormDsPreferenceCard(
                         title = stringResource(R.string.sys_rewind_speed),
+                        hintText = stringResource(R.string.hint_setting_rewind_speed),
                         summary = com.stormneogeo.emulator.ui.common.formatRewindSpeedLabel(cfg.rewindSpeedMultiplier),
                         enabled = cfg.rewindEnabled,
                         onClick = { activeChoiceDialog = SettingsChoiceKind.REWIND_SPEED },
@@ -1861,21 +1874,25 @@ private fun SettingsScreen(
                     StormDsPreferenceCategory(stringResource(R.string.sec_badges))
                     StormDsSwitchPreferenceCard(
                         title = stringResource(R.string.toggle_platform_badge),
+                        hintText = stringResource(R.string.hint_setting_badge_platform),
                         checked = cfg.showPlatformBadge,
                         onCheckedChange = { c -> NeogeoPrefs.updateCoreConfig { it.copy(showPlatformBadge = c) } },
                     )
                     StormDsSwitchPreferenceCard(
                         title = stringResource(R.string.toggle_region_badge),
+                        hintText = stringResource(R.string.hint_setting_badge_region),
                         checked = cfg.showRegionBadge,
                         onCheckedChange = { c -> NeogeoPrefs.updateCoreConfig { it.copy(showRegionBadge = c) } },
                     )
                     StormDsSwitchPreferenceCard(
                         title = stringResource(R.string.toggle_hw_badges),
+                        hintText = stringResource(R.string.hint_setting_badge_hw),
                         checked = cfg.showHardwareBadges,
                         onCheckedChange = { c -> NeogeoPrefs.updateCoreConfig { it.copy(showHardwareBadges = c) } },
                     )
                     StormDsSwitchPreferenceCard(
                         title = stringResource(R.string.toggle_ra_badge),
+                        hintText = stringResource(R.string.hint_setting_badge_ra),
                         checked = cfg.showRaBadge,
                         onCheckedChange = { c -> NeogeoPrefs.updateCoreConfig { it.copy(showRaBadge = c) } },
                     )
@@ -1966,6 +1983,7 @@ private fun SettingsScreen(
                     if (cfg.showFpsCounter) {
                         StormDsPreferenceCard(
                             title = stringResource(R.string.fps_position_title),
+                            hintText = stringResource(R.string.hint_setting_fps_position),
                             summary = stringResource(fpsPositionResList[cfg.fpsCounterPosition.coerceIn(0, 3)]),
                             onClick = { activeChoiceDialog = SettingsChoiceKind.FPS_POSITION },
                         )
@@ -1999,6 +2017,7 @@ private fun SettingsScreen(
                     )
                     StormDsPreferenceCard(
                         title = stringResource(R.string.about_version_title),
+                        hintText = stringResource(R.string.hint_setting_about_version),
                         summary = "$cleanAppVer (${BuildConfig.VERSION_CODE}) | Core $cleanCoreVer",
                     )
                     val vkVerVal = gfxTelemetry.vulkanDeviceApi.ifBlank { gfxTelemetry.vulkanInstanceApi }.ifBlank { "1.0" }
@@ -2010,6 +2029,7 @@ private fun SettingsScreen(
                     val glesApiDiag = stringResource(R.string.vid_min_gles_fmt, gfxTelemetry.glesVersion)
                     StormDsPreferenceCard(
                         title = stringResource(R.string.about_device_info_title),
+                        hintText = stringResource(R.string.hint_setting_about_device),
                         summary = "Android ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT}) | ${NeogeoPrefs.detectedPrimaryAbi} | ${NeogeoPrefs.detectedTotalRamMb} MB | $glesApiDiag | $vkApiDiag",
                     )
                     StormDsPreferenceCard(
