@@ -1,10 +1,10 @@
 {
   "schema": "storm.emu.qa/1",
   "emulator": "STORM NEOGEO",
-  "version": "1.0.8",
-  "version_code": 10008,
-  "previous_version": "1.0.7",
-  "rules_version_audited": 332,
+  "version": "1.0.9",
+  "version_code": 10009,
+  "previous_version": "1.0.8",
+  "rules_version_audited": 333,
   "platforms_verified": [
     {
       "platform": "ngpc",
@@ -19,10 +19,10 @@
       "device": "SM-S938B"
     }
   ],
-  "artifact_path": "F:\\STORM NEOGEO\\Files\\STORM_NEOGEO_1.0.8.apk",
-  "notes": "Initial EQ8 316-rule release (Geolith, NeoCD, Beetle NeoPop, Hyper Neo Geo 64 stub; Block 24 E309-E316).",
+  "artifact_path": "Files/STORM_NEOGEO_1.0.9.apk",
+  "notes": "EQ8 Ultra 333-rule release 1.0.9 (STORM NEOGEO): Rust Aurora Fluid desktop (close exits by default, E333), canonical STORM LIMITS installer, malisx2/Vulkan Driver Center persistence fixes, 3D/Neural shader fixes, and C++ core upgrades.",
   "package": "com.stormneogeo.emulator",
-  "verified_at_utc": "2026-12-25T09:33:37Z",
+  "verified_at_utc": "2026-12-26T01:45:31Z",
   "screen_categories_verified": [
     "about_credits",
     "ingame_hud",
@@ -31,22 +31,22 @@
     "shader_preview",
     "sgw_store"
   ],
-  "artifact_sha256": "bac4ecfa24b9d9f388c9e5d13198e06eae18f50d3a650fe22785e61981afb0d1",
+  "artifact_sha256": "d550be6e4ed65423acfbd1704129a0922a2223419a192da3cebf8571b00637df",
   "release_artifacts": {
     "android_apk": {
-      "path": "Files/STORM_NEOGEO_1.0.8.apk",
-      "sha256": "bac4ecfa24b9d9f388c9e5d13198e06eae18f50d3a650fe22785e61981afb0d1",
-      "size_bytes": 25523579
+      "path": "Files/STORM_NEOGEO_1.0.9.apk",
+      "sha256": "d550be6e4ed65423acfbd1704129a0922a2223419a192da3cebf8571b00637df",
+      "size_bytes": 25662310
     },
     "windows_setup": {
-      "path": "Files/STORM_NEOGEO_1.0.8_Setup.exe",
-      "sha256": "ccaf3dcfe2b62615d4b5fb3f35ddc9c64779b9d2b7a22b85e709f89f76f376f8",
-      "size_bytes": 64632808
+      "path": "Files/STORM_NEOGEO_1.0.9_Setup.exe",
+      "sha256": "c1d7dc06dc11c3b7703bcd17249f832beafd626876b3b421ce9ec8ce7810b589",
+      "size_bytes": 130922072
     },
     "windows_zip": {
-      "path": "Files/STORM_NEOGEO_1.0.8_Portable.zip",
-      "sha256": "e347d2596c0a7642a5f93cf7ad41786b9fcba2df2a1adadfc1c65c772ec090b9",
-      "size_bytes": 11587195
+      "path": "Files/STORM_NEOGEO_1.0.9_Portable.zip",
+      "sha256": "edf9565edffff53d4f02bb5c2bd75a89b31b29d31ebfe1cfc3d0cf169ff8f7cd",
+      "size_bytes": 12310337
     }
   },
   "runtime_checks": {
@@ -68,5 +68,6 @@
     "hotpath_zero_alloc_verified": true,
     "internal_storage_storm_root_verified": true,
     "live_game_boot_verified": true
-  }
+  },
+  "status": "release"
 }

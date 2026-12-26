@@ -46,3 +46,6 @@ Thumbs.db
 *.log
 *.tmp
 WORK/
+# STORM unified ignores
+dist/
+windows/target/

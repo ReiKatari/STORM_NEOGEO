@@ -184,6 +184,7 @@ object VulkanDriverRepository {
         val gpuName = parts.getOrNull(0)?.trim().orEmpty()
         val devApi = parts.getOrNull(1)?.trim().orEmpty()
         val instApi = parts.getOrNull(2)?.trim().orEmpty()
+        val driverInfo = parts.getOrNull(3)?.trim().orEmpty()
         val vkSupported = gpuName.isNotBlank() || devApi.isNotBlank()
 
         val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
@@ -203,6 +204,7 @@ object VulkanDriverRepository {
             vulkanDeviceApi = devApi,
             vulkanInstanceApi = instApi,
             glesVersion = glesVer,
+            driverInfo = driverInfo,
         )
     }
 
@@ -231,6 +233,11 @@ object VulkanDriverRepository {
         File("/dev/mali0").exists() || File("/sys/class/misc/mali0").exists()
 
     private fun detectPanfrostKernel(): Boolean = runCatching {
+        if (File("/dev/panfrost").exists() || File("/dev/panthor").exists() ||
+            File("/sys/module/panfrost").exists() || File("/sys/module/panthor").exists()
+        ) {
+            return@runCatching true
+        }
         val dri = File("/sys/class/drm")
         if (!dri.isDirectory) return@runCatching false
         dri.listFiles().orEmpty().any { card ->
@@ -427,7 +434,7 @@ object VulkanDriverRepository {
         }
 
         val maliArch = if (vendorFamily == GpuVendorFamily.ARM_MALI) {
-            val classified = classifyMaliArchFamily("${telemetry.gpuName} $sysfs")
+            val classified = classifyMaliArchFamily("${telemetry.gpuName} $sysfs $soc $hardware")
             if (classified != MaliArchFamily.NON_MALI) classified else MaliArchFamily.UNKNOWN_MALI
         } else {
             MaliArchFamily.NON_MALI
@@ -464,6 +471,10 @@ object VulkanDriverRepository {
             if (telemetry.vulkanInstanceApi.isNotBlank()) {
                 if (isNotEmpty()) append(" | ")
                 append(StormNeogeoApplication.appString(R.string.vk_instance_api_fmt, telemetry.vulkanInstanceApi))
+            }
+            if (telemetry.driverInfo.isNotBlank()) {
+                if (isNotEmpty()) append(" | ")
+                append(telemetry.driverInfo)
             }
         }
 

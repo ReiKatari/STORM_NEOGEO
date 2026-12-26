@@ -603,7 +603,7 @@ private fun SettingsScreen(
     var librashaderReady by remember { mutableStateOf(false) }
     var shaderPresets by remember { mutableStateOf<List<RetroArchShaderPreset>>(emptyList()) }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(cfg.customVulkanDriverPath) {
         val (tel, libra) = withContext(Dispatchers.IO) {
             VulkanDriverRepository.readGraphicsTelemetry(context) to
                 runCatching { NativeCore.nativeIsLibrashaderAvailable() }.getOrDefault(false)
@@ -1160,7 +1160,7 @@ private fun SettingsScreen(
                     }
                     StormDsPreferenceCard(
                         title = vkGpuName.ifBlank { stringResource(R.string.vid_gpu_info_title) },
-                        summary = "$glesSummary \u2022 $vkSummary",
+                        summary = listOf(glesSummary, vkSummary, gfxTelemetry.driverInfo.takeIf { it.isNotBlank() }).filterNotNull().joinToString(" \u2022 "),
                     )
 
                     StormDsPreferenceCard(

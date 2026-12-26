@@ -634,20 +634,20 @@ class StormDsParityAndUpdaterTest {
         val repoRoot = resolveRepoRoot()
 
         val gradle = File(repoRoot, "app/build.gradle.kts").readText(Charsets.UTF_8)
-        assertTrue(gradle.contains("versionCode = 10008"))
-        assertTrue(gradle.contains("versionName = \"1.0.8\""))
+        assertTrue(gradle.contains("versionCode = 10009"))
+        assertTrue(gradle.contains("versionName = \"1.0.9\""))
 
         val coreHeader = File(repoRoot, "core/include/storm_neogeo_core.h").readText(Charsets.UTF_8)
-        assertTrue(coreHeader.contains("#define STORM_NEOGEO_VERSION_STRING \"1.0.8\""))
+        assertTrue(coreHeader.contains("#define STORM_NEOGEO_VERSION_STRING \"1.0.9\""))
 
         val cargoToml = File(repoRoot, "windows/Cargo.toml").readText(Charsets.UTF_8)
-        assertTrue("windows/Cargo.toml must declare version = \"1.0.8\"", cargoToml.contains("version = \"1.0.8\""))
+        assertTrue("windows/Cargo.toml must declare version = \"1.0.9\"", cargoToml.contains("version = \"1.0.9\""))
 
         val installerPs1 = File(repoRoot, "windows/Build_Installer.ps1").readText(Charsets.UTF_8)
         assertTrue("Build_Installer.ps1 must reference Cargo.toml", installerPs1.contains("Cargo.toml"))
 
         val installerProg = File(repoRoot, "windows/installer/Program.cs").readText(Charsets.UTF_8)
-        assertTrue("Program.cs must declare AppVersion = \"1.0.8\"", installerProg.contains("private const string AppVersion = \"1.0.8\";"))
+        assertTrue("Program.cs must declare AppVersion = \"1.0.9\"", installerProg.contains("private const string AppVersion = \"1.0.9\";"))
 
         val updaterRs = File(repoRoot, "windows/src/updater.rs").readText(Charsets.UTF_8)
         assertTrue(updaterRs.contains("CARGO_PKG_VERSION"))
@@ -845,11 +845,11 @@ class StormDsParityAndUpdaterTest {
     fun storm_neogeo_single_core_arm64_wx_jit_and_vulkan_portability_contracts_hold() {
         val repoRoot = resolveRepoRoot()
         val gradleText = File(repoRoot, "app/build.gradle.kts").readText(Charsets.UTF_8)
-        assertTrue(gradleText.contains("versionName = \"1.0.8\""))
+        assertTrue(gradleText.contains("versionName = \"1.0.9\""))
         assertTrue(gradleText.contains("targets(\"storm_neogeo_core\", \"storm_neogeo_geolith\", \"storm_neogeo_neocd\", \"storm_neogeo_ngp\")"))
 
         val headerText = File(repoRoot, "core/include/storm_neogeo_core.h").readText(Charsets.UTF_8)
-        assertTrue(headerText.contains("STORM_NEOGEO_VERSION_STRING \"1.0.8\""))
+        assertTrue(headerText.contains("STORM_NEOGEO_VERSION_STRING \"1.0.9\""))
 
         val compilerHpp = File(repoRoot, "core/src/storm_compiler.hpp").readText(Charsets.UTF_8)
         assertTrue(compilerHpp.contains("FASTMEM_SLOT_COUNT = 16"))

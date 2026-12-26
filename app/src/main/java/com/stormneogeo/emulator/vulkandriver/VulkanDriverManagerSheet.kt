@@ -183,8 +183,9 @@ fun VulkanDriverManagerSheet(
         }
     }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(activeDriverPath) {
         val (profile, cached) = withContext(Dispatchers.IO) {
+            VulkanDriverManager.syncInstalledDriversFromDisk(context)
             VulkanDriverRepository.detectGpuProfile(context) to
                 VulkanDriverRepository.getCachedAllRepositories(context)
         }
@@ -445,6 +446,8 @@ fun VulkanDriverManagerSheet(
                                         text = stringResource(R.string.vk_mgr_tab_installed, installedDrivers.size + 1),
                                         color = if (selectedTab == 0) colors.green else colors.text2,
                                         fontWeight = if (selectedTab == 0) FontWeight.Bold else FontWeight.Medium,
+                                        fontSize = 11.5.sp,
+                                        softWrap = false,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                     )
@@ -458,6 +461,8 @@ fun VulkanDriverManagerSheet(
                                         text = stringResource(R.string.vk_mgr_tab_catalog, supportedCatalogGroups.size),
                                         color = if (selectedTab == 1) colors.green else colors.text2,
                                         fontWeight = if (selectedTab == 1) FontWeight.Bold else FontWeight.Medium,
+                                        fontSize = 11.5.sp,
+                                        softWrap = false,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                     )
@@ -471,6 +476,8 @@ fun VulkanDriverManagerSheet(
                                         text = stringResource(R.string.vk_mgr_tab_recommended),
                                         color = if (selectedTab == 2) colors.green else colors.text2,
                                         fontWeight = if (selectedTab == 2) FontWeight.Bold else FontWeight.Medium,
+                                        fontSize = 11.5.sp,
+                                        softWrap = false,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                     )
@@ -485,8 +492,8 @@ fun VulkanDriverManagerSheet(
                                     installedDrivers = installedDrivers,
                                     activeDriverPath = activeDriverPath,
                                     isBusy = dl != null || isImportingLocal,
-                                    onSelectSystem = { VulkanDriverManager.setSystemDriver() },
-                                    onSelectDriver = { VulkanDriverManager.selectDriver(it) },
+                                    onSelectSystem = { VulkanDriverSafeProbe.clearDriverState(context); VulkanDriverManager.setSystemDriver() },
+                                    onSelectDriver = { VulkanDriverSafeProbe.clearDriverState(context, it.soPath); VulkanDriverManager.selectDriver(it) },
                                     onDeleteDriver = { pendingDelete = it },
                                     onInstallStorm = { installStormQuick() },
                                     onImportZip = { launchZipPicker() },
@@ -504,7 +511,7 @@ fun VulkanDriverManagerSheet(
                                     isBusy = dl != null || isImportingLocal,
                                     onSearchQueryChange = { searchQuery = it },
                                     onCategorySelect = { selectedCategory = it },
-                                    onSelectDriver = { VulkanDriverManager.selectDriver(it) },
+                                    onSelectDriver = { VulkanDriverSafeProbe.clearDriverState(context, it.soPath); VulkanDriverManager.selectDriver(it) },
                                     onInstallAsset = { repo, rel, asset -> requestInstallAsset(repo, rel, asset) },
                                     onImportZip = { launchZipPicker() },
                                 )
@@ -515,9 +522,9 @@ fun VulkanDriverManagerSheet(
                                     activeDriverPath = activeDriverPath,
                                     isBusy = dl != null || isImportingLocal,
                                     isSyncing = isSyncingRepos,
-                                    onSelectSystem = { VulkanDriverManager.setSystemDriver() },
+                                    onSelectSystem = { VulkanDriverSafeProbe.clearDriverState(context); VulkanDriverManager.setSystemDriver() },
                                     onInstallStorm = { installStormQuick() },
-                                    onSelectDriver = { VulkanDriverManager.selectDriver(it) },
+                                    onSelectDriver = { VulkanDriverSafeProbe.clearDriverState(context, it.soPath); VulkanDriverManager.selectDriver(it) },
                                     onInstallAsset = { repo, rel, asset -> requestInstallAsset(repo, rel, asset) },
                                     onImportZip = { launchZipPicker() },
                                 )
@@ -585,12 +592,12 @@ private fun GpuTelemetryHeader(
 ) {
     val colors = watermelon
     val tel = profile.telemetry
-    val isCustomActive = activeDriverPath.isNotBlank()
-    val activeCustom = activeDriverPath.takeIf { it.isNotBlank() }?.let { path ->
+    val isCustomActive = activeDriverPath.isNotBlank() && java.io.File(activeDriverPath).isFile
+    val activeCustom = activeDriverPath.takeIf { isCustomActive }?.let { path ->
         installedDrivers.firstOrNull { it.soPath == path }
     }
     val activeLabel = activeCustom?.displayName
-        ?: activeDriverPath.takeIf { it.isNotBlank() }?.let { File(it).name }
+        ?: activeDriverPath.takeIf { isCustomActive }?.let { File(it).name }
         ?: stringResource(R.string.vk_mgr_system_title)
 
     val vkVerText = if (tel.vulkanSupported) {
@@ -838,7 +845,7 @@ private fun InstalledDriversTabContent(
     onClearCache: () -> Unit,
 ) {
     val colors = watermelon
-    val isSystemActive = activeDriverPath.isBlank()
+    val isSystemActive = activeDriverPath.isBlank() || !java.io.File(activeDriverPath).isFile
     val isSystemRecommended = !profile.isAdrenoTurnipCapable && !profile.isMalisx2Supported
     val stormInstalled = installedDrivers.any {
         it.sourceRepo == "storm_driver" || it.displayName.contains("STORM", ignoreCase = true)
@@ -999,10 +1006,11 @@ private fun InstalledDriversTabContent(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(10.dp),
                     border = BorderStroke(1.dp, colors.line),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
                 ) {
                     Icon(Icons.Filled.FileOpen, contentDescription = null, tint = colors.green, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.vk_mgr_import_zip), color = colors.text, fontWeight = FontWeight.SemiBold, fontSize = 12.5.sp, maxLines = 1)
+                    Text(stringResource(R.string.vk_mgr_import_zip), color = colors.text, fontWeight = FontWeight.SemiBold, fontSize = 11.5.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                 }
                 OutlinedButton(
                     enabled = !isBusy,
@@ -1010,10 +1018,11 @@ private fun InstalledDriversTabContent(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(10.dp),
                     border = BorderStroke(1.dp, colors.line),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
                 ) {
                     Icon(Icons.Filled.DeleteSweep, contentDescription = null, tint = colors.text2, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.vk_mgr_clear_cache), color = colors.text, fontWeight = FontWeight.SemiBold, fontSize = 12.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(R.string.vk_mgr_clear_cache), color = colors.text, fontWeight = FontWeight.SemiBold, fontSize = 11.5.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -1174,7 +1183,7 @@ private fun RecommendedDriversTabContent(
                 NonAdrenoCompatibilityCard(profile = profile, showEmptyReposNotice = true)
             }
             item {
-                val isSystemActive = activeDriverPath.isBlank()
+                val isSystemActive = activeDriverPath.isBlank() || !java.io.File(activeDriverPath).isFile
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp),

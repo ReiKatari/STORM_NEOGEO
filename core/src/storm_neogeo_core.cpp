@@ -344,6 +344,18 @@ static bool RETRO_CALLCONV cb_environment(unsigned cmd, void* data) {
             *static_cast<bool*>(data) = true;
             return true;
         }
+        case RETRO_ENVIRONMENT_GET_VARIABLE: {
+            auto* var = static_cast<struct retro_variable*>(data);
+            if (!var || !var->key) return false;
+            if (std::strcmp(var->key, "geolith_system_type") == 0) { var->value = "mvs"; return true; }
+            if (std::strcmp(var->key, "geolith_overscan") == 0) { var->value = "disabled"; return true; }
+            if (std::strcmp(var->key, "geolith_oc") == 0) { var->value = "disabled"; return true; }
+            if (std::strcmp(var->key, "neocd_region") == 0) { var->value = "USA"; return true; }
+            if (std::strcmp(var->key, "neocd_loadskip") == 0) { var->value = "On"; return true; }
+            if (std::strcmp(var->key, "neocd_cdspeedhack") == 0) { var->value = "Off"; return true; }
+            if (std::strcmp(var->key, "ngp_language") == 0) { var->value = "english"; return true; }
+            return false;
+        }
         case RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE: {
             if (!data) return false;
             *static_cast<bool*>(data) = false;
@@ -577,6 +589,7 @@ STORM_NEOGEO_API void storm_neogeo_get_default_config(StormNeogeoConfig* out_cfg
     out_cfg->audio_interp_mode = STORM_AUDIO_INTERP_HERMITE;
     out_cfg->dynamic_rate_control = 1;
     out_cfg->drc_max_skew = 0.005f;
+    out_cfg->rewind_enabled = 1;
     out_cfg->rewind_buffer_mb = 16;
     out_cfg->rewind_interval = 1;
     out_cfg->audio_latency_ms = 48;

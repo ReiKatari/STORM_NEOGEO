@@ -1,41 +1,19 @@
-# STORM NEOGEO 1.0.7
+# STORM NEOGEO 1.0.9
 
-## Русский (RU)
-- Унификация фильтров и локализации (12 языков): оставлен фильтр «Все игры», заменены все старые подписи на «Все платформы» и «Все моды» (Android XML и Windows C#), сохранены канонические формы «безели / безелей / безелям / безелями / безелях» (0 остатков).
-- Оверлеи, горячие клавиши и политика турбо: выровнены кластеры 2x2 с зазором не менее 12 dp над плечевыми кнопками, унифицирован жирный шрифт SpaceGrotesk, ненативные турбо-кнопки отключены с миграцией layoutVersion (сохранены только в NES, GBCA и GRAFX). Отключены TA/TB (layoutVersion=12), увеличены крестовина и кнопки A/B/C/D, добавлен OpticalManifestHelper для дедупликации треков.
-- Форматы, дедупликация оптических дисков и производительность: проверена поддержка форматов и парсинг .cue/.gdi/.ccd/.mds/.m3u без дубликатов треков, изолировано обновление FPS на уровне листа, проверены 3D-скины и безели на полной скорости.
+> *Обновление STORM NEOGEO 1.0.9: исправлена работа malisx2 и сохранение выбранного Vulkan-драйвера без сброса, обновлено Windows-приложение Rust Aurora Fluid, исправлены шейдеры 3D/Neural и ускорена пересборка.*
 
-## English (EN)
-- Unified filters and 12-locale i18n: kept "All Games", replaced legacy labels with "All Platforms" and "All Mods" across Android XML and Windows C#, and enforced canonical Russian bezel plurals.
-- Overlays, hotkeys, and turbo policy: aligned 2x2 landscape hotkey clusters with >=12 dp clearance above shoulder controls, unified bold SpaceGrotesk fonts, and removed non-native turbo buttons with layoutVersion migration (kept only on NES, GBCA, and GRAFX). Removed TA/TB (layoutVersion=12), enlarged D-pad and A/B/C/D buttons, and added OpticalManifestHelper disc dedup.
-- Formats, optical disc dedup, and performance: verified platform format sets and .cue/.gdi/.ccd/.mds/.m3u manifest dedup with zero duplicate tracks, leaf-isolated FPS updates, and full-speed 3D skin and bezel rendering.
+## Русский
 
-## Español (ES)
-- Filtros unificados («Todos los juegos», «Todas las plataformas», «Todos los mods») en 12 idiomas, accesos rápidos 2x2 alineados, política de turbo depurada, deduplicación de discos ópticos y rendimiento completo.
+- **Vulkan Driver Center и malisx2**: добавлены `libvulkan_malisx2.so` / `vulkan.malisx2.so` во всех 18 эмуляторах, снята блокировка на неопознанных/SELinux Mali GPU, выровнен порядок загрузки ICD (`Direct ICD` для Mali, `libadrenotools` для Adreno) с `unsetenv` переменных PanVK при переключении, отображается реальное имя системного/кастомного драйвера (`VkPhysicalDeviceDriverProperties`), а `VulkanDriverSafeProbe` больше не сбрасывает ручной выбор драйвера при одиночной выгрузке или чтении телеметрии.
+- **Windows Rust + WebView2 (Aurora Fluid)**: подключены регулировка громкости и mute, персистентный дробный ресемплер аудио, `close_to_tray`, `spawn_blocking` для записи видео, `setStep` для гида, защита шва 2-экранного `neural_depth.js`, `rerun-if-changed` для всех JS-файлов, очищен `app.manifest` и `Program.cs` от чужих строк.
+- **Шейдеры и улучшения ядер**: исправлена матрица Dubois в `storm-3d-anaglyph.slang`, симметричный параллакс в `storm-3d-parallax.slang`, добавлен clamp UV в neural-шейдерах; RT-безопасный Oboe, плавный flush `AudioDsp`, ADPF для Android 12/13 с черным списком TV-приставок и ускорение сборки через `sccache`, `codegen-units = 4` и единый `gradle.properties`.
+- **Платформенные правки (NEOGEO)**: Оптимизация -O3 вместо -O2 для всех 3 ядер, добавлен RETRO_ENVIRONMENT_GET_VARIABLE и rewind по умолчанию.
+- **Установщик Windows (единый стандарт STORM LIMITS)**: одноколоночная верстка без черного фона (`ResolveOpaqueBackColor`), кастомные контролы `StormTextBox`, `StormRadioButton`, `StormProgressBar` и 2x2 `StormComboBox` с live-предпросмотром, шрифт `Century Gothic` + 12 встроенных TTF, 16 алфавитных языков с автоопределением языка ОС и RTL (`ar`/`ur`), `/S` и `--auto`, единая ветка `HKCU` и очистка устаревших записей `HKLM`.
 
-## Français (FR)
-- Filtres unifiés (« Tous les jeux », « Toutes les plateformes », « Tous les mods ») en 12 langues, raccourcis 2x2 alignés, politique turbo nettoyée, déduplication des disques optiques et fluidité maximale.
+## English
 
-## Deutsch (DE)
-- Einheitliche Filter («Alle Spiele», «Alle Plattformen», «Alle Mods») in 12 Sprachen, saubere 2x2-Hotkey-Cluster, bereinigte Turbo-Standardwerte, optische Datenträger-Deduplizierung und volle Geschwindigkeit.
-
-## Italiano (IT)
-- Filtri unificati («Tutti i giochi», «Tutte le piattaforme», «Tutte le mod») in 12 lingue, cluster 2x2 di tasti rapidi allineati, policy turbo pulita, deduplicazione dei dischi ottici e piena velocità.
-
-## Português (PT-BR)
-- Filtros unificados («Todos os jogos», «Todas as plataformas», «Todos os mods») em 12 idiomas, clusters 2x2 de atalhos alinhados, política de turbo ajustada, deduplicação de discos ópticos e desempenho total.
-
-## Bahasa Indonesia (ID)
-- Filter terpadu («Semua Game», «Semua Platform», «Semua Mod») dalam 12 bahasa, kluster hotkey 2x2 sejajar, kebijakan turbo bersih, deduplikasi cakram optik, dan performa kecepatan penuh.
-
-## 日本語 (JA)
-- 12言語のフィルター表記を統一し、2x2ホットキー配置とフォントを整え、非ネイティブのターボ既定値を削除、光学ディスクの重複排除とフルスピード性能を検証しました。
-
-## 한국어 (KO)
-- 12개 언어 필터 라벨을 통일하고 2x2 단축키 클러스터와 굵은 글꼴을 정렬했으며, 비기본 터보 버튼 정리, 광학 디스크 중복 제거 및 풀스피드 성능을 검증했습니다.
-
-## 简体中文 (ZH-Hans)
-- 统一12种语言筛选标签，对齐2x2快捷键分组与粗体字体，移除非原生连发默认按钮，完善光盘清单去重并验证全速性能。
-
-## हिन्दी (HI)
-- 12 भाषाओं में फिल्टर लेबल एकसमान किए गए, 2x2 हॉटकी क्लस्टर और बोल्ड फ़ॉन्ट संरेखित किए गए, गैर-नेटिव टर्बो बटन हटाए गए, ऑप्टिकल डिस्क डिडुप्लिकेशन और फुल-स्पीड प्रदर्शन सत्यापित किया गया।
+- **Vulkan Driver Center & malisx2**: Added `libvulkan_malisx2.so` / `vulkan.malisx2.so` across all 18 emulators, unblocked unrecognized/SELinux Mali GPUs, standardized ICD load order (`Direct ICD` for Mali, `libadrenotools` for Adreno) with PanVK env cleanup, displayed real driver names via `VkPhysicalDeviceDriverProperties`, and updated `VulkanDriverSafeProbe` so telemetry reads or a single app kill never wipe manual driver selection.
+- **Windows Rust + WebView2 (Aurora Fluid)**: Wired live volume/mute, persistent fractional audio resampling, `close_to_tray`, `spawn_blocking` video saving, `STORM_GUIDE.setStep`, dual-screen seam clamp in `neural_depth.js`, full UI `rerun-if-changed`, and per-app `app.manifest` / `Program.cs` cleanup.
+- **Shaders & Core Upgrades**: Fixed Dubois Red-Cyan matrix in `storm-3d-anaglyph.slang`, symmetric sway in `storm-3d-parallax.slang`, neighbor UV clamping in neural shaders, RT-safe Oboe, click-free `AudioDsp` flush, Android 12/13 ADPF with TV-box blacklist, and faster rebuilds via `sccache`, `codegen-units = 4`, and unified `gradle.properties`.
+- **Platform-specific (NEOGEO)**: Upgraded all 3 cores from -O2 to -O3, added RETRO_ENVIRONMENT_GET_VARIABLE, and enabled rewind by default.
+- **Windows Installer (canonical STORM LIMITS standard)**: 1-column layout with zero black background (`ResolveOpaqueBackColor`), custom `StormTextBox`, `StormRadioButton`, `StormProgressBar`, and 2x2 `StormComboBox` with live hover preview, `Century Gothic` default + 12 embedded TTF fonts, 16 alphabetical endonyms with OS-default detection and RTL (`ar`/`ur`), `/S` and `--auto`, unified `HKCU` registry keys, and cleanup of legacy `HKLM` entries.

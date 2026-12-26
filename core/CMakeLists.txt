@@ -1,6 +1,16 @@
 cmake_minimum_required(VERSION 3.22)
 project(storm_neogeo_core LANGUAGES C CXX)
 
+# Portable sccache auto-detection for fast incremental rebuilds
+if(NOT CMAKE_C_COMPILER_LAUNCHER)
+    find_program(STORM_SCCACHE_EXE sccache)
+    if(STORM_SCCACHE_EXE)
+        set(CMAKE_C_COMPILER_LAUNCHER "${STORM_SCCACHE_EXE}")
+        set(CMAKE_CXX_COMPILER_LAUNCHER "${STORM_SCCACHE_EXE}")
+    endif()
+endif()
+
+
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -112,7 +122,7 @@ else()
     target_link_libraries(storm_neogeo_geolith PRIVATE m)
 endif()
 if(NOT MSVC)
-    target_compile_options(storm_neogeo_geolith PRIVATE -O2 -Wno-unused-function -Wno-sign-compare -Wno-missing-field-initializers)
+    target_compile_options(storm_neogeo_geolith PRIVATE -O3 -fno-math-errno -fno-trapping-math -fomit-frame-pointer -Wno-unused-function -Wno-sign-compare -Wno-missing-field-initializers)
 endif()
 
 # ------------------------------------------------------------------------------
@@ -213,7 +223,7 @@ elseif(UNIX)
     target_link_libraries(storm_neogeo_neocd PRIVATE m)
 endif()
 if(NOT MSVC)
-    target_compile_options(storm_neogeo_neocd PRIVATE -O2 -Wno-unused-function -Wno-sign-compare -Wno-missing-field-initializers)
+    target_compile_options(storm_neogeo_neocd PRIVATE -O3 -fno-math-errno -fno-trapping-math -fomit-frame-pointer -Wno-unused-function -Wno-sign-compare -Wno-missing-field-initializers)
 endif()
 
 # ------------------------------------------------------------------------------
@@ -276,7 +286,7 @@ if(MSVC)
     target_compile_definitions(storm_neogeo_ngp PRIVATE INLINE=_inline)
 else()
     target_compile_definitions(storm_neogeo_ngp PRIVATE INLINE=inline)
-    target_compile_options(storm_neogeo_ngp PRIVATE -O2 -Wno-unused-function -Wno-sign-compare -Wno-missing-field-initializers)
+    target_compile_options(storm_neogeo_ngp PRIVATE -O3 -fno-math-errno -fno-trapping-math -fomit-frame-pointer -Wno-unused-function -Wno-sign-compare -Wno-missing-field-initializers)
     target_link_libraries(storm_neogeo_ngp PRIVATE m)
 endif()
 if(ANDROID)

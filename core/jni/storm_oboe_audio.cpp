@@ -95,6 +95,8 @@ public:
         }
     }
 
+    std::atomic<int32_t> pending_buf_frames_{0};
+
     oboe::DataCallbackResult onAudioReady(oboe::AudioStream* stream, void* audioData, int32_t numFrames) override {
         auto* dst = static_cast<int16_t*>(audioData);
         StormNeogeoContext* ctx = ctx_.load(std::memory_order_acquire);
@@ -127,7 +129,7 @@ public:
                         xr.value());
                     const int32_t target = std::clamp(safe, std::min(burst * 2, cap), cap);
                     if (target > stream->getBufferSizeInFrames()) {
-                        stream->setBufferSizeInFrames(target);
+                        pending_buf_frames_.store(target, std::memory_order_release);
                     }
                 }
             }
