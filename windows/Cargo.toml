@@ -1,6 +1,6 @@
 [package]
 name = "storm_neogeo"
-version = "1.0.9"
+version = "1.0.10"
 edition = "2021"
 description = "STORM NEOGEO - Unified STORM Desktop Emulator"
 
