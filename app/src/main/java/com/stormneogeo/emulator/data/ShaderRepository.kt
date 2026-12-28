@@ -53,7 +53,7 @@ object ShaderRepository {
         BuiltInDef("lcd-gba-grid.slangp", R.string.shader_name_lcd_gba, R.string.shader_desc_lcd_gba),
         BuiltInDef("lcd-dmg-olive.slangp", R.string.shader_name_lcd_dmg, R.string.shader_desc_lcd_dmg),
         BuiltInDef("handheld/lcd3x.slangp", R.string.shader_name_lcd3x, R.string.shader_desc_lcd3x),
-        BuiltInDef("gba-color-ags101.slangp", R.string.shader_name_ags101, R.string.shader_desc_ags101),
+        BuiltInDef("gba-color-ags101.slangp", R.string.shader_name_console_crt, R.string.shader_desc_console_crt),
         BuiltInDef("gbc-color-accurate.slangp", R.string.shader_name_gbc_color, R.string.shader_desc_gbc_color),
         BuiltInDef("pixellate.slangp", R.string.shader_name_pixellate, R.string.shader_desc_pixellate),
         BuiltInDef("edge-smoothing/sabr/sabr.slangp", R.string.shader_name_sabr, R.string.shader_desc_sabr),
@@ -63,7 +63,7 @@ object ShaderRepository {
         BuiltInDef("crt/crt-lottes.slangp", R.string.shader_name_crt_lottes, R.string.shader_desc_crt_lottes),
         BuiltInDef("crt-scanlines.slangp", R.string.shader_name_crt, R.string.shader_desc_crt),
         BuiltInDef("vibrant-hd.slangp", R.string.shader_name_vibrant, R.string.shader_desc_vibrant),
-        BuiltInDef("grayscale-pocket.slangp", R.string.shader_name_pocket, R.string.shader_desc_pocket),
+        BuiltInDef("grayscale-pocket.slangp", R.string.shader_name_handheld_mono, R.string.shader_desc_handheld_mono),
         BuiltInDef("fsr1-easu-rcas.slangp", R.string.filter_fsr1, R.string.shader_desc_fsr1),
         BuiltInDef("fsr3-temporal-rcas.slangp", R.string.filter_fsr3, R.string.shader_desc_fsr3),
     )

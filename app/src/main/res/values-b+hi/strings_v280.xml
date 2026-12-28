@@ -36,7 +36,7 @@
     <string name="shader_cat_pixel">पिक्सेल और स्मूदिंग</string>
     <string name="shader_cat_upscale_aa">अपस्केल और एंटी-अलियासिंग</string>
     <string name="storage_volume_internal">इंटरनल स्टोरेज</string>
-    <string name="storage_volume_microsd">MicroSD</string>
+    <string name="storage_volume_microsd">MicroSD कार्ड</string>
     <string name="storage_volume_usb">USB OTG</string>
     <string name="storage_volumes_quick_summary">इंटरनल स्टोरेज, MicroSD या USB OTG चुनें</string>
     <string name="storage_volumes_quick_title">त्वरित स्टोरेज वॉल्यूम</string>
@@ -67,7 +67,6 @@
     <string name="remove_rom_directory_title">निर्देशिका हटाएँ?</string>
     <string name="remove_rom_directory_message">ROM खोज निर्देशिकाओं से %1$s को हटाएँ?</string>
     <string name="action_remove">हटाएँ</string>
-
     <string name="filter_all_platforms">सभी प्लेटफॉर्म</string>
     <string name="platform_selector_label">प्लेटफॉर्म</string>
     <string name="input_player1_title">खिलाड़ी 1</string>
@@ -75,7 +74,7 @@
     <string name="input_swap_players">1P / 2P बदलें</string>
     <string name="input_connected_devices">कनेक्ट किए गए कंट्रोलर</string>
     <string name="input_no_devices">कोई भौतिक गेमपैड नहीं मिला</string>
-    <string name="input_auto_assigned">ऑटो</string>
+    <string name="input_auto_assigned">स्वतः</string>
     <string name="pause_active_port_fmt">टच पोर्ट: %dP</string>
     <string name="toast_port_switched_fmt">सक्रिय वर्चुअल पोर्ट: %dP</string>
     <string name="toast_players_swapped">खिलाड़ी 1 और खिलाड़ी 2 बदले गए</string>

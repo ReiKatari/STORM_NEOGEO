@@ -1,10 +1,11 @@
 package com.stormneogeo.emulator.ui.emulator.skin
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -24,7 +25,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Icon
@@ -64,6 +64,7 @@ import com.stormneogeo.emulator.ui.theme.SpaceGrotesk
 import com.stormneogeo.emulator.ui.theme.WatermelonMono
 import com.stormneogeo.emulator.ui.theme.watermelon
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ConsoleSkinPickerDialog(
     initialSystem: ConsoleSystem,
@@ -73,18 +74,8 @@ fun ConsoleSkinPickerDialog(
     val context = LocalContext.current
     var activeTab by remember { mutableStateOf(initialSystem) }
 
-    val selectedKey = when (activeTab) {
-        ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> NeogeoPrefs.gbSkinState.value
-        ConsoleSystem.NEOGEO_CD -> NeogeoPrefs.gbcSkinState.value
-        ConsoleSystem.NGP -> NeogeoPrefs.gbaSkinState.value
-        ConsoleSystem.NGPC -> NeogeoPrefs.pmSkinState.value
-    }
-    val dimming = when (activeTab) {
-        ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> NeogeoPrefs.gbSkinDimmingState.intValue
-        ConsoleSystem.NEOGEO_CD -> NeogeoPrefs.gbcSkinDimmingState.intValue
-        ConsoleSystem.NGP -> NeogeoPrefs.gbaSkinDimmingState.intValue
-        ConsoleSystem.NGPC -> NeogeoPrefs.pmSkinDimmingState.intValue
-    }
+    val selectedKey = NeogeoPrefs.getSkinKey(activeTab)
+    val dimming = NeogeoPrefs.getSkinDimming(activeTab)
     val skinEnabled = NeogeoPrefs.coreConfigState.value.consoleSkinEnabled
     val skins = remember(activeTab) { NeogeoSkinId.forSystem(activeTab) }
 
@@ -173,13 +164,13 @@ fun ConsoleSkinPickerDialog(
             )
         }
         // 3D Photorealistic Studio Editions (WebP assets/skins3d/<platform>/<style>.webp)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
+        FlowRow(
+                        modifier = Modifier
+                            .fillMaxWidth()
                 .padding(horizontal = 14.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
             Skin3DRepository.STYLES.forEach { style ->
                 val is3dSel = skinEnabled && selectedKey.equals(style, ignoreCase = true)
                 Column(

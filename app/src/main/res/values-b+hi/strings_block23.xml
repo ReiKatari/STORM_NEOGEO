@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="storage_all_files_dialog_title">सभी फ़ाइलों तक पहुंच</string>
     <string name="storage_all_files_dialog_message">गेम फ़ोल्डर, ROM आर्काइव, BIOS फ़ाइलें और सेव स्कैन करने के लिए कृपया स्टोरेज एक्सेस की अनुमति दें।</string>

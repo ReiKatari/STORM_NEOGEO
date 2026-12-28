@@ -80,7 +80,7 @@ object ButtonThemeManager {
         ),
         NeogeoButtonStyle(
             key = "gbm_famicom",
-            labelRes = R.string.btn_style_micro_famicom,
+            labelRes = R.string.btn_style_retro_classic,
             dpadBgTop = Color(0xFF991B1B), dpadBgBottom = Color(0xFF450A0A), dpadBorder = Color(0xFFFACC15),
             btnATop = Color(0xFFDC2626), btnABottom = Color(0xFF7F1D1D),
             btnBTop = Color(0xFFDC2626), btnBBottom = Color(0xFF7F1D1D),

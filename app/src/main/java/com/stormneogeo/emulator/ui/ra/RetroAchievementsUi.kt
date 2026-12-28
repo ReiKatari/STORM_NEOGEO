@@ -1106,14 +1106,7 @@ fun WatermelonAchievementList(
                     .padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconButton(onClick = { selectedLb = null }) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.back),
-                        tint = colors.text,
-                    )
-                }
-                Spacer(Modifier.width(4.dp))
+
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = activeLb.title,

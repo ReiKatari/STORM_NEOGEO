@@ -7,13 +7,13 @@ This Source Code Form is subject to the terms of the Mozilla Public License, v. 
 If a copy of the MPL was not distributed with this file, You can obtain one at
 https://mozilla.org/MPL/2.0/.
 
-Third-Party Components and Notices:
-- mGBA (https://github.com/mgba-emu/mgba): Mozilla Public License 2.0 (MPL-2.0)
-- SameBoy (https://github.com/LIJI32/SameBoy): Expat / MIT License
-- SkyEmu shader & rewind concepts (https://github.com/skylersaleh/SkyEmu): MIT License
-- NanoBoyAdvance phoenix concepts (https://codeberg.org/nba-emu/NanoBoyAdvance): BSD-2-Clause License
-- ares DRC & Run-Ahead concepts (https://github.com/ares-emulator/ares): ISC License
-- rcheevos (https://github.com/RetroAchievements/rcheevos): MIT License
+Third-Party Components and Notices (see THIRD_PARTY_LICENSES.md for pinned commits):
+- Geolith (https://github.com/libretro/geolith-libretro): BSD-3-Clause License (SNK Neo Geo AES / MVS)
+- NeoCD (https://github.com/libretro/neocd_libretro): GNU Lesser General Public License v3.0 (LGPL-3.0)
+- Beetle NeoPop (https://github.com/libretro/beetle-ngp-libretro): GNU General Public License v2.0 (GPL-2.0)
+- RetroAchievements rcheevos (https://github.com/RetroAchievements/rcheevos): MIT License
+- zlib 1.3.2 (https://zlib.net): zlib License
 - Google Oboe (https://github.com/google/oboe): Apache License 2.0
-- Avalonia UI & SkiaSharp: MIT License
-- STORM Watermelon / AuroraFluid UI & STORM NEOGEO original code: MPL-2.0
+- libadrenotools: BSD-2-Clause License
+- librashader: MPL-2.0 / MIT License
+- STORM AURORA FLUID UI & STORM NEOGEO original code: MPL-2.0

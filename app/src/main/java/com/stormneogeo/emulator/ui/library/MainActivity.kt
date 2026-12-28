@@ -300,7 +300,7 @@ supportActionBar?.hide()
                                 RomFilter.RUS_TRANSLATIONS -> SgwVersionMatcher.hasTranslationMarker(rom.fileName) ||
                                     installedMetaByUriState.value[rom.uriString]?.isRussian == true
                                 RomFilter.RETRO_ACHIEVEMENTS -> rom.md5.lowercase() in confirmedRaHashesState.value
-                                RomFilter.NEOGEO_AES -> ((rom.hwFlags and NativeCore.HW_SGB) != 0) || rom.platform == NativeCore.PLATFORM_SGB
+                                RomFilter.NEOGEO_AES -> ((rom.hwFlags and NativeCore.HW_SGB) != 0) || rom.platform == NativeCore.PLATFORM_NEOGEO_AES
                                 else -> activeFilter.matchesPlatform(rom.platform)
                             }
                             val matchesMod = RomModTagExtractor.matchesModFilter(rom, modFilterState.value)
@@ -839,12 +839,12 @@ supportActionBar?.hide()
     }
 
     private fun sgwPlatformToNative(plat: SgwPlatform): Int = when (plat) {
-        SgwPlatform.NEOGEO_MVS -> NativeCore.PLATFORM_GB
-        SgwPlatform.NEOGEO_AES -> NativeCore.PLATFORM_SGB
-        SgwPlatform.NEOGEO_X -> NativeCore.PLATFORM_ANALOGUE_POCKET
-        SgwPlatform.NEOGEO_CD -> NativeCore.PLATFORM_GBC
-        SgwPlatform.NGP -> NativeCore.PLATFORM_GBA
-        SgwPlatform.NGPC -> NativeCore.PLATFORM_POKEMON_MINI
+        SgwPlatform.NEOGEO_MVS -> NativeCore.PLATFORM_NEOGEO_MVS
+        SgwPlatform.NEOGEO_AES -> NativeCore.PLATFORM_NEOGEO_AES
+        SgwPlatform.NEOGEO_X -> NativeCore.PLATFORM_NEOGEO_X
+        SgwPlatform.NEOGEO_CD -> NativeCore.PLATFORM_NEOGEO_CD
+        SgwPlatform.NGP -> NativeCore.PLATFORM_NGP
+        SgwPlatform.NGPC -> NativeCore.PLATFORM_NGPC
     }
 
     private fun mergeLocalAndCloudRoms(

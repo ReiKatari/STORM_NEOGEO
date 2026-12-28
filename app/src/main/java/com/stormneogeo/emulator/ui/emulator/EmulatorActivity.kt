@@ -247,6 +247,7 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
     private var raBannerJob: Job? = null
     private var raUnlockToastJob: Job? = null
     private var raMeasuredPillJob: Job? = null
+    private var periodicAutoSaveJob: Job? = null
     private val videoWidthState = androidx.compose.runtime.mutableIntStateOf(320)
     private val videoHeightState = androidx.compose.runtime.mutableIntStateOf(224)
     private val fpsValueState = androidx.compose.runtime.mutableIntStateOf(60)
@@ -303,16 +304,8 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
             return
         }
         activeSystem = rom.consoleSystem
-        videoWidthState.intValue = when (activeSystem) {
-            ConsoleSystem.NGP -> 240
-            ConsoleSystem.NGPC -> 96
-            else -> 160
-        }
-        videoHeightState.intValue = when (activeSystem) {
-            ConsoleSystem.NGP -> 160
-            ConsoleSystem.NGPC -> 64
-            else -> 144
-        }
+        videoWidthState.intValue = if (activeSystem == ConsoleSystem.NGP || activeSystem == ConsoleSystem.NGPC) 160 else 320
+        videoHeightState.intValue = if (activeSystem == ConsoleSystem.NGP || activeSystem == ConsoleSystem.NGPC) 152 else 224
 
         ShaderRepository.ensureExtracted(this)
         shaderSource = runCatching {
@@ -354,34 +347,14 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
         // (avoids allocating both EGL and Vulkan surfaces concurrently on Android 13 / Mali TV boxes).
 
         setContent {
-            val initOverlayForTheme = when (activeSystem) {
-                ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> NeogeoPrefs.gbOverlayState.value
-                ConsoleSystem.NEOGEO_CD -> NeogeoPrefs.gbcOverlayState.value
-                ConsoleSystem.NGP -> NeogeoPrefs.gbaOverlayState.value
-                ConsoleSystem.NGPC -> NeogeoPrefs.pmOverlayState.value
-            }
+            val initOverlayForTheme = NeogeoPrefs.getOverlayProfile(activeSystem)
             val systemThemeOverride = remember(initOverlayForTheme.uiThemeKey) {
                 initOverlayForTheme.uiThemeKey.takeIf { it.isNotBlank() }?.let { Theme.fromPreference(it) }
             }
             StormWatermelonTheme(themeOverride = systemThemeOverride) {
-                val skinKey = when (activeSystem) {
-                    ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> NeogeoPrefs.gbSkinState.value
-                    ConsoleSystem.NEOGEO_CD -> NeogeoPrefs.gbcSkinState.value
-                    ConsoleSystem.NGP -> NeogeoPrefs.gbaSkinState.value
-                    ConsoleSystem.NGPC -> NeogeoPrefs.pmSkinState.value
-                }
-                val skinDim = when (activeSystem) {
-                    ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> NeogeoPrefs.gbSkinDimmingState.intValue
-                    ConsoleSystem.NEOGEO_CD -> NeogeoPrefs.gbcSkinDimmingState.intValue
-                    ConsoleSystem.NGP -> NeogeoPrefs.gbaSkinDimmingState.intValue
-                    ConsoleSystem.NGPC -> NeogeoPrefs.pmSkinDimmingState.intValue
-                }
-                val overlayProfile = when (activeSystem) {
-                    ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> NeogeoPrefs.gbOverlayState.value
-                    ConsoleSystem.NEOGEO_CD -> NeogeoPrefs.gbcOverlayState.value
-                    ConsoleSystem.NGP -> NeogeoPrefs.gbaOverlayState.value
-                    ConsoleSystem.NGPC -> NeogeoPrefs.pmOverlayState.value
-                }
+                val skinKey = NeogeoPrefs.getSkinKey(activeSystem)
+                val skinDim = NeogeoPrefs.getSkinDimming(activeSystem)
+                val overlayProfile = NeogeoPrefs.getOverlayProfile(activeSystem)
                 val coreCfg = NeogeoPrefs.coreConfigState.value
                 val autoSkinBezel = NeogeoPrefs.autoSkinBezelOrientationState.value
                 val skinId = remember(skinKey, activeSystem, coreCfg.consoleSkinEnabled) {
@@ -768,21 +741,7 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
                             },
                             onOpenMultiplayer = { showMultiplayerState.value = true },
                             onOpenRaAccount = { showRaAccountState.value = true },
-                            onTriggerShake = if (activeSystem == ConsoleSystem.NGPC) {
-                                {
-                                    sensorKeyMask.updateAndGet { it or NativeCore.KEY_SHAKE }
-                                    pushCombinedKeys()
-                                    shakeReleaseJob?.cancel()
-                                    shakeReleaseJob = activityScope.launch(Dispatchers.Main) {
-                                        delay(180L)
-                                        sensorKeyMask.updateAndGet { it and NativeCore.KEY_SHAKE.inv() }
-                                        pushCombinedKeys()
-                                    }
-                                    setPaused(false)
-                                }
-                            } else {
-                                null
-                            },
+                            onTriggerShake = null,
                             onConfigApplied = { applyCoreConfig() },
                             onCheatsUpdated = { list -> applyCheats(list) },
                             onApplySoftPatch = {
@@ -824,7 +783,7 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
                         MultiplayerDialog(
                             nativeHandle = nativeHandle,
                             onStartLink = { mode, ip, port, clockPort, rname ->
-                                if (raHardcoreActive.get() && mode != NativeCore.LINK_GB_PRINTER && mode != NativeCore.LINK_NONE) {
+                                if (raHardcoreActive.get() && mode != NativeCore.LINK_SNAPSHOT && mode != NativeCore.LINK_NONE) {
                                     showToast(getString(R.string.ra_hardcore_blocked_link))
                                     NativeCore.STORM_ERR_HARDCORE_BLOCKED
                                 } else {
@@ -1284,9 +1243,21 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
                 }
             }
 
+            val postBootCfg = NeogeoPrefs.coreConfigState.value
+            if (postBootCfg.autoLoadOnStart && !raActiveHardcore) {
+                val autoFile = RomRepository.getStateFile(this@EmulatorActivity, rom, 0)
+                if (autoFile.isFile && autoFile.length() > 0L) {
+                    coreLock.withLock {
+                        if (nativeHandle != 0L) {
+                            NativeCore.nativeLoadStateFile(nativeHandle, autoFile.absolutePath)
+                        }
+                    }
+                }
+            }
             sessionStartMs = System.currentTimeMillis()
             syncPostProcessConfig()
             startEmulationLoop()
+            startPeriodicAutoSaveLoopIfNeeded(rom)
                 isBootCompleted.set(true)
 
             // Lookup RetroAchievements & activate live rcheevos runtime if signed in
@@ -1476,10 +1447,14 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
 
                 val ff = fastForward.get()
                 val cfg = NeogeoPrefs.coreConfigState.value
+                val isSlowFf = ff && cfg.fastForwardMultiplier > 0.01f && cfg.fastForwardMultiplier < 0.98f
+                val isMaxFf = ff && (cfg.fastForwardMultiplier <= 0.01f || cfg.fastForwardMultiplier >= 10.0f)
                 val mult = when {
                     !ff -> 1
-                    cfg.fastForwardMultiplier <= 1.75f -> if ((frameCounter and 1) == 0) 2 else 1
-                    else -> cfg.fastForwardMultiplier.roundToInt().coerceIn(2, 8)
+                    isSlowFf -> 1
+                    isMaxFf -> 8
+                    cfg.fastForwardMultiplier <= 1.25f -> 1
+                    else -> cfg.fastForwardMultiplier.roundToInt().coerceIn(2, 6)
                 }
                 var rumble = 0f
                 val isRewindingHeld = rewindHeld.get() && !raHardcoreActive.get()
@@ -1539,7 +1514,9 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
                 }
 
                 val effFfMult = when {
-                    ff -> cfg.fastForwardMultiplier.coerceIn(1.5f, 8.0f)
+                    isMaxFf -> 16.0f
+                    isSlowFf -> cfg.fastForwardMultiplier.coerceIn(0.25f, 0.95f)
+                    ff -> if (cfg.fastForwardMultiplier <= 0f) 16.0f else cfg.fastForwardMultiplier.coerceIn(0.5f, 16.0f)
                     slowMotionActive.get() -> 0.5f
                     else -> 1.0f
                 }
@@ -1615,7 +1592,7 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
                     fpsFrameCount = 0
                     fpsLastMs = nowFpsMs
                 }
-                if (frameCounter % 30 == 0 && linkStatusState.value.mode == NativeCore.LINK_GB_PRINTER) {
+                if (frameCounter % 30 == 0 && linkStatusState.value.mode == NativeCore.LINK_SNAPSHOT) {
                     pollAndSavePrinterImage()
                 }
                 if (frameCounter % 120 == 0 && linkStatusState.value.mode != NativeCore.LINK_NONE) {
@@ -1625,8 +1602,12 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
                     flushSramIfDirty()
                 }
 
-                val stepDurationNs = targetFrameDurationNs
-                if (!ff) {
+                val stepDurationNs = if (isSlowFf || (!ff && slowMotionActive.get())) {
+                    (targetFrameDurationNs.toDouble() / effFfMult.coerceIn(0.25f, 0.95f)).toLong()
+                } else {
+                    targetFrameDurationNs
+                }
+                if (!ff || isSlowFf || cfg.fastForwardMultiplier <= 1.25f) {
                     nextTickNs += stepDurationNs
                     val remainingBefore = nextTickNs - System.nanoTime()
                     if (remainingBefore < -stepDurationNs * 4) {
@@ -1677,17 +1658,17 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
         NativeCore.nativeSetConfig(
             h,
             unifiedCore, unifiedCore, unifiedCore,
-            cfg.gbModel, cfg.sgbBorders, cfg.colorCorrectionMode,
+            cfg.hwModel, cfg.sgbBorders, cfg.colorCorrectionMode,
             cfg.dmgPaletteIndex, null, effLcdGhosting, effFilter,
             cfg.audioHighpassMode, cfg.audioInterpMode,
             cfg.channelVolumes.toFloatArray(), cfg.masterVolume,
             effRunAhead, effRewindEnabled, cfg.rewindBufferMb, cfg.rewindInterval,
-            cfg.biosGbPath.ifBlank { com.stormneogeo.emulator.data.StormUserStorage.resolveSubdir(this, "bios").apply { mkdirs() }.absolutePath },
-            cfg.biosGbcPath.ifBlank { com.stormneogeo.emulator.data.StormUserStorage.resolveSubdir(this, "saves").apply { mkdirs() }.absolutePath },
-            cfg.biosGbaPath, cfg.biosSgbPath,
+            cfg.biosPrimaryPath.ifBlank { com.stormneogeo.emulator.data.StormUserStorage.resolveSubdir(this, "bios").apply { mkdirs() }.absolutePath },
+            cfg.biosSecondaryPath.ifBlank { com.stormneogeo.emulator.data.StormUserStorage.resolveSubdir(this, "saves").apply { mkdirs() }.absolutePath },
+            cfg.biosHandheldPath, cfg.biosAddonPath,
             cfg.skipBiosIntro, cfg.dynamicRateControl, cfg.drcMaxSkew,
         )
-        NativeCore.nativeSetPokemonMiniConfig(h, cfg.biosMinPath, cfg.pokeminiPaletteIndex)
+        NativeCore.nativeSetPokemonMiniConfig(h, cfg.biosExtraPath, cfg.pokeminiPaletteIndex)
         NativeCore.nativeSetUpscale(h, effResScale, effUpscaleMode)
         NativeCore.nativeSetPerformance(h, effOverclockPct, cfg.frameSkip)
         NativeCore.nativeSetOptimizationProfile(h, NeogeoPrefs.getEffectiveOptimizationProfile())
@@ -1734,8 +1715,8 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         bmp.setPixels(pixels, 0, w, 0, 0, w, h)
         runCatching {
-            val dir = java.io.File(getExternalFilesDir(Environment.DIRECTORY_PICTURES), "GBPrinter").apply { mkdirs() }
-            val out = java.io.File(dir, "gb_print_${System.currentTimeMillis()}.png")
+            val dir = java.io.File(getExternalFilesDir(Environment.DIRECTORY_PICTURES), "Snapshots").apply { mkdirs() }
+            val out = java.io.File(dir, "snapshot_${System.currentTimeMillis()}.png")
             FileOutputStream(out).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
         bmp.recycle()
@@ -1959,7 +1940,7 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
         val cfg = NeogeoPrefs.coreConfigState.value
         val rawMult = if (enabled) cfg.fastForwardMultiplier else 1.0f
         val mult = if (raHardcoreActive.get()) rawMult.coerceAtLeast(1.0f) else rawMult
-        val nativeMult = if (enabled) mult.coerceIn(1.5f, 8.0f) else 1.0f
+        val nativeMult = if (enabled) (if (mult <= 0.01f || mult >= 10.0f) 16.0f else mult.coerceIn(0.25f, 8.0f)) else 1.0f
         coreLock.withLock {
             if (nativeHandle != 0L) NativeCore.nativeSetFastForward(nativeHandle, nativeMult)
         }
@@ -2243,6 +2224,39 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
         }
     }
 
+    private fun startPeriodicAutoSaveLoopIfNeeded(rom: RomEntry) {
+        periodicAutoSaveJob?.cancel()
+        val mins = NeogeoPrefs.coreConfigState.value.periodicAutoSaveMin
+        if (mins <= 0) return
+        val intervalMs = mins * 60_000L
+        periodicAutoSaveJob = activityScope.launch(Dispatchers.IO) {
+            while (isRunning.get()) {
+                delay(intervalMs)
+                if (isRunning.get() && !isPaused.get()) {
+                    saveAutoStateSilent(rom)
+                }
+            }
+        }
+    }
+
+    private fun saveAutoStateSilent(rom: RomEntry? = romEntry) {
+        val target = rom ?: return
+        if (!isBootCompleted.get() || raHardcoreActive.get()) return
+        val file = RomRepository.getStateFile(this, target, 0)
+        file.parentFile?.mkdirs()
+        coreLock.withLock {
+            if (nativeHandle == 0L) return
+            val rc = NativeCore.nativeSaveStateFile(nativeHandle, file.absolutePath)
+            if (rc == 0 && raSessionState.value != null) {
+                val progFile = java.io.File("${file.absolutePath}.raprog")
+                val progBytes = NativeCore.raSerializeProgress(nativeHandle)
+                if (progBytes != null && progBytes.isNotEmpty()) {
+                    runCatching { progFile.writeBytes(progBytes) }
+                }
+            }
+        }
+    }
+
     override fun onPause() {
         super.onPause()
         isActivityResumed = false
@@ -2251,6 +2265,9 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
         sensorKeyMask.set(0)
         pushCombinedKeys()
         NativeCore.nativeAudioPause(true)
+        if (NeogeoPrefs.coreConfigState.value.autoSaveOnExit) {
+            saveAutoStateSilent()
+        }
         flushSram()
         sensorManager?.unregisterListener(this)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -2265,29 +2282,51 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
     }
 
     override fun onDestroy() {
+        periodicAutoSaveJob?.cancel()
         shakeReleaseJob?.cancel()
         sensorKeyMask.set(0)
         isRunning.set(false)
         isPaused.set(false)
         pendingVkRender.set(false)
+        vulkanReady.set(false)
         val thread = emuThread
         emuThread = null
         thread?.interrupt()
-        runCatching { thread?.join(2000L) }
-        flushSram()
-        coreLock.withLock {
-            if (nativeHandle != 0L) {
-                NativeCore.nativeDestroy(nativeHandle)
-                nativeHandle = 0L
-            }
-        }
-        vulkanReady.set(false)
-        vkLock.withLock { NativeCore.nativeVkDestroy() }
-        glView?.queueEvent { NativeCore.nativeGlesDestroy() }
+        val rom = romEntry
+        val glRef = glView
         RetroAchievementsClient.currentCoreName = null
         com.stormneogeo.emulator.netplay.StormNetplaySessionManager.relayClient.stopRelayLoop()
         activityScope.cancel()
         inputDeviceListener?.let { l -> inputManagerRef?.unregisterInputDeviceListener(l) }
+        Thread({
+            runCatching { thread?.join(2500L) }
+            if (rom != null) {
+                coreLock.withLock {
+                    if (nativeHandle != 0L) {
+                        val sramFile = RomRepository.getSramFile(applicationContext, rom)
+                        NativeCore.nativeSaveSramFile(nativeHandle, sramFile.absolutePath)
+                    }
+                }
+            }
+            coreLock.withLock {
+                if (nativeHandle != 0L) {
+                    NativeCore.nativeDestroy(nativeHandle)
+                    nativeHandle = 0L
+                }
+            }
+            vkLock.withLock { NativeCore.nativeVkDestroy() }
+            if (glRef != null) {
+                val latch = java.util.concurrent.CountDownLatch(1)
+                glRef.queueEvent {
+                    runCatching { NativeCore.nativeGlesDestroy() }
+                    latch.countDown()
+                }
+                runCatching { latch.await(800L, java.util.concurrent.TimeUnit.MILLISECONDS) }
+            }
+        }, "StormNeogeoTeardown").apply {
+            isDaemon = false
+            start()
+        }
         super.onDestroy()
     }
 
@@ -2341,7 +2380,7 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
                     val nowMs = System.currentTimeMillis()
                     if (mag > 14.5f && nowMs - lastShakeTriggerMs > 220L) {
                         lastShakeTriggerMs = nowMs
-                        sensorKeyMask.updateAndGet { it or NativeCore.KEY_SHAKE }
+                        sensorKeyMask.updateAndGet { it or NativeCore.KEY_SERVICE }
                         pushCombinedKeys()
                         if (cfg.rumbleEnabled) {
                             runCatching {
@@ -2355,7 +2394,7 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
                         shakeReleaseJob?.cancel()
                         shakeReleaseJob = activityScope.launch(Dispatchers.Main) {
                             delay(180L)
-                            sensorKeyMask.updateAndGet { it and NativeCore.KEY_SHAKE.inv() }
+                            sensorKeyMask.updateAndGet { it and NativeCore.KEY_SERVICE.inv() }
                             pushCombinedKeys()
                         }
                     }
@@ -2965,7 +3004,7 @@ class EmulatorActivity : AppCompatActivity(), SensorEventListener {
             if (nativeHandle != 0L) {
                 NativeCore.nativeCheatsClear(nativeHandle)
                 val currentLinkMode = parseLinkStatus(NativeCore.nativeLinkGetStatus(nativeHandle)).mode
-                if (currentLinkMode != NativeCore.LINK_NONE && currentLinkMode != NativeCore.LINK_GB_PRINTER) {
+                if (currentLinkMode != NativeCore.LINK_NONE && currentLinkMode != NativeCore.LINK_SNAPSHOT) {
                     NativeCore.nativeLinkStop(nativeHandle)
                 }
                 if (fastForward.get()) {

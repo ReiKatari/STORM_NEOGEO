@@ -100,7 +100,7 @@ private val TURBO_ACTIONS = listOf(
     PhysicalAction.TURBO_R,
 )
 
-private val POKEMINI_ACTIONS = listOf(
+private val CONSOLE_EXTRA_ACTIONS = listOf(
     PhysicalAction.C,
     PhysicalAction.POWER,
     PhysicalAction.SHAKE,
@@ -195,8 +195,8 @@ fun PhysicalInputSetupContent(
     val context = LocalContext.current
     val rev = NeogeoPrefs.prefsRevisionState.intValue
     var refreshTick by remember { mutableIntStateOf(0) }
-    val activeStyle = remember(NeogeoPrefs.gbaOverlayState.value.buttonStyle) {
-        ButtonThemeManager.resolve(NeogeoPrefs.gbaOverlayState.value.buttonStyle)
+    val activeStyle = remember(NeogeoPrefs.mvsOverlayState.value.buttonStyle) {
+        ButtonThemeManager.resolve(NeogeoPrefs.mvsOverlayState.value.buttonStyle)
     }
     val connectedPads = remember(refreshTick, rev) { enumerateConnectedControllers(context) }
 
@@ -501,7 +501,7 @@ fun PhysicalInputSetupContent(
             icon = Icons.Filled.Vibration,
             accent = activeStyle.glow,
         )
-        POKEMINI_ACTIONS.forEach { action ->
+        CONSOLE_EXTRA_ACTIONS.forEach { action ->
             val keyCode = remember(refreshTick, awaitingAction, activePlayer, rev) { NeogeoPrefs.getKeyCodeForAction(action, activePlayer) }
             InputRow3D(
                 action = action,
@@ -808,7 +808,7 @@ private fun ConsoleButtonCap3D(
         PhysicalAction.SOLAR_DOWN -> CapSpec(colors.surface3 to colors.surface2, RoundedCornerShape(11.dp), null, Icons.Filled.BrightnessLow)
     }
 
-    val isConsole = action in CONSOLE_ACTIONS || action in POKEMINI_ACTIONS
+    val isConsole = action in CONSOLE_ACTIONS || action in CONSOLE_EXTRA_ACTIONS
     val rimColor = when {
         isHighlighted -> colors.green
         spec.isFace -> style.glow.copy(alpha = 0.88f)

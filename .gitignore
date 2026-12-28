@@ -49,3 +49,4 @@ WORK/
 # STORM unified ignores
 dist/
 windows/target/
+.agents/

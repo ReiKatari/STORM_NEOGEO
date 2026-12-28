@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="hint_pause_achievements">Показывает прогресс RetroAchievements, открытые достижения и статус Хардкора.</string>
     <string name="hint_pause_audio">Открывает микшер звука для отключения аудио и настройки громкости каналов.</string>
@@ -44,7 +44,7 @@
     <string name="hint_setting_frame_skip">Пропускает отрисовку кадров ради плавного звука на слабых устройствах. Оставьте Выкл. для максимальной плавности.</string>
     <string name="hint_setting_fsr_sharpness">Задает силу резкости RCAS при активном фильтре масштабирования AMD FSR.</string>
     <string name="hint_setting_lcd_ghosting">Имитирует шлейф пикселей классических портативных ЖК-экранов. Поставьте 0% для четкого движения.</string>
-    <string name="hint_setting_overclock">Регулирует тактовую частоту эмулируемого ЦП от 50% до 400%. Выше снижает тормоза, но тратит больше заряда.</string>
+    <string name="hint_setting_overclock" formatted="false">Регулирует тактовую частоту эмулируемого ЦП от 50% до 400%. Выше снижает тормоза, но тратит больше заряда.</string>
     <string name="hint_setting_rewind">Непрерывно сохраняет снимки игры в память для перемотки назад в реальном времени. Отключается в режиме Хардкор.</string>
     <string name="hint_setting_rewind_speed">Задает скорость перемотки назад при удержании или запуске кнопки Rewind.</string>
     <string name="hint_setting_run_ahead">Выполняет скрытые кадры наперед для снижения задержки ввода. Более высокие значения сильно нагружают ЦП.</string>

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="hint_pause_achievements">Exibe progresso do RetroAchievements, conquistas e status Hardcore.</string>
     <string name="hint_pause_audio">Abre o mixer de audio ao vivo para ajustar volume geral e canais.</string>
@@ -44,7 +44,7 @@
     <string name="hint_setting_frame_skip">Pula quadros para manter o audio em velocidade normal em aparelhos lentos. Deixe desligado para maior fluidez.</string>
     <string name="hint_setting_fsr_sharpness">Controla a nitidez RCAS quando um filtro AMD FSR esta ativo.</string>
     <string name="hint_setting_lcd_ghosting">Simula o rastro classico de pixels LCD portateis. Defina 0% para imagem nitida.</string>
-    <string name="hint_setting_overclock">Ajusta a velocidade da CPU emulada de 50% a 400%. Valores maiores reduzem lentidao, mas usam mais bateria.</string>
+    <string name="hint_setting_overclock" formatted="false">Ajusta a velocidade da CPU emulada de 50% a 400%. Valores maiores reduzem lentidao, mas usam mais bateria.</string>
     <string name="hint_setting_rewind">Salva capturas em memoria para retroceder o jogo em tempo real. Desativado no modo Hardcore.</string>
     <string name="hint_setting_rewind_speed">Define a velocidade de retrocesso ao usar o botao Rewind.</string>
     <string name="hint_setting_run_ahead">Executa quadros ocultos adiantados para reduzir a latencia de entrada. Valores altos exigem mais CPU.</string>

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="hint_pause_achievements">Zeigt RetroAchievements-Fortschritt, Abzeichen und Hardcore-Status.</string>
     <string name="hint_pause_audio">Oeffnet den Audio-Mixer fuer Haupt- und Kanallautstaerke.</string>
@@ -44,7 +44,7 @@
     <string name="hint_setting_frame_skip">Ueberspringt Bilder fuer stabiles Audio auf langsamen Geraeten. Aus lassen fuer fluessigste Darstellung.</string>
     <string name="hint_setting_fsr_sharpness">Steuert die RCAS-Schaerfestaerke, wenn ein AMD-FSR-Filter aktiv ist.</string>
     <string name="hint_setting_lcd_ghosting">Simuliert klassische LCD-Nachzieheffekte. Auf 0% stellen fuer scharfe Bewegungen.</string>
-    <string name="hint_setting_overclock">Passt den emulierten CPU-Takt von 50% bis 400% an. Hoehere Werte mindern Ruckler, brauchen aber mehr Akku.</string>
+    <string name="hint_setting_overclock" formatted="false">Passt den emulierten CPU-Takt von 50% bis 400% an. Hoehere Werte mindern Ruckler, brauchen aber mehr Akku.</string>
     <string name="hint_setting_rewind">Speichert laufend Momentaufnahmen zum Zurueckspulen in Echtzeit. Im Hardcore-Modus deaktiviert.</string>
     <string name="hint_setting_rewind_speed">Legt die Rueckspulgeschwindigkeit beim Verwenden der Rewind-Taste fest.</string>
     <string name="hint_setting_run_ahead">Berechnet versteckte Frames im Voraus fuer geringere Eingabelatenz. Hoehere Werte belasten die CPU stark.</string>

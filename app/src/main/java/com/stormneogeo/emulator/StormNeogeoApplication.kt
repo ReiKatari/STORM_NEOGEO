@@ -10,6 +10,7 @@ import android.os.LocaleList
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatDelegate
 import com.stormneogeo.emulator.data.NeogeoPrefs
+import com.stormneogeo.emulator.data.StormEcosystemProfileSync
 import com.stormneogeo.emulator.ui.theme.AppOrientationManager
 import com.stormneogeo.emulator.ui.theme.AppThemeManager
 import com.stormneogeo.emulator.data.StormUserStorage
@@ -46,6 +47,7 @@ class StormNeogeoApplication : Application() {
         StormUserStorage.ensureAndMigrateAsync(this)
         AppOrientationManager.registerLifecycleCallbacks(this)
         AppThemeManager.init(this)
+        StormEcosystemProfileSync.syncFromDisk(this)
         createNotificationChannels()
     }
 

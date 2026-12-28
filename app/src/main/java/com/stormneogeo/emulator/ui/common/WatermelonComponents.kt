@@ -448,13 +448,15 @@ fun UnifiedBackButton(
     val isLandscape = cfg.screenWidthDp > cfg.screenHeightDp
     val resolvedSize = if (size != Dp.Unspecified) size else if (isLandscape) StormBackButtonLandscapeSize else StormBackButtonSize
     val resolvedIconSize = if (iconSize != Dp.Unspecified) iconSize else if (isLandscape) StormBackButtonLandscapeIconSize else StormBackButtonIconSize
+    val interactionSource = remember { MutableInteractionSource() }
     Box(
         modifier = modifier
             .size(resolvedSize)
             .clip(CircleShape)
             .background(colors.surface2)
             .border(1.5.dp, colors.green, CircleShape)
-            .bouncingClickable(onClick = onClick),
+            .stormTvFocusRing(interactionSource, shape = CircleShape)
+            .bouncingClickable(interactionSource = interactionSource, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -1289,7 +1291,7 @@ fun StormDsDialogScaffold(
             decorFitsSystemWindows = false,
         ),
     ) {
-        StormDialogImmersiveEffect()
+        StormDialogImmersiveEffect(onBack = onDismiss)
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -1797,7 +1799,7 @@ fun StormPlatformDropdown(
 }
 
 val STORM_REWIND_SPEED_OPTIONS = listOf(0.5f, 1.0f, 2.0f, 3.0f, 4.0f)
-val STORM_FAST_FORWARD_SPEED_OPTIONS = listOf(1.5f, 2.0f, 3.0f, 4.0f, 6.0f, 8.0f)
+val STORM_FAST_FORWARD_SPEED_OPTIONS = listOf(0.5f, 1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 16.0f)
 
 fun formatRewindSpeedLabel(speed: Float): String = when {
     speed <= 0.75f -> "0.5x"
@@ -1808,12 +1810,15 @@ fun formatRewindSpeedLabel(speed: Float): String = when {
 }
 
 fun formatFastForwardSpeedLabel(speed: Float): String = when {
-    speed <= 1.75f -> "1.5x"
+    speed <= 0.01f -> "MAX"
+    speed <= 0.75f -> "0.5x"
+    speed <= 1.25f -> "1x"
     speed <= 2.5f -> "2x"
     speed <= 3.5f -> "3x"
-    speed <= 5.0f -> "4x"
-    speed <= 7.0f -> "6x"
-    else -> "8x"
+    speed <= 4.5f -> "4x"
+    speed <= 5.5f -> "5x"
+    speed <= 6.5f -> "6x"
+    else -> "MAX"
 }
 
 @Composable
@@ -1830,7 +1835,7 @@ fun StormCircularSpeedRadialWheel(
     val colors = watermelon
     val density = LocalDensity.current
     val wheelSizeDp = 256.dp
-    val nodeSizeDp = 52.dp
+    val nodeSizeDp = if (options.size >= 8) 46.dp else 52.dp
     val hubSizeDp = 88.dp
     val ringRadiusPx = with(density) { 88.dp.toPx() }
     val nodeHalfPx = with(density) { (nodeSizeDp * 0.5f).toPx() }

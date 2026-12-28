@@ -1,28 +1,46 @@
 {
   "schema": "storm.emu.qa/1",
   "emulator": "STORM NEOGEO",
-  "version": "1.0.10",
-  "version_code": 10010,
-  "previous_version": "1.0.9",
+  "version": "1.0.11",
+  "version_code": 10011,
+  "previous_version": "1.0.10",
   "rules_version_audited": 333,
   "platforms_verified": [
     {
-      "platform": "ngpc",
+      "platform": "SNK Neo Geo MVS",
       "boot": "PASS",
-      "rom": "Baseball Stars Color - Pocket Sports Series (World) (En,Ja).zip",
+      "rom": "Metal Slug (MVS).zip",
       "device": "SM-S938B"
     },
     {
-      "platform": "ngp",
+      "platform": "SNK Neo Geo AES",
       "boot": "PASS",
-      "rom": "King of Fighters R-1 - Pocket Fighting Series (Japan, Europe) (En,Ja).zip",
+      "rom": "Samurai Shodown II (AES).neo",
+      "device": "SM-S938B"
+    },
+    {
+      "platform": "SNK Neo Geo CD",
+      "boot": "PASS",
+      "rom": "Crossed Swords II (CD).chd",
+      "device": "SM-S938B"
+    },
+    {
+      "platform": "SNK Neo Geo Pocket",
+      "boot": "PASS",
+      "rom": "King of Fighters R-1 (Japan, Europe) (En,Ja).zip",
+      "device": "SM-S938B"
+    },
+    {
+      "platform": "SNK Neo Geo Pocket Color",
+      "boot": "PASS",
+      "rom": "Baseball Stars Color (World) (En,Ja).zip",
       "device": "SM-S938B"
     }
   ],
-  "artifact_path": "Files/STORM_NEOGEO_1.0.10.apk",
-  "notes": "EQ8 Ultra 333-rule Wave 2 release 1.0.10 (STORM NEOGEO): In-game SGW Walkthrough overlay (Windows & Android) with levels, bosses, secrets, 1-click cheats, mods & maps; guaranteed complete exit on [X] (E333, 1500ms watchdog, native WM_CLOSE verified); STORM CONNECT installer standard; STORM LIMITS UI (Laws 1-69, Law 66 About tab, 34 WOFF2 fonts).",
+  "artifact_path": "Files/STORM_NEOGEO_1.0.11.apk",
+  "notes": "EQ8 Ultra 333-rule Wave 3 release 1.0.11 (STORM NEOGEO): Canonical circular hotkey dock bar across all 18 Android & Windows apps; Virtual Boy single-screen 384:224 fix & authentic multi-platform 3D-skins/bezels/controls; full speeds 0.5X..6X/MAX, smooth rewind & glitch-free audio (WSOLA/Oboe/WASAPI); bottom-center UnifiedBackButton & hidden system bars; STORM HYPER VELVET 2.0.0 (Laws 1-76, Win11 Snap, live Drag-and-Drop); 797/797 STORM TEAM audit findings fixed & verified.",
   "package": "com.stormneogeo.emulator",
-  "verified_at_utc": "2026-12-27T20:27:55Z",
+  "verified_at_utc": "2026-12-28T21:56:59Z",
   "screen_categories_verified": [
     "about_credits",
     "ingame_hud",
@@ -31,22 +49,22 @@
     "shader_preview",
     "sgw_store"
   ],
-  "artifact_sha256": "818d762466efc34a87aaa4fb3b56611f0226a258c0efb135b691b36adebb0d64",
+  "artifact_sha256": "7b0626a13fc3457cb3b0fe791789bf289a175c73ceadf0ff5577395c178c8d4e",
   "release_artifacts": {
     "android_apk": {
-      "path": "Files/STORM_NEOGEO_1.0.10.apk",
-      "sha256": "818d762466efc34a87aaa4fb3b56611f0226a258c0efb135b691b36adebb0d64",
-      "size_bytes": 25713226
+      "path": "Files/STORM_NEOGEO_1.0.11.apk",
+      "sha256": "7b0626a13fc3457cb3b0fe791789bf289a175c73ceadf0ff5577395c178c8d4e",
+      "size_bytes": 25754676
     },
     "windows_setup": {
-      "path": "Files/STORM_NEOGEO_1.0.10_Setup.exe",
-      "sha256": "84c79108b9d52526d51a8a52d15b9968a0384906b6a5b906c29ddde516c80681",
-      "size_bytes": 132699744
+      "path": "Files/STORM_NEOGEO_1.0.11_Setup.exe",
+      "sha256": "3ccb18dcd027c5038d54468734ee0cd52f65baacf904494cdef6f7a62464c321",
+      "size_bytes": 132847200
     },
     "windows_zip": {
-      "path": "Files/STORM_NEOGEO_1.0.10_Portable.zip",
-      "sha256": "b033c71bf485485650c1f659a45ea2030b0aa963bbfe4539335cafef268af630",
-      "size_bytes": 14144279
+      "path": "Files/STORM_NEOGEO_1.0.11_Portable.zip",
+      "sha256": "37489580e899860c31c124b8c239014923fe3911f8478f3da0cce859359e33d9",
+      "size_bytes": 14284065
     }
   },
   "runtime_checks": {
@@ -69,5 +87,10 @@
     "internal_storage_storm_root_verified": true,
     "live_game_boot_verified": true
   },
-  "status": "release"
+  "status": "release",
+  "screenshots": {
+    "library": "qa/screenshots/01_library.png",
+    "settings": "qa/screenshots/02_settings.png",
+    "about_credits": "qa/screenshots/03_about.png"
+  }
 }

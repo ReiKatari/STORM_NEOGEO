@@ -249,12 +249,14 @@ class FullLocalizationCompletenessTest {
     @Test
     fun windowsInstallerHas16LanguagesWithFullEntryParityAndMatchesCargoVersion() {
         val root = resolveRepoRoot()
+        val gradleVer = Regex("""versionName\s*=\s*"([^"]+)"""").find(File(root, "app/build.gradle.kts").readText(Charsets.UTF_8))!!.groupValues[1]
         val cargoToml = File(root, "windows/Cargo.toml").readText(Charsets.UTF_8)
-        assertTrue("windows/Cargo.toml must declare version = \"1.0.10\"", cargoToml.contains("version = \"1.0.10\""))
+        assertTrue("windows/Cargo.toml must declare version = \"$gradleVer\"", cargoToml.contains("version = \"$gradleVer\""))
 
         val instFile = File(root, "windows/installer/Program.cs")
         val instTxt = instFile.readText(Charsets.UTF_8)
-        assertTrue("Program.cs must declare AppVersion = \"1.0.10\"", instTxt.contains("private const string AppVersion = \"1.0.10\";"))
+        val gradleVerCs = Regex("""versionName\s*=\s*"([^"]+)"""").find(File(root, "app/build.gradle.kts").readText(Charsets.UTF_8))!!.groupValues[1]
+        assertTrue("Program.cs must declare AppVersion = \"$gradleVerCs\"", instTxt.contains("AppVersion = \"$gradleVerCs\";"))
         forbiddenDashes.forEach { ch ->
             assertFalse("Forbidden dash in Program.cs", instTxt.contains(ch))
         }

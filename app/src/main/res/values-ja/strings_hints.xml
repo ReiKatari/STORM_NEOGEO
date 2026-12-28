@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="hint_pause_achievements">RetroAchievementsの達成状況とハードコア状態を表示します。</string>
     <string name="hint_pause_audio">マスター音量や各チャンネル音量を調整するミキサーを開きます。</string>
@@ -44,7 +44,7 @@
     <string name="hint_setting_frame_skip">低性能端末で音声速度を保つため描画フレームを間引きます。滑らかさ優先ならオフにしてください。</string>
     <string name="hint_setting_fsr_sharpness">AMD FSRフィルタが有効なときのRCASシャープ強度を調整します。</string>
     <string name="hint_setting_lcd_ghosting">携帯機LCD特有の残像効果を再現します。0%でクッキリした動きになります。</string>
-    <string name="hint_setting_overclock">エミュレートCPUの動作クロックを50%から400%で調整します。高いほど処理落ちが減りますが電力消費が増えます。</string>
+    <string name="hint_setting_overclock" formatted="false">エミュレートCPUの動作クロックを50%から400%で調整します。高いほど処理落ちが減りますが電力消費が増えます。</string>
     <string name="hint_setting_rewind">プレイ状態をメモリに連続保存し、リアルタイムで巻き戻しできます。ハードコアモードでは無効です。</string>
     <string name="hint_setting_rewind_speed">巻き戻しボタン使用時の逆再生速度を設定します。</string>
     <string name="hint_setting_run_ahead">入力遅延を減らすため裏で先読みフレームを実行します。数値を上げるほどCPU負荷が大きくなります。</string>

@@ -275,6 +275,8 @@ struct StormNeogeoContext {
     float rumble_strength = 0.0f;
     storm::AudioDsp audio_dsp;
     storm::VideoPostProcessor video_pp;
+    float fast_forward_mult = 1.0f;
+    float rewind_accum = 0.0f;
     storm::RewindRingBuffer rewind;
     storm::MemSearchSession mem_search;
     storm::StormMultiplayerManager multiplayer;
@@ -510,6 +512,7 @@ static int16_t RETRO_CALLCONV cb_input_state(unsigned port, unsigned device, uns
         if (m & STORM_KEY_A)      bits |= (1 << RETRO_DEVICE_ID_JOYPAD_B);
         if (m & STORM_KEY_B)      bits |= (1 << RETRO_DEVICE_ID_JOYPAD_A);
         if (m & STORM_KEY_C)      bits |= (1 << RETRO_DEVICE_ID_JOYPAD_Y);
+        if (m & STORM_KEY_D)      bits |= (1 << RETRO_DEVICE_ID_JOYPAD_X);
         if (m & STORM_KEY_L)      bits |= (1 << RETRO_DEVICE_ID_JOYPAD_X) | (1 << RETRO_DEVICE_ID_JOYPAD_L);
         if (m & STORM_KEY_R)      bits |= (1 << RETRO_DEVICE_ID_JOYPAD_R);
         if (m & STORM_KEY_SELECT) bits |= (1 << RETRO_DEVICE_ID_JOYPAD_SELECT);
@@ -526,7 +529,7 @@ static int16_t RETRO_CALLCONV cb_input_state(unsigned port, unsigned device, uns
         case RETRO_DEVICE_ID_JOYPAD_B:      return (m & STORM_KEY_A) ? 1 : 0;
         case RETRO_DEVICE_ID_JOYPAD_A:      return (m & STORM_KEY_B) ? 1 : 0;
         case RETRO_DEVICE_ID_JOYPAD_Y:      return (m & STORM_KEY_C) ? 1 : 0;
-        case RETRO_DEVICE_ID_JOYPAD_X:      return (m & STORM_KEY_L) ? 1 : 0;
+        case RETRO_DEVICE_ID_JOYPAD_X:      return (m & (STORM_KEY_D | STORM_KEY_L)) ? 1 : 0;
         case RETRO_DEVICE_ID_JOYPAD_L:      return (m & STORM_KEY_L) ? 1 : 0;
         case RETRO_DEVICE_ID_JOYPAD_R:      return (m & STORM_KEY_R) ? 1 : 0;
         case RETRO_DEVICE_ID_JOYPAD_SELECT: return (m & STORM_KEY_SELECT) ? 1 : 0;
@@ -834,7 +837,10 @@ STORM_NEOGEO_API int storm_neogeo_run_frame(StormNeogeoContext* ctx) {
 }
 
 STORM_NEOGEO_API void storm_neogeo_set_fast_forward(StormNeogeoContext* ctx, float mult) {
-    if (ctx) ctx->audio_dsp.set_fast_forward_mult(mult);
+    if (!ctx) return;
+    const float eff = (mult <= 0.0f) ? 16.0f : std::clamp(mult, 0.25f, 16.0f);
+    ctx->fast_forward_mult = eff;
+    ctx->audio_dsp.set_fast_forward_mult(eff);
 }
 
 STORM_NEOGEO_API int storm_neogeo_get_video_info(const StormNeogeoContext* ctx, int* out_w, int* out_h, float* out_fps) {
@@ -962,12 +968,25 @@ STORM_NEOGEO_API int storm_neogeo_load_sram_file(StormNeogeoContext* ctx, const 
 STORM_NEOGEO_API int storm_neogeo_is_sram_dirty(const StormNeogeoContext* ctx) { return (ctx && ctx->sram_dirty) ? 1 : 0; }
 
 STORM_NEOGEO_API int storm_neogeo_rewind_step(StormNeogeoContext* ctx) { return storm_neogeo_rewind_step_speed(ctx, 1.0f); }
-STORM_NEOGEO_API int storm_neogeo_rewind_step_speed(StormNeogeoContext* ctx, float /*speed_mult*/) {
+STORM_NEOGEO_API int storm_neogeo_rewind_step_speed(StormNeogeoContext* ctx, float speed_mult) {
     if (!ctx || !ctx->rom_loaded || !ctx->api.unserialize) return -1;
     if (ctx->hardcore) return STORM_ERR_HARDCORE_BLOCKED;
     std::lock_guard<std::recursive_mutex> lk(ctx->mutex);
+    if (!std::isfinite(speed_mult) || speed_mult <= 0.0f) speed_mult = 1.0f;
+    const float clamped = std::clamp(speed_mult, 0.25f, 8.0f);
+    ctx->rewind_accum += clamped;
+    const int steps = static_cast<int>(ctx->rewind_accum);
+    if (steps <= 0) {
+        return ctx->rewind.available_frames() > 0 ? 0 : -1;
+    }
+    ctx->rewind_accum -= static_cast<float>(steps);
     std::vector<uint8_t> st;
-    if (!ctx->rewind.pop_state(st, true)) return -1;
+    bool got = false;
+    for (int i = 0; i < steps; ++i) {
+        if (!ctx->rewind.pop_state(st, true)) break;
+        got = true;
+    }
+    if (!got || st.empty()) return -1;
     return ctx->api.unserialize(st.data(), st.size()) ? 0 : -1;
 }
 STORM_NEOGEO_API int storm_neogeo_rewind_available_frames(const StormNeogeoContext* ctx) { return ctx ? ctx->rewind.available_frames() : 0; }

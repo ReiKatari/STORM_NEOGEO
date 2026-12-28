@@ -43,7 +43,7 @@ object SgwApiClient {
         """\([^()]*-\s*([0-9A-Fa-f]{6,16})\s*\)""",
         RegexOption.IGNORE_CASE,
     )
-    private val LEADING_TRANSLATION_PREFIX_REGEX = Regex("""(?i)^\s*(?:Перевод|Озвучка)\s*:\s*""")
+    private val LEADING_TRANSLATION_PREFIX_REGEX = Regex("""(?i)^\s*(?:\u041f\u0435\u0440\u0435\u0432\u043e\u0434|\u041e\u0437\u0432\u0443\u0447\u043a\u0430)\s*:\s*""")
     private val DATE_DD_MM_YYYY_REGEX = Regex("""\b\d{2}\.\d{2}\.\d{4}\b""")
     private val HTML_LINE_BREAK_REGEX = Regex("""(?i)<\s*(?:br\s*/?|/p|/div|/li)\s*>""")
     private val HTML_LIST_ITEM_REGEX = Regex("""(?i)<\s*li(?:\s[^>]*)?>""")
@@ -197,8 +197,8 @@ object SgwApiClient {
 
             val nameRelevant = name.contains("RUS", ignoreCase = true) ||
                 name.contains("MOD", ignoreCase = true) ||
-                name.contains("Перевод", ignoreCase = true) ||
-                name.contains("Озвучка", ignoreCase = true)
+                name.contains("\u041f\u0435\u0440\u0435\u0432\u043e\u0434", ignoreCase = true) ||
+                name.contains("\u041e\u0437\u0432\u0443\u0447\u043a\u0430", ignoreCase = true)
             val isLegacyRusStub = lang.equals("RUS", ignoreCase = true) ||
                 lang.equals("RU", ignoreCase = true)
 

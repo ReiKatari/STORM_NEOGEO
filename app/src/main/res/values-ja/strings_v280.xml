@@ -36,7 +36,7 @@
     <string name="shader_cat_pixel">ピクセル &amp; 補間</string>
     <string name="shader_cat_upscale_aa">アップスケール &amp; AA</string>
     <string name="storage_volume_internal">内部ストレージ</string>
-    <string name="storage_volume_microsd">MicroSD</string>
+    <string name="storage_volume_microsd">MicroSD カード</string>
     <string name="storage_volume_usb">USB OTG</string>
     <string name="storage_volumes_quick_summary">内部ストレージ・MicroSD・USB OTG を直接選択</string>
     <string name="storage_volumes_quick_title">ストレージクイック選択</string>
@@ -67,7 +67,6 @@
     <string name="remove_rom_directory_title">ディレクトリを削除しますか？</string>
     <string name="remove_rom_directory_message">ROM検索ディレクトリから %1$s を削除しますか？</string>
     <string name="action_remove">削除</string>
-
     <string name="filter_all_platforms">すべてのプラットフォーム</string>
     <string name="platform_selector_label">プラットフォーム</string>
     <string name="input_player1_title">プレイヤー 1</string>

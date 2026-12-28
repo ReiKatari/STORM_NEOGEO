@@ -14,7 +14,7 @@ object SgwVersionMatcher {
     private val YEAR_4_DIGITS_REGEX = Regex("""^(?:19|20)\d{2}$""")
     private val EXPLICIT_VERSION_REGEX = Regex("""(?i)(?:^|[\s._\-\[\(])(?:v|ver\.?|rev\.?|build)[\s._-]*\d+(?:\.\d+)*""")
     private val EXTRACT_TRANS_VERSION_REGEX = Regex(
-        """(?i)(?:^|[\s._\-\(\[])(?:rus|ru|russian|перевод|русификатор|storm[\s._-]*team)[^)\]]{0,24}?(?:v|ver\.?|rev\.?)?[\s._-]*(\d+\.\d+(?:\.\d+)?)(?=$|[\s._\-\]\)\+,a-zA-Z])"""
+        """(?i)(?:^|[\s._\-\(\[])(?:rus|ru|russian|\u043f\u0435\u0440\u0435\u0432\u043e\u0434|\u0440\u0443\u0441\u0438\u0444\u0438\u043a\u0430\u0442\u043e\u0440|storm[\s._-]*team)[^)\]]{0,24}?(?:v|ver\.?|rev\.?)?[\s._-]*(\d+\.\d+(?:\.\d+)?)(?=$|[\s._\-\]\)\+,a-zA-Z])"""
     )
     private val EXTRACT_BRACKETED_VERSION_REGEX = Regex(
         """(?i)[\(\[]\s*(?:v|ver\.?)?\s*(\d+\.\d+(?:\.\d+)?)\s*[\)\]]"""
@@ -26,7 +26,7 @@ object SgwVersionMatcher {
         """(?:^|[\s._\-\(\[])(\d+\.\d+(?:\.\d+)*)(?=$|[\s._\-\]\)\+,])"""
     )
     private val TRANSLATION_TAG_REGEX = Regex(
-        """(?i)(?:^|[\s._\-\[\(\{+,/])(?:rus|ru|russian|rusub|перевод|русификатор|storm[\s._-]*team)(?:$|[\s._\-\]\)\}+,/])"""
+        """(?i)(?:^|[\s._\-\[\(\{+,/])(?:rus|ru|russian|rusub|\u043f\u0435\u0440\u0435\u0432\u043e\u0434|\u0440\u0443\u0441\u0438\u0444\u0438\u043a\u0430\u0442\u043e\u0440|storm[\s._-]*team)(?:$|[\s._\-\]\)\}+,/])"""
     )
     private val MOD_RUS_TAG_REGEX = Regex(
         """(?i)[\[\(]\s*MOD\s*-\s*(?:M\.\s*)?RUS\b"""

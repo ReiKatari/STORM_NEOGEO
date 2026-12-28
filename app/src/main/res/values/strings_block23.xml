@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="storage_all_files_dialog_title">All Files Access</string>
     <string name="storage_all_files_dialog_message">Allow access to storage so the emulator can scan game folders, ROM archives, BIOS files, and save backups on your device and SD card.</string>

@@ -1,4 +1,7 @@
 package com.stormneogeo.emulator.ui.emulator
+import com.stormneogeo.emulator.ui.common.UnifiedBackButton
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.activity.compose.BackHandler
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -75,7 +78,7 @@ import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 /**
- * Floating translucent in-game Walkthrough overlay ("Прохождение") modeled on STORM GAMES WORLD.
+ * Floating translucent in-game Walkthrough overlay ("Walkthrough") modeled on STORM GAMES WORLD.
  * NEVER pauses the running emulator. Isolated Compose state so opening/scrolling causes zero
  * recomposition of the game viewport or touch gamepad.
  * Strictly ASCII hyphen '-'.
@@ -96,13 +99,14 @@ fun StormWalkthroughHudHost(
         if (!expanded && gameTitle.isNotBlank()) {
             Surface(
                 modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(top = 8.dp, end = 10.dp)
+                    .align(Alignment.TopCenter)
+                    .statusBarsPadding()
+                    .padding(top = 6.dp)
                     .offset { IntOffset(pillOffsetX.roundToInt(), pillOffsetY.roundToInt()) }
                     .pointerInput(Unit) {
                         detectDragGestures { change, drag ->
                             change.consume()
-                            pillOffsetX = (pillOffsetX + drag.x).coerceIn(-600f, 0f)
+                            pillOffsetX = (pillOffsetX + drag.x).coerceIn(-260f, 260f)
                             pillOffsetY = (pillOffsetY + drag.y).coerceIn(0f, 900f)
                         }
                     }
@@ -152,6 +156,7 @@ fun StormWalkthroughOverlay(
 ) {
     if (!visible) return
 
+
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
@@ -164,6 +169,7 @@ fun StormWalkthroughOverlay(
     var errorMsg by remember(gameTitle) { mutableStateOf("") }
     var search by remember(gameTitle) { mutableStateOf("") }
     var minimized by remember { mutableStateOf(false) }
+    BackHandler(enabled = !minimized) { onDismiss() }
     var settingsOpen by remember { mutableStateOf(false) }
     var sizePreset by remember { mutableStateOf(1) } // 0=Compact, 1=Medium, 2=Large
     var expandedIds by remember(gameTitle) { mutableStateOf<Set<String>>(emptySet()) }
@@ -308,7 +314,7 @@ fun StormWalkthroughOverlay(
 
         Column(
             modifier = Modifier
-                .align(Alignment.TopEnd)
+                .align(Alignment.Center)
                 .padding(12.dp)
                 .offset { IntOffset(offsetX.roundToInt(), offsetY.roundToInt()) }
                 .width(targetWidthDp)
@@ -380,15 +386,6 @@ fun StormWalkthroughOverlay(
                     modifier = Modifier
                         .size(22.dp)
                         .clickable { minimized = true; settingsOpen = false }
-                        .padding(2.dp),
-                )
-                Icon(
-                    Icons.Default.Close,
-                    contentDescription = "Close",
-                    tint = txtColor,
-                    modifier = Modifier
-                        .size(22.dp)
-                        .clickable { onDismiss() }
                         .padding(2.dp),
                 )
             }
@@ -560,6 +557,16 @@ fun StormWalkthroughOverlay(
                 onLoadBatch = { cnt -> loadBatchChapters(cnt) },
                 onApplyCheat = onApplyCheat,
             )
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Color.Black.copy(alpha = 0.28f))
+                    .padding(vertical = 6.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                UnifiedBackButton(onClick = onDismiss)
+            }
         }
     }
 }

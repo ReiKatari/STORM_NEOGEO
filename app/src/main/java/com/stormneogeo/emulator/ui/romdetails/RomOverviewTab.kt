@@ -688,12 +688,12 @@ private fun RomTechPassportCard(
     }
     val platformFullSpec = remember(rom.platform, rom.platformLabel) {
         when (rom.platform) {
-            NativeCore.PLATFORM_GB -> "SNK Neo Geo MVS"
-            NativeCore.PLATFORM_GBC -> "SNK Neo Geo CD"
-            NativeCore.PLATFORM_GBA -> "SNK Neo Geo Pocket"
-            NativeCore.PLATFORM_SGB -> "SNK Neo Geo AES"
-            NativeCore.PLATFORM_ANALOGUE_POCKET -> "Analogue Pocket"
-            NativeCore.PLATFORM_POKEMON_MINI -> "SNK Neo Geo Pocket Color"
+            NativeCore.PLATFORM_NEOGEO_MVS -> "SNK Neo Geo MVS"
+            NativeCore.PLATFORM_NEOGEO_CD -> "SNK Neo Geo CD"
+            NativeCore.PLATFORM_NGP -> "SNK Neo Geo Pocket"
+            NativeCore.PLATFORM_NEOGEO_AES -> "SNK Neo Geo AES"
+            NativeCore.PLATFORM_NEOGEO_X -> "SNK Neo Geo X"
+            NativeCore.PLATFORM_NGPC -> "SNK Neo Geo Pocket Color"
             else -> rom.platformLabel
         }
     }

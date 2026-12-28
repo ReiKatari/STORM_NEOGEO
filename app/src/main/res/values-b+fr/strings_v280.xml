@@ -36,7 +36,7 @@
     <string name="shader_cat_pixel">Pixel et lissage</string>
     <string name="shader_cat_upscale_aa">Mise à l\'échelle et anticrénelage</string>
     <string name="storage_volume_internal">Stockage interne</string>
-    <string name="storage_volume_microsd">MicroSD</string>
+    <string name="storage_volume_microsd">Carte MicroSD</string>
     <string name="storage_volume_usb">USB OTG</string>
     <string name="storage_volumes_quick_summary">Choisir le stockage interne, MicroSD ou USB OTG</string>
     <string name="storage_volumes_quick_title">Volumes de stockage</string>
@@ -67,7 +67,6 @@
     <string name="remove_rom_directory_title">Supprimer le répertoire ?</string>
     <string name="remove_rom_directory_message">Supprimer %1$s des répertoires de recherche de ROM ?</string>
     <string name="action_remove">Supprimer</string>
-
     <string name="filter_all_platforms">Toutes les plateformes</string>
     <string name="platform_selector_label">Plateforme</string>
     <string name="input_player1_title">Joueur 1</string>
@@ -75,7 +74,7 @@
     <string name="input_swap_players">Échanger 1J / 2J</string>
     <string name="input_connected_devices">Manettes connectées</string>
     <string name="input_no_devices">Aucune manette physique détectée</string>
-    <string name="input_auto_assigned">Auto</string>
+    <string name="input_auto_assigned">Automatique</string>
     <string name="pause_active_port_fmt">Port tactile : %dJ</string>
     <string name="toast_port_switched_fmt">Port virtuel actif : %dJ</string>
     <string name="toast_players_swapped">Joueurs 1 et 2 échangés</string>
@@ -97,7 +96,7 @@
     <string name="rom_delete_failed_toast">Impossible de supprimer le fichier ROM</string>
     <string name="sgw_direct_play_title">Jeu direct SGW (Bibliothèque cloud)</string>
     <string name="sgw_direct_play_sub">Afficher les jeux STORM GAMES WORLD dans la bibliothèque et les charger au lancement</string>
-    <string name="sgw_cloud_badge">CLOUD</string>
+    <string name="sgw_cloud_badge">NUAGE</string>
     <string name="sgw_streaming_toast">Téléchargement depuis STORM GAMES WORLD...</string>
     <string name="sgw_stream_failed_toast">Échec du chargement depuis STORM GAMES WORLD</string>
     <string name="toast_slow_motion_on">Ralenti : ACTIVÉ (0.5x)</string>

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="hint_pause_achievements">Affiche la progression RetroAchievements, succes et mode Hardcore.</string>
     <string name="hint_pause_audio">Ouvre le mixeur audio en direct pour regler le volume global et des canaux.</string>
@@ -44,7 +44,7 @@
     <string name="hint_setting_frame_skip">Ignore des images pour garder un audio fluide sur les appareils lents. Laissez desactive pour plus de fluidite.</string>
     <string name="hint_setting_fsr_sharpness">Regle l\'intensite de nettete RCAS lorsqu\'un filtre AMD FSR est actif.</string>
     <string name="hint_setting_lcd_ghosting">Simule la remanence LCD portable classique. Reglez a 0% pour une image nette.</string>
-    <string name="hint_setting_overclock">Regle la frequence CPU emulee de 50% a 400%. Des valeurs elevees reduisent les ralentissements mais consomment plus.</string>
+    <string name="hint_setting_overclock" formatted="false">Regle la frequence CPU emulee de 50% a 400%. Des valeurs elevees reduisent les ralentissements mais consomment plus.</string>
     <string name="hint_setting_rewind">Enregistre des instantanes en memoire pour rembobiner en temps reel. Desactive en mode Hardcore.</string>
     <string name="hint_setting_rewind_speed">Definit la vitesse de rembobinage avec le bouton Rewind.</string>
     <string name="hint_setting_run_ahead">Calcule des images en avance pour reduire la latence des commandes. Exige nettement plus de puissance CPU.</string>

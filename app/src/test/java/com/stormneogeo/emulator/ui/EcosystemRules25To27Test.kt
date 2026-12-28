@@ -185,10 +185,10 @@ class EcosystemRules25To27Test {
         assertEquals(2, wheelOpened)
 
         // 5. Verify FF & Rewind radial speed ranges
-        assertEquals(listOf(1.5f, 2.0f, 3.0f, 4.0f, 6.0f, 8.0f), STORM_FAST_FORWARD_SPEED_OPTIONS)
+        assertEquals(listOf(0.5f, 1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 16.0f), STORM_FAST_FORWARD_SPEED_OPTIONS)
         assertEquals(listOf(0.5f, 1.0f, 2.0f, 3.0f, 4.0f), STORM_REWIND_SPEED_OPTIONS)
-        assertEquals("1.5x", formatFastForwardSpeedLabel(1.5f))
-        assertEquals("8x", formatFastForwardSpeedLabel(8.0f))
+        assertEquals("0.5x", formatFastForwardSpeedLabel(0.5f))
+        assertEquals("MAX", formatFastForwardSpeedLabel(16.0f))
         assertEquals("0.5x", formatRewindSpeedLabel(0.5f))
         assertEquals("4x", formatRewindSpeedLabel(4.0f))
 
@@ -204,6 +204,6 @@ class EcosystemRules25To27Test {
         assertTrue(winCoreAbi.contains("flush_rewind_audio"))
 
         val winAppJs = File(root, "windows/ui/app.js").readText(Charsets.UTF_8)
-        assertTrue(winAppJs.contains("hk_rewind") && winAppJs.contains("hk_ff"))
+        assertTrue(winAppJs.contains("hk_rewind") && (winAppJs.contains("hk_ff") || winAppJs.contains("hk_speed_cycle")))
     }
 }

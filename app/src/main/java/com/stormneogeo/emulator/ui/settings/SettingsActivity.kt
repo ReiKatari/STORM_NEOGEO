@@ -211,6 +211,7 @@ class SettingsActivity : AppCompatActivity() {
     private var pendingShaderSystem: ConsoleSystem = ConsoleSystem.NGP
     private var pendingBezelSystem: ConsoleSystem = ConsoleSystem.NGP
     private val shaderRefreshTick = mutableIntStateOf(0)
+    private val biosRefreshTick = mutableIntStateOf(0)
     private var onCycleFocusBlock: ((Int) -> Boolean)? = null
 
     private val biosPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -222,14 +223,15 @@ class SettingsActivity : AppCompatActivity() {
                 if (f != null) {
                     NeogeoPrefs.updateCoreConfig { cfg ->
                         when (target) {
-                            "gb" -> cfg.copy(biosGbPath = f.absolutePath)
-                            "gbc" -> cfg.copy(biosGbcPath = f.absolutePath)
-                            "gba" -> cfg.copy(biosGbaPath = f.absolutePath)
-                            "sgb" -> cfg.copy(biosSgbPath = f.absolutePath)
-                            "min" -> cfg.copy(biosMinPath = f.absolutePath)
+                            "main" -> cfg.copy(biosPrimaryPath = f.absolutePath)
+                            "alt" -> cfg.copy(biosSecondaryPath = f.absolutePath)
+                            "cd" -> cfg.copy(biosHandheldPath = f.absolutePath)
+                            "handheld" -> cfg.copy(biosAddonPath = f.absolutePath)
+                            "extra" -> cfg.copy(biosExtraPath = f.absolutePath)
                             else -> cfg
                         }
                     }
+                    biosRefreshTick.intValue++
                     Toast.makeText(this@SettingsActivity, "BIOS: ${f.name}", Toast.LENGTH_SHORT).show()
                 }
             }
@@ -306,6 +308,7 @@ class SettingsActivity : AppCompatActivity() {
                     activeInputPlayer = activeInputPlayerState.intValue,
                     onSelectInputPlayer = { activeInputPlayerState.intValue = it.coerceIn(1, 2) },
                     shaderTick = shaderRefreshTick.intValue,
+                    biosTick = biosRefreshTick.intValue,
                     launchedInGame = launchedInGame,
                     onReturnToGame = {
                         setResult(RESULT_OK, Intent().putExtra("return_direct_to_game", true))
@@ -481,6 +484,7 @@ private enum class SettingsChoiceKind {
     FPS_POSITION,
     UPDATE_CHANNEL,
     UPDATE_SOURCE,
+    FAST_FORWARD_SPEED,
     REWIND_SPEED,
     LEFT_CONTROL_MODE,
 }
@@ -491,6 +495,7 @@ private fun SettingsScreen(
     activeInputPlayer: Int = 1,
     onSelectInputPlayer: (Int) -> Unit = {},
     shaderTick: Int,
+    biosTick: Int = 0,
     launchedInGame: Boolean = false,
     onReturnToGame: () -> Unit = {},
     onCloseActivity: () -> Unit,
@@ -555,6 +560,7 @@ private fun SettingsScreen(
         ConsoleSystem.entries.firstOrNull { it.name == controlsTabSystemName } ?: ConsoleSystem.NGP
     }
     var showVulkanDriverSheet by remember { mutableStateOf(false) }
+    var showBiosManagerDialog by remember { mutableStateOf(false) }
     var showResetAllConfirm by remember { mutableStateOf(false) }
     var foundUpdate by remember { mutableStateOf<DualMirrorUpdateBundle?>(null) }
     var activeProgressVersion by remember { mutableStateOf<String?>(null) }
@@ -723,7 +729,7 @@ private fun SettingsScreen(
     val langTagLabel = when (cfg.appLanguage) {
         "system", "" -> stringResource(R.string.language_system)
         "en" -> "English"
-        "ru" -> "Русский"
+        "ru" -> "\u0420\u0443\u0441\u0441\u043a\u0438\u0439"
         "de" -> "Deutsch"
         "fr" -> "Français"
         "es" -> "Español"
@@ -755,7 +761,7 @@ private fun SettingsScreen(
         SettingsSearchEntry(stringResource(R.string.sys_run_ahead), if (cfg.runAheadFrames == 0) stringResource(R.string.off_label) else stringResource(R.string.unit_frames_short, cfg.runAheadFrames), stringResource(R.string.set_system_title), SettingsPage.SYSTEM, Icons.Filled.Memory),
         SettingsSearchEntry(stringResource(R.string.sys_rewind), stringResource(R.string.sys_cat_cpu), stringResource(R.string.set_system_title), SettingsPage.SYSTEM, Icons.Filled.Memory),
         SettingsSearchEntry(stringResource(R.string.sys_skip_bios), stringResource(R.string.sys_cat_bios), stringResource(R.string.set_system_title), SettingsPage.SYSTEM, Icons.Filled.Memory),
-        SettingsSearchEntry(stringResource(R.string.bios_min_label), stringResource(R.string.bios_min_optional), stringResource(R.string.set_system_title), SettingsPage.SYSTEM, Icons.Filled.Memory),
+        SettingsSearchEntry(stringResource(R.string.bios_mgr_open), stringResource(R.string.bios_mgr_subtitle), stringResource(R.string.set_system_title), SettingsPage.SYSTEM, Icons.Filled.Memory),
         SettingsSearchEntry(stringResource(R.string.vid_renderer_title), rendererShort, stringResource(R.string.set_video_title), SettingsPage.VIDEO, Icons.Filled.Tv),
         SettingsSearchEntry(stringResource(R.string.vk_mgr_title), stringResource(R.string.vid_vulkan_driver_cat), stringResource(R.string.set_video_title), SettingsPage.VIDEO, Icons.Filled.Tv),
         SettingsSearchEntry(stringResource(R.string.vid_scale), stringResource(R.string.vid_scale_native_res_fmt, cfg.resolutionScale, activeResDim), stringResource(R.string.set_video_title), SettingsPage.VIDEO, Icons.Filled.AspectRatio),
@@ -779,6 +785,7 @@ private fun SettingsScreen(
         SettingsSearchEntry(stringResource(R.string.tv_calibration_title), stringResource(R.string.tv_calibration_desc), stringResource(R.string.set_video_title), SettingsPage.VIDEO, Icons.Filled.Tv),
         SettingsSearchEntry(stringResource(R.string.aud_interp_title), audioInterpShort, stringResource(R.string.set_audio_title), SettingsPage.AUDIO, Icons.Filled.GraphicEq),
         SettingsSearchEntry(stringResource(R.string.aud_highpass), stringResource(R.string.aud_cat_output), stringResource(R.string.set_audio_title), SettingsPage.AUDIO, Icons.Filled.GraphicEq),
+        SettingsSearchEntry(stringResource(R.string.sys_ff_speed), com.stormneogeo.emulator.ui.common.formatFastForwardSpeedLabel(cfg.fastForwardMultiplier), stringResource(R.string.set_controls_title), SettingsPage.CONTROLS, Icons.Filled.Speed),
         SettingsSearchEntry(stringResource(R.string.ctrl_gamepad), stringResource(R.string.ctrl_gamepad_sub), stringResource(R.string.set_controls_title), SettingsPage.GAMEPAD, Icons.Filled.Gamepad),
         SettingsSearchEntry(stringResource(R.string.save_auto_exit_title), stringResource(R.string.save_auto_exit_sub), stringResource(R.string.set_save_files), SettingsPage.SAVE_FILES, Icons.Filled.Save),
         SettingsSearchEntry(stringResource(R.string.save_auto_load_title), stringResource(R.string.save_auto_load_sub), stringResource(R.string.set_save_files), SettingsPage.SAVE_FILES, Icons.Filled.Save),
@@ -1095,44 +1102,10 @@ private fun SettingsScreen(
                         checked = cfg.skipBiosIntro,
                         onCheckedChange = { c -> NeogeoPrefs.updateCoreConfig { it.copy(skipBiosIntro = c) } },
                     )
-
-                    val notConfiguredLabel = stringResource(R.string.bios_not_configured)
-                    listOf(
-                        Triple("BIOS GB", cfg.biosGbPath, "gb"),
-                        Triple("BIOS GBC", cfg.biosGbcPath, "gbc"),
-                        Triple("BIOS GBA", cfg.biosGbaPath, "gba"),
-                    ).forEach { (biosTitle, biosPath, target) ->
-                        val summary = if (biosPath.isNotBlank()) {
-                            java.io.File(biosPath).name
-                        } else {
-                            notConfiguredLabel
-                        }
-                        StormDsPreferenceCard(
-                            title = biosTitle,
-                            summary = summary,
-                            onClick = { onPickBios(target) },
-                        )
-                    }
                     StormDsPreferenceCard(
-                        title = stringResource(R.string.bios_min_label),
-                        summary = if (cfg.biosMinPath.isNotBlank()) {
-                            java.io.File(cfg.biosMinPath).name
-                        } else {
-                            stringResource(R.string.bios_min_optional)
-                        },
-                        onClick = { onPickBios("min") },
-                        trailing = if (cfg.biosMinPath.isNotBlank()) {
-                            {
-                                IconButton(onClick = { NeogeoPrefs.updateCoreConfig { it.copy(biosMinPath = "") } }) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Close,
-                                        contentDescription = stringResource(R.string.reset),
-                                        tint = colors.red,
-                                        modifier = Modifier.size(18.dp),
-                                    )
-                                }
-                            }
-                        } else null,
+                        title = stringResource(R.string.bios_mgr_open),
+                        summary = stringResource(R.string.bios_mgr_subtitle),
+                        onClick = { showBiosManagerDialog = true },
                     )
                 }
 
@@ -1423,7 +1396,7 @@ private fun SettingsScreen(
                         NativeCore.CC_REDUCE_CONTRAST to R.string.cc_reduce_contrast,
                         NativeCore.CC_LOW_CONTRAST to R.string.cc_low_contrast,
                         NativeCore.CC_MODERN_ACCURATE to R.string.cc_modern_accurate,
-                        NativeCore.CC_GBA_AGB_AGS to R.string.cc_gba_agb_ags,
+                        NativeCore.CC_DISPLAY_CUSTOM to R.string.cc_display_custom,
                     )
                     val activeCcRes = ccModes.firstOrNull { it.first == cfg.colorCorrectionMode }?.second
                         ?: R.string.cc_modern_balanced
@@ -1706,6 +1679,11 @@ private fun SettingsScreen(
                         onClick = { activeChoiceDialog = SettingsChoiceKind.REWIND_SPEED },
                     )
 
+                    StormDsPreferenceCard(
+                        title = stringResource(R.string.sys_ff_speed),
+                        summary = com.stormneogeo.emulator.ui.common.formatFastForwardSpeedLabel(cfg.fastForwardMultiplier),
+                        onClick = { activeChoiceDialog = SettingsChoiceKind.FAST_FORWARD_SPEED },
+                    )
                     StormDsPreferenceCategory(stringResource(R.string.ctrl_gamepad))
                     StormDsPreferenceCard(
                         title = "${stringResource(R.string.ctrl_gamepad)} - P1",
@@ -1920,7 +1898,7 @@ private fun SettingsScreen(
                     val langDisplayOptions = listOf(
                         Triple("system", "\uD83C\uDF10", stringResource(R.string.language_system)),
                         Triple("en", "\uD83C\uDDFA\uD83C\uDDF8", "English"),
-                        Triple("ru", "\uD83C\uDDF7\uD83C\uDDFA", "Русский"),
+                        Triple("ru", "\uD83C\uDDF7\uD83C\uDDFA", "\u0420\u0443\u0441\u0441\u043a\u0438\u0439"),
                         Triple("de", "\uD83C\uDDE9\uD83C\uDDEA", "Deutsch"),
                         Triple("fr", "\uD83C\uDDEB\uD83C\uDDF7", "Français"),
                         Triple("es", "\uD83C\uDDEA\uD83C\uDDF8", "Español"),
@@ -1965,6 +1943,17 @@ private fun SettingsScreen(
                         title = stringResource(R.string.language_title),
                         summary = "${activeLangTriple.second} ${activeLangTriple.third}",
                         onClick = { activeChoiceDialog = SettingsChoiceKind.LANGUAGE },
+                    )
+                    StormDsSwitchPreferenceCard(
+                        title = stringResource(R.string.ecosystem_sync_title),
+                        summary = stringResource(R.string.ecosystem_sync_sub),
+                        checked = cfg.ecosystemSync,
+                        onCheckedChange = { c ->
+                            NeogeoPrefs.updateCoreConfig { it.copy(ecosystemSync = c) }
+                            if (c) {
+                                com.stormneogeo.emulator.data.StormEcosystemProfileSync.writeProfile(context)
+                            }
+                        },
                     )
 
                     StormDsPreferenceCategory(stringResource(R.string.gen_cat_pause))
@@ -2243,6 +2232,14 @@ private fun SettingsScreen(
         VulkanDriverManagerSheet(onDismiss = { showVulkanDriverSheet = false })
     }
 
+    if (showBiosManagerDialog) {
+        NeogeoBiosManagerDialog(
+            biosTick = biosTick,
+            onPickBios = onPickBios,
+            onDismiss = { showBiosManagerDialog = false },
+        )
+    }
+
     activeChoiceDialog?.let { kind ->
         SettingsChoiceDialogHost(
             kind = kind,
@@ -2491,7 +2488,7 @@ private fun SettingsChoiceDialogHost(
             Triple(NativeCore.CC_REDUCE_CONTRAST, R.string.cc_reduce_contrast, R.string.cc_reduce_contrast_desc),
             Triple(NativeCore.CC_LOW_CONTRAST, R.string.cc_low_contrast, R.string.cc_low_contrast_desc),
             Triple(NativeCore.CC_MODERN_ACCURATE, R.string.cc_modern_accurate, R.string.cc_modern_accurate_desc),
-            Triple(NativeCore.CC_GBA_AGB_AGS, R.string.cc_gba_agb_ags, R.string.cc_gba_agb_ags_desc),
+            Triple(NativeCore.CC_DISPLAY_CUSTOM, R.string.cc_display_custom, R.string.cc_display_custom_desc),
         )
         val selIdx = ccModes.indexOfFirst { it.first == cfg.colorCorrectionMode }.coerceAtLeast(2)
         val opts = ccModes.map { (_, resId, descRes) ->
@@ -3010,7 +3007,7 @@ private fun SettingsChoiceDialogHost(
             options = opts,
             selectedIndex = selIdx,
             onSelect = { idx ->
-                themes.getOrNull(idx)?.let { AppThemeManager.updateTheme(context, it) }
+                themes.getOrNull(idx)?.let { AppThemeManager.updateTheme(context, it); com.stormneogeo.emulator.data.StormEcosystemProfileSync.writeProfile(context) }
             },
             onDismiss = onDismiss,
         )
@@ -3030,7 +3027,7 @@ private fun SettingsChoiceDialogHost(
             },
             selectedIndex = selIdx,
             onSelect = { idx ->
-                ACCENT_PRESETS.getOrNull(idx)?.let { AppThemeManager.updateAccent(context, it.key) }
+                ACCENT_PRESETS.getOrNull(idx)?.let { AppThemeManager.updateAccent(context, it.key); com.stormneogeo.emulator.data.StormEcosystemProfileSync.writeProfile(context) }
             },
             onDismiss = onDismiss,
         )
@@ -3040,7 +3037,7 @@ private fun SettingsChoiceDialogHost(
         val langs = listOf(
             "system" to "\uD83C\uDF10 ${stringResource(R.string.language_system)}",
             "en" to "\uD83C\uDDFA\uD83C\uDDF8 English",
-            "ru" to "\uD83C\uDDF7\uD83C\uDDFA Русский",
+            "ru" to "\uD83C\uDDF7\uD83C\uDDFA \u0420\u0443\u0441\u0441\u043a\u0438\u0439",
             "de" to "\uD83C\uDDE9\uD83C\uDDEA Deutsch",
             "fr" to "\uD83C\uDDEB\uD83C\uDDF7 Français",
             "es" to "\uD83C\uDDEA\uD83C\uDDF8 Español",
@@ -3064,6 +3061,7 @@ private fun SettingsChoiceDialogHost(
                 val tag = langs.getOrElse(idx) { langs.first() }.first
                 NeogeoPrefs.updateCoreConfig { it.copy(appLanguage = tag) }
                 NeogeoPrefs.applyAppLanguage(tag)
+                com.stormneogeo.emulator.data.StormEcosystemProfileSync.writeProfile(context)
             },
             onDismiss = onDismiss,
         )
@@ -3106,6 +3104,26 @@ private fun SettingsChoiceDialogHost(
             options = opts,
             selectedIndex = selIdx,
             onSelect = { idx -> NeogeoPrefs.updateCoreConfig { it.copy(fpsCounterPosition = idx) } },
+            onDismiss = onDismiss,
+        )
+    }
+
+    if (kind == SettingsChoiceKind.FAST_FORWARD_SPEED) {
+        val speeds = com.stormneogeo.emulator.ui.common.STORM_FAST_FORWARD_SPEED_OPTIONS
+        val selIdx = speeds.indexOfFirst { kotlin.math.abs(it - cfg.fastForwardMultiplier) < 0.15f }.coerceAtLeast(1)
+        val opts = speeds.map { spd ->
+            StormChoiceOption(title = com.stormneogeo.emulator.ui.common.formatFastForwardSpeedLabel(spd))
+        }
+        StormSettingsChoiceDialog(
+            title = stringResource(R.string.sys_ff_speed),
+            subtitle = opts[selIdx].title,
+            icon = Icons.Filled.Speed,
+            options = opts,
+            selectedIndex = selIdx,
+            onSelect = { idx ->
+                val chosen = speeds.getOrElse(idx) { 2.0f }
+                NeogeoPrefs.updateCoreConfig { it.copy(fastForwardMultiplier = chosen) }
+            },
             onDismiss = onDismiss,
         )
     }

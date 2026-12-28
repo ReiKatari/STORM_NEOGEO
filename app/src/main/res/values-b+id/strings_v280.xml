@@ -14,7 +14,7 @@
     <string name="shader_cat_pixel">Piksel &amp; Penghalusan</string>
     <string name="shader_cat_upscale_aa">Upscale &amp; Anti-Aliasing (Halus)</string>
     <string name="storage_volume_internal">Penyimpanan Internal</string>
-    <string name="storage_volume_microsd">MicroSD</string>
+    <string name="storage_volume_microsd">Kartu MicroSD</string>
     <string name="storage_volume_usb">USB OTG</string>
     <string name="storage_volumes_quick_summary">Pilih Penyimpanan Internal, MicroSD, atau USB OTG</string>
     <string name="storage_volumes_quick_title">Volume Penyimpanan Cepat</string>
@@ -45,7 +45,6 @@
     <string name="remove_rom_directory_title">Hapus direktori?</string>
     <string name="remove_rom_directory_message">Hapus %1$s dari direktori pencarian ROM?</string>
     <string name="action_remove">Hapus</string>
-
     <string name="filter_all_platforms">Semua Platform</string>
     <string name="platform_selector_label">Sistem Platform</string>
     <string name="input_player1_title">Pemain 1</string>
@@ -75,7 +74,7 @@
     <string name="rom_delete_failed_toast">Gagal menghapus berkas ROM</string>
     <string name="sgw_direct_play_title">SGW Direct Play (Pustaka Cloud)</string>
     <string name="sgw_direct_play_sub">Tampilkan game STORM GAMES WORLD di pustaka dan unduh saat diluncurkan</string>
-    <string name="sgw_cloud_badge">CLOUD</string>
+    <string name="sgw_cloud_badge">AWAN</string>
     <string name="sgw_streaming_toast">Mengunduh game dari STORM GAMES WORLD...</string>
     <string name="sgw_stream_failed_toast">Gagal memuat game dari STORM GAMES WORLD</string>
     <string name="toast_slow_motion_on">Gerak Lambat: AKTIF (0.5x)</string>

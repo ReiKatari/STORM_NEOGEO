@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="storage_all_files_dialog_title">Acesso a todos os arquivos</string>
     <string name="storage_all_files_dialog_message">Permita o acesso ao armazenamento para que o emulador possa verificar pastas de jogos, arquivos ROM, BIOS e saves.</string>

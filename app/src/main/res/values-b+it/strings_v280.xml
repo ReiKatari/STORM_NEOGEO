@@ -36,7 +36,7 @@
     <string name="shader_cat_pixel">Pixel e filtro</string>
     <string name="shader_cat_upscale_aa">Upscaling e antialiasing</string>
     <string name="storage_volume_internal">Memoria interna</string>
-    <string name="storage_volume_microsd">MicroSD</string>
+    <string name="storage_volume_microsd">Scheda MicroSD</string>
     <string name="storage_volume_usb">USB OTG</string>
     <string name="storage_volumes_quick_summary">Seleziona archiviazione interna, MicroSD o USB OTG</string>
     <string name="storage_volumes_quick_title">Volumi di archiviazione</string>
@@ -67,7 +67,6 @@
     <string name="remove_rom_directory_title">Rimuovere la directory?</string>
     <string name="remove_rom_directory_message">Rimuovere %1$s dalle directory di ricerca delle ROM?</string>
     <string name="action_remove">Rimuovi</string>
-
     <string name="filter_all_platforms">Tutte le piattaforme</string>
     <string name="platform_selector_label">Piattaforma</string>
     <string name="input_player1_title">Giocatore 1</string>
@@ -75,7 +74,7 @@
     <string name="input_swap_players">Scambia 1P / 2P</string>
     <string name="input_connected_devices">Controller connessi</string>
     <string name="input_no_devices">Nessun gamepad fisico rilevato</string>
-    <string name="input_auto_assigned">Auto</string>
+    <string name="input_auto_assigned">Automatico</string>
     <string name="pause_active_port_fmt">Porta touch: %dP</string>
     <string name="toast_port_switched_fmt">Porta virtuale attiva: %dP</string>
     <string name="toast_players_swapped">Giocatore 1 e Giocatore 2 scambiati</string>
@@ -105,7 +104,7 @@
     <string name="toast_frame_advance">Fotogramma +1</string>
     <string name="toast_rotation_locked">Orientamento bloccato</string>
     <string name="toast_rotation_unlocked">Rotazione automatica attiva</string>
-    <string name="toast_layout_fmt">Layout: %s</string>
+    <string name="toast_layout_fmt">Disposizione: %s</string>
     <string name="lib_section_drives">Archiviazione e unità rimovibili</string>
     <string name="overlay_custom_accent_title">COLORE ACCENTO COMANDI</string>
     <string name="overlay_custom_stick_style">STILE STICK ANALOGICO</string>

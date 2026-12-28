@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="storage_all_files_dialog_title">すべてのファイルへのアクセス</string>
     <string name="storage_all_files_dialog_message">ゲームフォルダ、ROMアーカイブ、BIOSファイル、セーブデータを読み込むため、ストレージへのアクセスを許可してください。</string>

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="hint_pause_achievements">Menampilkan progres RetroAchievements, lencana, dan status Hardcore.</string>
     <string name="hint_pause_audio">Membuka mixer audio langsung untuk mengatur volume utama dan kanal.</string>
@@ -44,7 +44,7 @@
     <string name="hint_setting_frame_skip">Melewati frame demi menjaga kecepatan audio di perangkat lambat. Biarkan mati untuk gerakan paling halus.</string>
     <string name="hint_setting_fsr_sharpness">Mengatur ketajaman RCAS saat filter AMD FSR sedang aktif.</string>
     <string name="hint_setting_lcd_ghosting">Mensimulasikan efek bayangan LCD genggam klasik. Atur 0% untuk gerakan tajam.</string>
-    <string name="hint_setting_overclock">Mengatur kecepatan clock CPU emulasi dari 50% hingga 400%. Nilai tinggi mengurangi lag tetapi boros baterai.</string>
+    <string name="hint_setting_overclock" formatted="false">Mengatur kecepatan clock CPU emulasi dari 50% hingga 400%. Nilai tinggi mengurangi lag tetapi boros baterai.</string>
     <string name="hint_setting_rewind">Menyimpan cuplikan memori secara terus-menerus untuk memutar balik permainan. Nonaktif di mode Hardcore.</string>
     <string name="hint_setting_rewind_speed">Mengatur kecepatan putar balik saat menekan tombol Rewind.</string>
     <string name="hint_setting_run_ahead">Menjalankan frame tersembunyi di depan untuk mengurangi latensi input. Nilai tinggi membutuhkan CPU lebih kuat.</string>

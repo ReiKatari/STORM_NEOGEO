@@ -36,7 +36,7 @@
     <string name="shader_cat_pixel">Pixel &amp; Glättung</string>
     <string name="shader_cat_upscale_aa">Upscaling &amp; Kantenglättung</string>
     <string name="storage_volume_internal">Interner Speicher</string>
-    <string name="storage_volume_microsd">MicroSD</string>
+    <string name="storage_volume_microsd">MicroSD-Karte</string>
     <string name="storage_volume_usb">USB OTG</string>
     <string name="storage_volumes_quick_summary">Internen Speicher, MicroSD oder USB OTG wählen</string>
     <string name="storage_volumes_quick_title">Speicherlaufwerke</string>
@@ -67,7 +67,6 @@
     <string name="remove_rom_directory_title">Verzeichnis entfernen?</string>
     <string name="remove_rom_directory_message">%1$s aus den ROM-Suchverzeichnissen entfernen?</string>
     <string name="action_remove">Entfernen</string>
-
     <string name="filter_all_platforms">Alle Plattformen</string>
     <string name="platform_selector_label">Plattform</string>
     <string name="input_player1_title">Spieler 1</string>
@@ -75,7 +74,7 @@
     <string name="input_swap_players">1P / 2P tauschen</string>
     <string name="input_connected_devices">Verbundene Controller</string>
     <string name="input_no_devices">Keine physischen Gamepads erkannt</string>
-    <string name="input_auto_assigned">Auto</string>
+    <string name="input_auto_assigned">Automatisch</string>
     <string name="pause_active_port_fmt">Touch-Port: %dP</string>
     <string name="toast_port_switched_fmt">Aktiver Port: %dP</string>
     <string name="toast_players_swapped">Spieler 1 und Spieler 2 getauscht</string>
@@ -97,7 +96,7 @@
     <string name="rom_delete_failed_toast">ROM-Datei konnte nicht gelöscht werden</string>
     <string name="sgw_direct_play_title">SGW Direct Play (Cloud-Bibliothek)</string>
     <string name="sgw_direct_play_sub">Spiele von STORM GAMES WORLD in der Bibliothek anzeigen und beim Start streamen</string>
-    <string name="sgw_cloud_badge">CLOUD</string>
+    <string name="sgw_cloud_badge">WOLKE</string>
     <string name="sgw_streaming_toast">Spiel wird von STORM GAMES WORLD geladen...</string>
     <string name="sgw_stream_failed_toast">Spiel konnte nicht von STORM GAMES WORLD geladen werden</string>
     <string name="toast_slow_motion_on">Zeitlupe: AN (0.5x)</string>
@@ -105,7 +104,7 @@
     <string name="toast_frame_advance">Bild +1</string>
     <string name="toast_rotation_locked">Ausrichtung gesperrt</string>
     <string name="toast_rotation_unlocked">Automatische Drehung an</string>
-    <string name="toast_layout_fmt">Layout: %s</string>
+    <string name="toast_layout_fmt">Anordnung: %s</string>
     <string name="lib_section_drives">Speicher und Wechselmedien</string>
     <string name="overlay_custom_accent_title">AKZENTFARBE DER STEUERUNG</string>
     <string name="overlay_custom_stick_style">ANALOG-STICK-STIL</string>

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="hint_pause_achievements">Muestra el progreso de RetroAchievements, logros y estado Hardcore.</string>
     <string name="hint_pause_audio">Abre el mezclador de audio en vivo para ajustar volumen general y canales.</string>
@@ -44,7 +44,7 @@
     <string name="hint_setting_frame_skip">Omite fotogramas para mantener la velocidad del audio en equipos lentos. Dejalo desactivado para mayor fluidez.</string>
     <string name="hint_setting_fsr_sharpness">Controla la intensidad de nitidez RCAS cuando un filtro AMD FSR esta activo.</string>
     <string name="hint_setting_lcd_ghosting">Simula la estela clasica de pixeles LCD portatiles. Ponlo en 0% para movimiento nitido.</string>
-    <string name="hint_setting_overclock">Ajusta la velocidad del reloj de CPU emulada del 50% al 400%. Valores altos reducen tirones pero consumen mas bateria.</string>
+    <string name="hint_setting_overclock" formatted="false">Ajusta la velocidad del reloj de CPU emulada del 50% al 400%. Valores altos reducen tirones pero consumen mas bateria.</string>
     <string name="hint_setting_rewind">Guarda instantaneas en memoria para rebobinar partidas en tiempo real. Se desactiva en modo Hardcore.</string>
     <string name="hint_setting_rewind_speed">Define la velocidad de rebobinado al usar el boton Rewind.</string>
     <string name="hint_setting_run_ahead">Ejecuta fotogramas ocultos por adelantado para reducir la latencia de entrada. Valores altos exigen mas CPU.</string>

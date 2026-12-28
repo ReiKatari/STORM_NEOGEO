@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="storage_all_files_dialog_title">Доступ ко всем файлам</string>
     <string name="storage_all_files_dialog_message">Разрешите доступ к хранилищу, чтобы эмулятор мог сканировать папки с играми, архивами ROM, файлами BIOS и сохранениями на устройстве и карте SD.</string>

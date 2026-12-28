@@ -120,12 +120,7 @@ fun OverlayPickerDialog(
         }
     }
 
-    val profile = when (activeTab) {
-        ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> NeogeoPrefs.gbOverlayState.value
-        ConsoleSystem.NEOGEO_CD -> NeogeoPrefs.gbcOverlayState.value
-        ConsoleSystem.NGP -> NeogeoPrefs.gbaOverlayState.value
-        ConsoleSystem.NGPC -> NeogeoPrefs.pmOverlayState.value
-    }
+    val profile = NeogeoPrefs.getOverlayProfile(activeTab)
 
     StormDsDialogScaffold(
         onDismiss = onDismiss,

@@ -1072,7 +1072,7 @@ private fun WatermelonLibraryHeader(
                     onClick = { onSearchOpenChange(false) },
                     modifier = Modifier.size(38.dp),
                 ) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, tint = colors.text2, modifier = Modifier.size(20.dp))
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.rom_browser_navigate_up), tint = colors.text2, modifier = Modifier.size(20.dp))
                 }
                 BasicTextField(
                     value = searchQuery,
@@ -2676,8 +2676,8 @@ private fun normalizeIndexBucketChar(title: String): Char {
     if (trimmed.isEmpty()) return '#'
     val firstChar = trimmed[0]
     if (firstChar in '0'..'9') return firstChar
-    if (firstChar == 'Ё' || firstChar == 'ё') return 'Е'
-    if (firstChar in 'А'..'Я' || firstChar in 'а'..'я') return firstChar.uppercaseChar()
+    if (firstChar == '\u0401' || firstChar == '\u0451') return '\u0415'
+    if (firstChar in '\u0410'..'\u042f' || firstChar in '\u0430'..'\u044f') return firstChar.uppercaseChar()
 
     val decomposed = Normalizer.normalize(firstChar.toString(), Normalizer.Form.NFKD)
         .replace(Regex("""\p{M}+"""), "")
@@ -2685,8 +2685,8 @@ private fun normalizeIndexBucketChar(title: String): Char {
     return when {
         base in '0'..'9' -> base
         base in 'A'..'Z' -> base
-        base == 'Ё' -> 'Е'
-        base in 'А'..'Я' -> base
+        base == '\u0401' -> '\u0415'
+        base in '\u0410'..'\u042f' -> base
         base.isLetter() -> base
         else -> '#'
     }
@@ -2696,7 +2696,7 @@ private fun bucketOrderKey(ch: Char): Int = when {
     ch == '#' -> 0
     ch in '0'..'9' -> 100 + (ch - '0')
     ch in 'A'..'Z' -> 200 + (ch - 'A')
-    ch in 'А'..'Я' -> 300 + (ch - 'А')
+    ch in '\u0410'..'\u042f' -> 300 + (ch - '\u0410')
     else -> 400 + ch.code
 }
 
@@ -3321,10 +3321,10 @@ private fun PlayerStatsDialog(
     val formattedAvgTime = formatPlayTime(avgPlayedSeconds, hoursUnit, minutesUnit).ifBlank { "0$minutesUnit" }
 
     val systemRows = listOf(
-        Triple(stringResource(R.string.sgw_tab_gb), NativeCore.PLATFORM_GB, roms.filter { it.platform == NativeCore.PLATFORM_GB || it.platform == NativeCore.PLATFORM_SGB }),
-        Triple(stringResource(R.string.sgw_tab_gbc), NativeCore.PLATFORM_GBC, roms.filter { it.platform == NativeCore.PLATFORM_GBC }),
-        Triple(stringResource(R.string.sgw_tab_gba), NativeCore.PLATFORM_GBA, roms.filter { it.platform == NativeCore.PLATFORM_GBA }),
-        Triple(stringResource(R.string.filter_neogeo_family), NativeCore.PLATFORM_POKEMON_MINI, roms.filter { it.platform == NativeCore.PLATFORM_POKEMON_MINI }),
+        Triple(stringResource(R.string.sgw_tab_gb), NativeCore.PLATFORM_NEOGEO_MVS, roms.filter { it.platform == NativeCore.PLATFORM_NEOGEO_MVS || it.platform == NativeCore.PLATFORM_NEOGEO_AES }),
+        Triple(stringResource(R.string.sgw_tab_gbc), NativeCore.PLATFORM_NEOGEO_CD, roms.filter { it.platform == NativeCore.PLATFORM_NEOGEO_CD }),
+        Triple(stringResource(R.string.sgw_tab_gba), NativeCore.PLATFORM_NGP, roms.filter { it.platform == NativeCore.PLATFORM_NGP }),
+        Triple(stringResource(R.string.filter_neogeo_family), NativeCore.PLATFORM_NGPC, roms.filter { it.platform == NativeCore.PLATFORM_NGPC }),
     )
     val sortedByPlayTime = remember(roms, useHeaderTitle) {
         roms.sortedWith(

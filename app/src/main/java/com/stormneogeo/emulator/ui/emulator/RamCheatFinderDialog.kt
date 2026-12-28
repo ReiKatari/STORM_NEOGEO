@@ -66,14 +66,14 @@ fun RamCheatFinderDialog(
     val regions = remember(system) {
         if (system == ConsoleSystem.NGP) {
             listOf(
-                NativeCore.MEM_IWRAM to R.string.ram_region_iwram,
-                NativeCore.MEM_EWRAM to R.string.ram_region_ewram,
+                NativeCore.MEM_MAIN_RAM to R.string.ram_region_main,
+                NativeCore.MEM_EXT_RAM to R.string.ram_region_ext,
                 NativeCore.MEM_CART_RAM to R.string.ram_region_sram,
             )
         } else {
             listOf(
-                NativeCore.MEM_WRAM to R.string.ram_region_wram,
-                NativeCore.MEM_HRAM to R.string.ram_region_hram,
+                NativeCore.MEM_WORK_RAM to R.string.ram_region_work,
+                NativeCore.MEM_AUX_RAM to R.string.ram_region_aux,
                 NativeCore.MEM_CART_RAM to R.string.ram_region_sram,
             )
         }
@@ -221,9 +221,9 @@ fun RamCheatFinderDialog(
                 ) {
                     items(hits, key = { it.offset }) { hit ->
                         val baseAddr = when {
-                            system == ConsoleSystem.NGP && selectedRegion == NativeCore.MEM_EWRAM -> 0x02000000
+                            system == ConsoleSystem.NGP && selectedRegion == NativeCore.MEM_EXT_RAM -> 0x02000000
                             system == ConsoleSystem.NGP -> 0x03000000
-                            selectedRegion == NativeCore.MEM_HRAM -> 0xFF80
+                            selectedRegion == NativeCore.MEM_AUX_RAM -> 0xFF80
                             selectedRegion == NativeCore.MEM_CART_RAM -> 0xA000
                             else -> 0xC000
                         }

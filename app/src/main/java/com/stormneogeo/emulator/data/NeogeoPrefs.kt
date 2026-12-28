@@ -46,19 +46,19 @@ object NeogeoPrefs {
 
     val autoSkinBezelOrientationState = mutableStateOf(false)
     val coreConfigState = mutableStateOf(NeogeoCoreConfig())
-    val gbSkinState = mutableStateOf("dmg_classic")
-    val gbcSkinState = mutableStateOf("gbc_atomic_purple")
-    val gbaSkinState = mutableStateOf("gba_indigo")
-    val pmSkinState = mutableStateOf("pm_wooper_blue")
-    val gbSkinDimmingState = mutableIntStateOf(100)
-    val gbcSkinDimmingState = mutableIntStateOf(100)
-    val gbaSkinDimmingState = mutableIntStateOf(100)
-    val pmSkinDimmingState = mutableIntStateOf(100)
+    val mvsSkinState = mutableStateOf("neogeo_mvs_red")
+    val cdSkinState = mutableStateOf("neocd_toploader")
+    val ngpSkinState = mutableStateOf("ngp_carbon")
+    val ngpcSkinState = mutableStateOf("ngpc_ocean_blue")
+    val mvsSkinDimmingState = mutableIntStateOf(100)
+    val cdSkinDimmingState = mutableIntStateOf(100)
+    val ngpSkinDimmingState = mutableIntStateOf(100)
+    val ngpcSkinDimmingState = mutableIntStateOf(100)
 
-    val gbOverlayState = mutableStateOf(defaultOverlayFor(ConsoleSystem.NEOGEO_MVS))
-    val gbcOverlayState = mutableStateOf(defaultOverlayFor(ConsoleSystem.NEOGEO_CD))
-    val gbaOverlayState = mutableStateOf(defaultOverlayFor(ConsoleSystem.NGP))
-    val pmOverlayState = mutableStateOf(defaultOverlayFor(ConsoleSystem.NGPC))
+    val mvsOverlayState = mutableStateOf(defaultOverlayFor(ConsoleSystem.NEOGEO_MVS))
+    val cdOverlayState = mutableStateOf(defaultOverlayFor(ConsoleSystem.NEOGEO_CD))
+    val ngpOverlayState = mutableStateOf(defaultOverlayFor(ConsoleSystem.NGP))
+    val ngpcOverlayState = mutableStateOf(defaultOverlayFor(ConsoleSystem.NGPC))
     val romFoldersState = mutableStateOf<List<String>>(emptyList())
     val raHardcoreState = mutableStateOf(false)
     val installedVulkanDriversState = mutableStateOf<List<InstalledVulkanDriver>>(emptyList())
@@ -113,8 +113,8 @@ object NeogeoPrefs {
             buttonStyle = "pm_wooper_blue",
             shaderOverlay = NativeCore.FILTER_NEAREST,
             showShoulders = false,
-            portraitControls = OrientationControlsLayout.defaultPortraitPokemonMini(),
-            landscapeControls = OrientationControlsLayout.defaultLandscapePokemonMini(),
+            portraitControls = OrientationControlsLayout.defaultPortrait(hasShoulders = false),
+            landscapeControls = OrientationControlsLayout.defaultLandscape(),
         )
     }
 
@@ -155,11 +155,11 @@ object NeogeoPrefs {
                 return if (f.isFile) f.absolutePath else cur
             }
             loaded = loaded.copy(
-                biosGbPath = seed(loaded.biosGbPath, "gb_bios.bin"),
-                biosGbcPath = seed(loaded.biosGbcPath, "gbc_bios.bin"),
-                biosGbaPath = seed(loaded.biosGbaPath, "gba_bios.bin"),
-                biosSgbPath = seed(loaded.biosSgbPath, "sgb_bios.bin"),
-                biosMinPath = seed(loaded.biosMinPath, "bios.min"),
+                biosPrimaryPath = seed(loaded.biosPrimaryPath, "neogeo.zip"),
+                biosSecondaryPath = seed(loaded.biosSecondaryPath, "uni-bios.rom"),
+                biosHandheldPath = seed(loaded.biosHandheldPath, "neocdz.zip"),
+                biosAddonPath = seed(loaded.biosAddonPath, "ngp_bios.bin"),
+                biosExtraPath = seed(loaded.biosExtraPath, "ngp_bios.bin"),
             )
             prefs.edit()
                 .putString("core_config_json", json.encodeToString(loaded))
@@ -191,20 +191,20 @@ object NeogeoPrefs {
         // Apply saved app language immediately
         applyAppLanguage(loaded.appLanguage)
 
-        gbSkinState.value = prefs.getString("gb_console_skin", "dmg_classic") ?: "dmg_classic"
-        gbcSkinState.value = prefs.getString("gbc_console_skin", "gbc_atomic_purple") ?: "gbc_atomic_purple"
-        gbaSkinState.value = prefs.getString("gba_console_skin", "gba_indigo") ?: "gba_indigo"
-        pmSkinState.value = prefs.getString("pm_console_skin", "pm_wooper_blue") ?: "pm_wooper_blue"
+        mvsSkinState.value = prefs.getString("neogeo_mvs_skin", "neogeo_mvs_red") ?: "neogeo_mvs_red"
+        cdSkinState.value = prefs.getString("neogeo_cd_skin", "neocd_toploader") ?: "neocd_toploader"
+        ngpSkinState.value = prefs.getString("ngp_skin", "ngp_carbon") ?: "ngp_carbon"
+        ngpcSkinState.value = prefs.getString("ngpc_skin", "ngpc_ocean_blue") ?: "ngpc_ocean_blue"
 
-        gbSkinDimmingState.intValue = prefs.getInt("gb_skin_dimming", 100).coerceIn(30, 100)
-        gbcSkinDimmingState.intValue = prefs.getInt("gbc_skin_dimming", 100).coerceIn(30, 100)
-        gbaSkinDimmingState.intValue = prefs.getInt("gba_skin_dimming", 100).coerceIn(30, 100)
-        pmSkinDimmingState.intValue = prefs.getInt("pm_skin_dimming", 100).coerceIn(30, 100)
+        mvsSkinDimmingState.intValue = prefs.getInt("neogeo_mvs_dimming", 100).coerceIn(30, 100)
+        cdSkinDimmingState.intValue = prefs.getInt("neogeo_cd_dimming", 100).coerceIn(30, 100)
+        ngpSkinDimmingState.intValue = prefs.getInt("ngp_dimming", 100).coerceIn(30, 100)
+        ngpcSkinDimmingState.intValue = prefs.getInt("ngpc_dimming", 100).coerceIn(30, 100)
 
-        gbOverlayState.value = loadOverlayProfile(ConsoleSystem.NEOGEO_MVS)
-        gbcOverlayState.value = loadOverlayProfile(ConsoleSystem.NEOGEO_CD)
-        gbaOverlayState.value = loadOverlayProfile(ConsoleSystem.NGP)
-        pmOverlayState.value = loadOverlayProfile(ConsoleSystem.NGPC)
+        mvsOverlayState.value = loadOverlayProfile(ConsoleSystem.NEOGEO_MVS)
+        cdOverlayState.value = loadOverlayProfile(ConsoleSystem.NEOGEO_CD)
+        ngpOverlayState.value = loadOverlayProfile(ConsoleSystem.NGP)
+        ngpcOverlayState.value = loadOverlayProfile(ConsoleSystem.NGPC)
         romFoldersState.value = loadRomFolders()
         raHardcoreState.value = prefs.getBoolean("ra_hardcore", false)
         installedVulkanDriversState.value = loadInstalledVulkanDrivers()
@@ -212,7 +212,7 @@ object NeogeoPrefs {
         _sgwInstalledMetaFlow.value = getSgwInstalledMeta()
         hiddenPauseTilesState.value = loadHiddenPauseTilesInternal()
         pauseTileOrderState.value = loadPauseTileOrderInternal()
-        activeVirtualPortState.intValue = 1
+        activeVirtualPortState.intValue = prefs.getInt("active_virtual_port", 1).coerceIn(1, 2)
         devicePortAssignmentsState.value = loadDevicePortAssignmentsInternal()
     }
 
@@ -387,58 +387,58 @@ object NeogeoPrefs {
     }
 
     fun getSkinKey(system: ConsoleSystem): String = when (system) {
-        ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> gbSkinState.value
-        ConsoleSystem.NEOGEO_CD -> gbcSkinState.value
-        ConsoleSystem.NGP -> gbaSkinState.value
-        ConsoleSystem.NGPC -> pmSkinState.value
+        ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> mvsSkinState.value
+        ConsoleSystem.NEOGEO_CD -> cdSkinState.value
+        ConsoleSystem.NGP -> ngpSkinState.value
+        ConsoleSystem.NGPC -> ngpcSkinState.value
     }
 
     fun setSkinKey(system: ConsoleSystem, key: String) {
         when (system) {
             ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> {
-                gbSkinState.value = key
-                prefs.edit().putString("gb_console_skin", key).apply()
+                mvsSkinState.value = key
+                prefs.edit().putString("neogeo_mvs_skin", key).apply()
             }
             ConsoleSystem.NEOGEO_CD -> {
-                gbcSkinState.value = key
-                prefs.edit().putString("gbc_console_skin", key).apply()
+                cdSkinState.value = key
+                prefs.edit().putString("neogeo_cd_skin", key).apply()
             }
             ConsoleSystem.NGP -> {
-                gbaSkinState.value = key
-                prefs.edit().putString("gba_console_skin", key).apply()
+                ngpSkinState.value = key
+                prefs.edit().putString("ngp_skin", key).apply()
             }
             ConsoleSystem.NGPC -> {
-                pmSkinState.value = key
-                prefs.edit().putString("pm_console_skin", key).apply()
+                ngpcSkinState.value = key
+                prefs.edit().putString("ngpc_skin", key).apply()
             }
         }
     }
 
     fun getSkinDimming(system: ConsoleSystem): Int = when (system) {
-        ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> gbSkinDimmingState.intValue
-        ConsoleSystem.NEOGEO_CD -> gbcSkinDimmingState.intValue
-        ConsoleSystem.NGP -> gbaSkinDimmingState.intValue
-        ConsoleSystem.NGPC -> pmSkinDimmingState.intValue
+        ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> mvsSkinDimmingState.intValue
+        ConsoleSystem.NEOGEO_CD -> cdSkinDimmingState.intValue
+        ConsoleSystem.NGP -> ngpSkinDimmingState.intValue
+        ConsoleSystem.NGPC -> ngpcSkinDimmingState.intValue
     }
 
     fun setSkinDimming(system: ConsoleSystem, percent: Int) {
         val clamped = percent.coerceIn(30, 100)
         when (system) {
             ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> {
-                gbSkinDimmingState.intValue = clamped
-                prefs.edit().putInt("gb_skin_dimming", clamped).apply()
+                mvsSkinDimmingState.intValue = clamped
+                prefs.edit().putInt("neogeo_mvs_dimming", clamped).apply()
             }
             ConsoleSystem.NEOGEO_CD -> {
-                gbcSkinDimmingState.intValue = clamped
-                prefs.edit().putInt("gbc_skin_dimming", clamped).apply()
+                cdSkinDimmingState.intValue = clamped
+                prefs.edit().putInt("neogeo_cd_dimming", clamped).apply()
             }
             ConsoleSystem.NGP -> {
-                gbaSkinDimmingState.intValue = clamped
-                prefs.edit().putInt("gba_skin_dimming", clamped).apply()
+                ngpSkinDimmingState.intValue = clamped
+                prefs.edit().putInt("ngp_dimming", clamped).apply()
             }
             ConsoleSystem.NGPC -> {
-                pmSkinDimmingState.intValue = clamped
-                prefs.edit().putInt("pm_skin_dimming", clamped).apply()
+                ngpcSkinDimmingState.intValue = clamped
+                prefs.edit().putInt("ngpc_dimming", clamped).apply()
             }
         }
     }
@@ -519,8 +519,8 @@ object NeogeoPrefs {
                         decoded.copy(
                             layoutVersion = 12,
                             showShoulders = false,
-                            portraitControls = OrientationControlsLayout.defaultPortraitPokemonMini(),
-                            landscapeControls = OrientationControlsLayout.defaultLandscapePokemonMini(),
+                            portraitControls = OrientationControlsLayout.defaultPortrait(hasShoulders = false),
+                            landscapeControls = OrientationControlsLayout.defaultLandscape(),
                         )
                     } else {
                         decoded.copy(
@@ -556,18 +556,18 @@ object NeogeoPrefs {
     }
 
     fun getOverlayProfile(system: ConsoleSystem): SystemOverlayProfile = when (system) {
-        ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> gbOverlayState.value
-        ConsoleSystem.NEOGEO_CD -> gbcOverlayState.value
-        ConsoleSystem.NGP -> gbaOverlayState.value
-        ConsoleSystem.NGPC -> pmOverlayState.value
+        ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> mvsOverlayState.value
+        ConsoleSystem.NEOGEO_CD -> cdOverlayState.value
+        ConsoleSystem.NGP -> ngpOverlayState.value
+        ConsoleSystem.NGPC -> ngpcOverlayState.value
     }
 
     fun saveOverlayProfile(system: ConsoleSystem, profile: SystemOverlayProfile) {
         when (system) {
-            ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> gbOverlayState.value = profile
-            ConsoleSystem.NEOGEO_CD -> gbcOverlayState.value = profile
-            ConsoleSystem.NGP -> gbaOverlayState.value = profile
-            ConsoleSystem.NGPC -> pmOverlayState.value = profile
+            ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> mvsOverlayState.value = profile
+            ConsoleSystem.NEOGEO_CD -> cdOverlayState.value = profile
+            ConsoleSystem.NGP -> ngpOverlayState.value = profile
+            ConsoleSystem.NGPC -> ngpcOverlayState.value = profile
         }
         prefs.edit().putString(overlayPrefKey(system), json.encodeToString(profile)).apply()
         prefsRevisionState.intValue++
@@ -835,9 +835,10 @@ object NeogeoPrefs {
         prefsRevisionState.intValue++
     }
 
-    fun setActiveVirtualPort(@Suppress("UNUSED_PARAMETER") port: Int) {
-        activeVirtualPortState.intValue = 1
-        prefs.edit().putInt("active_virtual_port", 1).apply()
+    fun setActiveVirtualPort(port: Int) {
+        val clamped = port.coerceIn(1, 2)
+        activeVirtualPortState.intValue = clamped
+        prefs.edit().putInt("active_virtual_port", clamped).apply()
         prefsRevisionState.intValue++
     }
 
@@ -1072,15 +1073,15 @@ object NeogeoPrefs {
 
     fun exportAllPrefsJson(): String = buildString {
         appendLine("{")
-        appendLine("  \"gbSkin\": \"${gbSkinState.value}\",")
-        appendLine("  \"gbcSkin\": \"${gbcSkinState.value}\",")
-        appendLine("  \"gbaSkin\": \"${gbaSkinState.value}\",")
-        appendLine("  \"pmSkin\": \"${pmSkinState.value}\",")
+        appendLine("  \"mvsSkin\": \"${mvsSkinState.value}\",")
+        appendLine("  \"cdSkin\": \"${cdSkinState.value}\",")
+        appendLine("  \"ngpSkin\": \"${ngpSkinState.value}\",")
+        appendLine("  \"ngpcSkin\": \"${ngpcSkinState.value}\",")
         appendLine("  \"coreConfig\": ${json.encodeToString(coreConfigState.value)},")
-        appendLine("  \"gbOverlay\": ${json.encodeToString(gbOverlayState.value)},")
-        appendLine("  \"gbcOverlay\": ${json.encodeToString(gbcOverlayState.value)},")
-        appendLine("  \"gbaOverlay\": ${json.encodeToString(gbaOverlayState.value)},")
-        appendLine("  \"pmOverlay\": ${json.encodeToString(pmOverlayState.value)}")
+        appendLine("  \"mvsOverlay\": ${json.encodeToString(mvsOverlayState.value)},")
+        appendLine("  \"cdOverlay\": ${json.encodeToString(cdOverlayState.value)},")
+        appendLine("  \"ngpOverlay\": ${json.encodeToString(ngpOverlayState.value)},")
+        appendLine("  \"ngpcOverlay\": ${json.encodeToString(ngpcOverlayState.value)}")
         append("}")
     }
 }

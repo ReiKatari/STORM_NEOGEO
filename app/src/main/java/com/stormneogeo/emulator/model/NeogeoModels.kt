@@ -224,55 +224,6 @@ data class OrientationControlsLayout(
             turboBPos = CustomControlPos(0.886f, 0.615f, 0.78f),
             rightStickPos = CustomControlPos(0.880f, 0.420f, 0.85f),
         )
-
-        fun defaultPortraitPokemonMini(): OrientationControlsLayout {
-            val qy = 0.048f
-            return OrientationControlsLayout(
-                dpadPos = CustomControlPos(0.195f, 0.740f, 1.0f),
-                abPos = CustomControlPos(0.810f, 0.755f, 1.0f),
-                btnAPos = CustomControlPos(0.900f, 0.725f, 1.0f),
-                btnBPos = CustomControlPos(0.725f, 0.785f, 1.0f),
-                selectPos = CustomControlPos(0.280f, 0.920f, 1.0f),
-                startPos = CustomControlPos(0.720f, 0.920f, 1.0f),
-                lPos = CustomControlPos(0.170f, 0.575f, 1.0f),
-                rPos = CustomControlPos(0.830f, 0.575f, 1.0f),
-                rewindBtnPos = CustomControlPos(0.090f, qy, 1.0f),
-                fastForwardBtnPos = CustomControlPos(0.254f, qy, 1.0f),
-                menuBtnPos = CustomControlPos(0.418f, qy, 1.0f),
-                quickSaveBtnPos = CustomControlPos(0.582f, qy, 1.0f),
-                quickLoadBtnPos = CustomControlPos(0.746f, qy, 1.0f),
-                screenshotBtnPos = CustomControlPos(0.910f, qy, 1.0f),
-                btnCPos = CustomControlPos(0.835f, 0.595f, 1.0f),
-                powerPos = CustomControlPos(0.280f, 0.920f, 1.0f),
-                shakePos = CustomControlPos(0.720f, 0.920f, 1.0f),
-                turboAPos = CustomControlPos(0.915f, 0.490f, 1.0f),
-                turboBPos = CustomControlPos(0.700f, 0.610f, 1.0f),
-                rightStickPos = CustomControlPos(0.640f, 0.840f, 1.0f),
-            )
-        }
-
-        fun defaultLandscapePokemonMini(): OrientationControlsLayout = OrientationControlsLayout(
-            dpadPos = CustomControlPos(0.065f, 0.620f, 0.76f),
-            abPos = CustomControlPos(0.935f, 0.735f, 0.78f),
-            btnAPos = CustomControlPos(0.958f, 0.695f, 0.78f),
-            btnBPos = CustomControlPos(0.886f, 0.775f, 0.78f),
-            selectPos = CustomControlPos(0.065f, 0.905f, 0.88f),
-            startPos = CustomControlPos(0.935f, 0.905f, 0.88f),
-            lPos = CustomControlPos(0.065f, 0.340f, 0.88f),
-            rPos = CustomControlPos(0.935f, 0.340f, 0.88f),
-            menuBtnPos = CustomControlPos(0.021f, 0.085f, 0.82f),
-            rewindBtnPos = CustomControlPos(0.060f, 0.085f, 0.82f),
-            fastForwardBtnPos = CustomControlPos(0.099f, 0.085f, 0.82f),
-            quickSaveBtnPos = CustomControlPos(0.868f, 0.085f, 0.82f),
-            quickLoadBtnPos = CustomControlPos(0.918f, 0.085f, 0.82f),
-            screenshotBtnPos = CustomControlPos(0.968f, 0.085f, 0.82f),
-            btnCPos = CustomControlPos(0.938f, 0.340f, 0.85f),
-            powerPos = CustomControlPos(0.062f, 0.905f, 0.88f),
-            shakePos = CustomControlPos(0.938f, 0.905f, 0.88f),
-            turboAPos = CustomControlPos(0.958f, 0.535f, 0.78f),
-            turboBPos = CustomControlPos(0.886f, 0.615f, 0.78f),
-            rightStickPos = CustomControlPos(0.880f, 0.420f, 0.85f),
-        )
     }
 }
 
@@ -298,7 +249,7 @@ data class SystemOverlayProfile(
     val stickStyle: String = "classic",
     val hotkeyStyle: String = "circle",
     val buttonIconOverrides: Map<String, String> = emptyMap(),
-    val uiThemeKey: String = "", // "" = follow app theme, or any Theme.preferenceValue per GB/GBC/GBA!
+    val uiThemeKey: String = "", // "" = follow app theme, or any Theme.preferenceValue per console system!
     val shaderOverlay: Int = NativeCore.FILTER_NEAREST,
     val retroArchShaderPath: String = "",
     val bezelStyle: String = "none",
@@ -427,10 +378,10 @@ data class RomEntry(
 
 @Serializable
 data class NeogeoCoreConfig(
-    val preferredCoreGb: Int = NativeCore.CORE_MGBA,
-    val preferredCoreGbc: Int = NativeCore.CORE_MGBA,
-    val preferredCoreGba: Int = NativeCore.CORE_MGBA,
-    val gbModel: Int = NativeCore.GB_MODEL_AUTO,
+    val preferredCorePrimary: Int = NativeCore.CORE_GEOLITH,
+    val preferredCoreSecondary: Int = NativeCore.CORE_NEOCD,
+    val preferredCoreHandheld: Int = NativeCore.CORE_NEOPOP,
+    val hwModel: Int = NativeCore.HW_MODEL_AUTO,
     val sgbBorders: Boolean = true,
     val colorCorrectionMode: Int = NativeCore.CC_DISABLED,
     val dmgPaletteIndex: Int = 0,
@@ -447,10 +398,10 @@ data class NeogeoCoreConfig(
     val rewindBufferMb: Int = 16,
     val rewindInterval: Int = 1,
     val rewindSpeedMultiplier: Float = 1.0f,
-    val biosGbPath: String = "",
-    val biosGbcPath: String = "",
-    val biosGbaPath: String = "",
-    val biosSgbPath: String = "",
+    val biosPrimaryPath: String = "",
+    val biosSecondaryPath: String = "",
+    val biosHandheldPath: String = "",
+    val biosAddonPath: String = "",
     val skipBiosIntro: Boolean = true,
     val dynamicRateControl: Boolean = true,
     val drcMaxSkew: Float = 0.005f,
@@ -488,6 +439,7 @@ data class NeogeoCoreConfig(
 
     // App language, Orientation, Pause Menu, Auto-Update
     val appLanguage: String = "system",
+    val ecosystemSync: Boolean = true,
     val appOrientation: String = "auto",
     val extendedPauseMenu: Boolean = false,
     val autoCheckUpdates: Boolean = true,
@@ -505,7 +457,7 @@ data class NeogeoCoreConfig(
     val mpDolphinClockPort: Int = 49420,
 
     // Phase 2: Neo Geo Pocket Color, HUD, Audio & Auto-save defaults
-    val biosMinPath: String = "",
+    val biosExtraPath: String = "",
     val pokeminiPaletteIndex: Int = 0,
     val showFpsCounter: Boolean = false,
     val fpsCounterPosition: Int = 0,
@@ -595,8 +547,8 @@ enum class PhysicalAction(val defaultKeyCode: Int, val coreKeyMask: Int = 0, val
     R(android.view.KeyEvent.KEYCODE_BUTTON_R1, NativeCore.KEY_R),
     START(android.view.KeyEvent.KEYCODE_BUTTON_START, NativeCore.KEY_START),
     SELECT(android.view.KeyEvent.KEYCODE_BUTTON_SELECT, NativeCore.KEY_SELECT),
-    POWER(android.view.KeyEvent.KEYCODE_BUTTON_START, NativeCore.KEY_POWER),
-    SHAKE(android.view.KeyEvent.KEYCODE_BUTTON_L1, NativeCore.KEY_SHAKE),
+    POWER(android.view.KeyEvent.KEYCODE_BUTTON_START, NativeCore.KEY_TEST),
+    SHAKE(android.view.KeyEvent.KEYCODE_BUTTON_L1, NativeCore.KEY_SERVICE),
     FAST_FORWARD(android.view.KeyEvent.KEYCODE_BUTTON_R2),
     HOLD_FAST_FORWARD(0),
     REWIND(android.view.KeyEvent.KEYCODE_BUTTON_L2),

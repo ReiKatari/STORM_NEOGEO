@@ -130,7 +130,7 @@ fun parseDiscoveredRooms(raw: String): List<DiscoveredLanRoom> {
             hostIp = p[0],
             port = p[1].toIntOrNull() ?: 54320,
             mode = p[2].toIntOrNull() ?: NativeCore.LINK_LAN_HOST,
-            platform = p[3].toIntOrNull() ?: NativeCore.PLATFORM_GBA,
+            platform = p[3].toIntOrNull() ?: NativeCore.PLATFORM_NGP,
             playerCount = p[4].toIntOrNull() ?: 1,
             maxPlayers = p[5].toIntOrNull() ?: 4,
             roomName = p[6],
@@ -203,7 +203,7 @@ fun MultiplayerHubOverlay(
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.Groups,
-                                contentDescription = null,
+                                contentDescription = stringResource(R.string.mp_title),
                                 tint = colors.green,
                                 modifier = Modifier.size(21.dp),
                             )
@@ -380,7 +380,7 @@ fun MultiplayerPanelContent(
                         .padding(horizontal = 10.dp, vertical = 6.dp),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.LinkOff, contentDescription = null, tint = colors.red, modifier = Modifier.size(14.dp))
+                        Icon(Icons.Filled.LinkOff, contentDescription = stringResource(R.string.mp_disconnect), tint = colors.red, modifier = Modifier.size(14.dp))
                         Spacer(Modifier.width(4.dp))
                         Text(stringResource(R.string.mp_disconnect), color = colors.red, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
@@ -430,12 +430,12 @@ fun MultiplayerPanelContent(
                 0, 1, 2 -> {
                     val hostMode = when (selectedCategory) {
                         1 -> NativeCore.LINK_WIRELESS_HOST
-                        2 -> NativeCore.LINK_IR_HOST
+                        2 -> NativeCore.LINK_RELAY_HOST
                         else -> NativeCore.LINK_LAN_HOST
                     }
                     val clientMode = when (selectedCategory) {
                         1 -> NativeCore.LINK_WIRELESS_CLIENT
-                        2 -> NativeCore.LINK_IR_CLIENT
+                        2 -> NativeCore.LINK_RELAY_CLIENT
                         else -> NativeCore.LINK_LAN_CLIENT
                     }
 
@@ -568,7 +568,7 @@ fun MultiplayerPanelContent(
                             if (scanning) {
                                 CircularProgressIndicator(color = accent, strokeWidth = 2.dp, modifier = Modifier.size(13.dp))
                             } else {
-                                Icon(Icons.Filled.Refresh, contentDescription = null, tint = accent, modifier = Modifier.size(14.dp))
+                                Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.mp_scan_lan), tint = accent, modifier = Modifier.size(14.dp))
                             }
                             Spacer(Modifier.width(5.dp))
                             Text(
@@ -612,7 +612,7 @@ fun MultiplayerPanelContent(
                                         scope.launch {
                                             val joinMode = when (r.mode) {
                                                 NativeCore.LINK_WIRELESS_HOST -> NativeCore.LINK_WIRELESS_CLIENT
-                                                NativeCore.LINK_IR_HOST -> NativeCore.LINK_IR_CLIENT
+                                                NativeCore.LINK_RELAY_HOST -> NativeCore.LINK_RELAY_CLIENT
                                                 else -> NativeCore.LINK_LAN_CLIENT
                                             }
                                             val rc = withContext(Dispatchers.IO) { onStartLink(joinMode, r.hostIp, r.port, 49420, "") }
@@ -666,7 +666,7 @@ fun MultiplayerPanelContent(
                                 NeogeoPrefs.updateCoreConfig { it.copy(mpDolphinIp = dolphinIp, mpDolphinDataPort = dp, mpDolphinClockPort = cp) }
                                 if (onStartLink != null) {
                                     scope.launch {
-                                        val rc = withContext(Dispatchers.IO) { onStartLink(NativeCore.LINK_DOLPHIN_JOYBUS, dolphinIp.trim(), dp, cp, "") }
+                                        val rc = withContext(Dispatchers.IO) { onStartLink(NativeCore.LINK_BRIDGE, dolphinIp.trim(), dp, cp, "") }
                                         status = onStatusRefresh?.invoke() ?: status
                                         feedback = when (rc) {
                                             0 -> context.getString(R.string.mp_dolphin_connected)
@@ -705,7 +705,7 @@ fun MultiplayerPanelContent(
                             .background(accent)
                             .bouncingClickable {
                                 if (onStartLink != null) {
-                                    val rc = onStartLink(NativeCore.LINK_GB_PRINTER, "", 0, 0, "")
+                                    val rc = onStartLink(NativeCore.LINK_SNAPSHOT, "", 0, 0, "")
                                     status = onStatusRefresh?.invoke() ?: status
                                     feedback = if (rc == 0) context.getString(R.string.mp_printer_attached) else context.getString(R.string.mp_printer_failed)
                                 } else {

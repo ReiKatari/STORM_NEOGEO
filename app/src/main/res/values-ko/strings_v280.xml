@@ -36,7 +36,7 @@
     <string name="shader_cat_pixel">픽셀 및 스무딩</string>
     <string name="shader_cat_upscale_aa">업스케일 및 안티앨리어싱</string>
     <string name="storage_volume_internal">내부 저장소</string>
-    <string name="storage_volume_microsd">MicroSD</string>
+    <string name="storage_volume_microsd">MicroSD 카드</string>
     <string name="storage_volume_usb">USB OTG</string>
     <string name="storage_volumes_quick_summary">내부 저장소, MicroSD 또는 USB OTG 바로 선택</string>
     <string name="storage_volumes_quick_title">빠른 저장소 선택</string>
@@ -67,7 +67,6 @@
     <string name="remove_rom_directory_title">디렉터리를 제거할까요?</string>
     <string name="remove_rom_directory_message">ROM 검색 디렉터리에서 %1$s을(를) 제거할까요?</string>
     <string name="action_remove">제거</string>
-
     <string name="filter_all_platforms">모든 플랫폼</string>
     <string name="platform_selector_label">플랫폼</string>
     <string name="input_player1_title">플레이어 1</string>

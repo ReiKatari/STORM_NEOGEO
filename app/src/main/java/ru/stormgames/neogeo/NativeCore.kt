@@ -31,6 +31,7 @@ object NativeCore {
     const val KEY_A = 1 shl 0
     const val KEY_B = 1 shl 1
     const val KEY_SELECT = 1 shl 2
+    const val KEY_COIN = KEY_SELECT
     const val KEY_START = 1 shl 3
     const val KEY_RIGHT = 1 shl 4
     const val KEY_LEFT = 1 shl 5
@@ -39,32 +40,33 @@ object NativeCore {
     const val KEY_R = 1 shl 8
     const val KEY_L = 1 shl 9
     const val KEY_C = 1 shl 10
-    const val KEY_POWER = 1 shl 11
-    const val KEY_SHAKE = 1 shl 12
+    const val KEY_TEST = 1 shl 13
+    const val KEY_SERVICE = 1 shl 14
+    const val KEY_D = 1 shl 15
 
     // Platform IDs
     const val PLATFORM_NONE = 0
-    const val PLATFORM_GB = 1
-    const val PLATFORM_GBC = 2
-    const val PLATFORM_GBA = 3
-    const val PLATFORM_SGB = 4
-    const val PLATFORM_POKEMON_MINI = 5
-    const val PLATFORM_ANALOGUE_POCKET = 6
+    const val PLATFORM_NEOGEO_MVS = 1
+    const val PLATFORM_NEOGEO_CD = 2
+    const val PLATFORM_NGP = 3
+    const val PLATFORM_NEOGEO_AES = 4
+    const val PLATFORM_NGPC = 5
+    const val PLATFORM_NEOGEO_X = 6
 
-    // Core backend IDs (unified STORM NEOGEO pipeline; legacy constants retained for ABI compatibility)
+    // Core backend IDs (unified STORM NEOGEO pipeline)
     const val CORE_UNIFIED = 0
-    const val CORE_MGBA = 0
-    const val CORE_SAMEBOY = 1
-    const val CORE_POKEMINI = 2
+    const val CORE_GEOLITH = 0
+    const val CORE_NEOCD = 1
+    const val CORE_NEOPOP = 2
 
-    // GB Hardware Model overrides
-    const val GB_MODEL_AUTO = 0
-    const val GB_MODEL_DMG = 1
-    const val GB_MODEL_MGB = 2
-    const val GB_MODEL_SGB = 3
-    const val GB_MODEL_SGB2 = 4
-    const val GB_MODEL_CGB = 5
-    const val GB_MODEL_AGB = 6
+    // Hardware Model overrides
+    const val HW_MODEL_AUTO = 0
+    const val HW_MODEL_ALT_1 = 1
+    const val HW_MODEL_ALT_2 = 2
+    const val HW_MODEL_ALT_3 = 3
+    const val HW_MODEL_ALT_4 = 4
+    const val HW_MODEL_ALT_5 = 5
+    const val HW_MODEL_ALT_6 = 6
 
     // Pixel formats
     const val PIXEL_FORMAT_RGBA8888 = 0
@@ -78,7 +80,7 @@ object NativeCore {
     const val CC_REDUCE_CONTRAST = 4
     const val CC_LOW_CONTRAST = 5
     const val CC_MODERN_ACCURATE = 6
-    const val CC_GBA_AGB_AGS = 7
+    const val CC_DISPLAY_CUSTOM = 7
 
     // Video filter / GLES3 display modes
     const val FILTER_NEAREST = 0
@@ -111,12 +113,12 @@ object NativeCore {
     // Memory regions
     const val MEM_CART_ROM = 0
     const val MEM_CART_RAM = 1
-    const val MEM_WRAM = 2
-    const val MEM_IWRAM = 3
-    const val MEM_EWRAM = 4
+    const val MEM_WORK_RAM = 2
+    const val MEM_MAIN_RAM = 3
+    const val MEM_EXT_RAM = 4
     const val MEM_VRAM = 5
     const val MEM_OAM = 6
-    const val MEM_HRAM = 7
+    const val MEM_AUX_RAM = 7
     const val MEM_IO = 8
     const val MEM_SYSTEM_BUS = 9
 
@@ -156,10 +158,10 @@ object NativeCore {
 
     @JvmStatic external fun nativeSetConfig(
         handle: Long,
-        preferredCoreGb: Int,
-        preferredCoreGbc: Int,
-        preferredCoreGba: Int,
-        gbModel: Int,
+        preferredCorePrimary: Int,
+        preferredCoreSecondary: Int,
+        preferredCoreHandheld: Int,
+        hwModel: Int,
         sgbBorders: Boolean,
         colorCorrectionMode: Int,
         dmgPaletteIndex: Int,
@@ -174,16 +176,16 @@ object NativeCore {
         rewindEnabled: Boolean,
         rewindBufferMb: Int,
         rewindInterval: Int,
-        biosGbPath: String?,
-        biosGbcPath: String?,
-        biosGbaPath: String?,
-        biosSgbPath: String?,
+        biosPrimaryPath: String?,
+        biosSecondaryPath: String?,
+        biosHandheldPath: String?,
+        biosAddonPath: String?,
         skipBiosIntro: Boolean,
         dynamicRateControl: Boolean,
         drcMaxSkew: Float,
     ): Int
 
-    @JvmStatic external fun nativeSetPokemonMiniConfig(handle: Long, biosMinPath: String?, paletteIndex: Int): Int
+    @JvmStatic external fun nativeSetPokemonMiniConfig(handle: Long, biosExtraPath: String?, paletteIndex: Int): Int
 
     @JvmStatic external fun nativeSetKeys(handle: Long, mask: Int)
     @JvmStatic external fun nativeSetPlayerKeys(handle: Long, port: Int, mask: Int)
@@ -318,10 +320,10 @@ object NativeCore {
     const val LINK_LAN_CLIENT = 2
     const val LINK_WIRELESS_HOST = 3
     const val LINK_WIRELESS_CLIENT = 4
-    const val LINK_IR_HOST = 5
-    const val LINK_IR_CLIENT = 6
-    const val LINK_DOLPHIN_JOYBUS = 7
-    const val LINK_GB_PRINTER = 8
+    const val LINK_RELAY_HOST = 5
+    const val LINK_RELAY_CLIENT = 6
+    const val LINK_BRIDGE = 7
+    const val LINK_SNAPSHOT = 8
     const val LINK_LOCAL_LOOPBACK = 9
 
     @JvmStatic external fun nativeSetOptimizationProfile(handle: Long, profile: Int)

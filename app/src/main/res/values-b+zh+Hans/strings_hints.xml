@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="hint_pause_achievements">查看 RetroAchievements 进度、已解锁徽章与硬核状态。</string>
     <string name="hint_pause_audio">打开实时混音器以静音或调节总音量与声道音量。</string>
@@ -44,7 +44,7 @@
     <string name="hint_setting_frame_skip">在较慢设备上跳帧以保持音频正常速度。为获得最流畅画面建议保持关闭。</string>
     <string name="hint_setting_fsr_sharpness">在启用 AMD FSR 滤镜时调节 RCAS 锐化强度。</string>
     <string name="hint_setting_lcd_ghosting">模拟经典掌机 LCD 拖影效果。设为 0% 可获得清晰锐利的动态画面。</string>
-    <string name="hint_setting_overclock">将模拟 CPU 时钟频率从 50% 调整到 400%。数值越高越流畅，但耗电量会增加。</string>
+    <string name="hint_setting_overclock" formatted="false">将模拟 CPU 时钟频率从 50% 调整到 400%。数值越高越流畅，但耗电量会增加。</string>
     <string name="hint_setting_rewind">持续在内存中记录游戏快照，支持实时倒带。硬核模式下自动禁用。</string>
     <string name="hint_setting_rewind_speed">设定使用倒带按钮时的回放速度。</string>
     <string name="hint_setting_run_ahead">提前运行隐藏帧以降低输入延迟。数值越高，对 CPU 性能要求越高。</string>

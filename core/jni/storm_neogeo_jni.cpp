@@ -21,6 +21,7 @@ bool android_audio_start(StormNeogeoContext* ctx);
 void android_audio_stop();
 void android_audio_pause(bool paused);
 void android_audio_set_latency_ms(int latency_ms);
+void android_audio_poll_pending_buffer();
 
 bool gles_init(const std::string& shader_source);
 void gles_resize(int w, int h);
@@ -347,6 +348,7 @@ Java_ru_stormgames_neogeo_NativeCore_nativeSetPlayerKeys(JNIEnv*, jclass, jlong 
 
 JNIEXPORT jint JNICALL
 Java_ru_stormgames_neogeo_NativeCore_nativeRunFrame(JNIEnv*, jclass, jlong handle) {
+    storm::android_audio_poll_pending_buffer();
     static thread_local uint32_t tl_policy_gen = 0;
     static thread_local storm::AdpfHintSession tl_adpf;
     const uint32_t gen = g_thread_policy_gen.load(std::memory_order_relaxed);
@@ -1077,10 +1079,18 @@ static std::string jstr_to_utf8(JNIEnv* env, jstring s) {
 
 static jobjectArray make_req_pair(JNIEnv* env, int rc, const char* url, const char* post) {
     if (rc != 0) return nullptr;
+    if (env->ExceptionCheck()) env->ExceptionClear();
     jclass strCls = env->FindClass("java/lang/String");
-    if (!strCls) return nullptr;
+    if (!strCls || env->ExceptionCheck()) {
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        return nullptr;
+    }
     jobjectArray arr = env->NewObjectArray(2, strCls, nullptr);
-    if (!arr) return nullptr;
+    if (!arr || env->ExceptionCheck()) {
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        env->DeleteLocalRef(strCls);
+        return nullptr;
+    }
     jstring jurl = env->NewStringUTF(url ? url : "");
     jstring jpost = env->NewStringUTF(post ? post : "");
     env->SetObjectArrayElement(arr, 0, jurl);
@@ -1339,15 +1349,28 @@ JNIEXPORT jobjectArray JNICALL
 Java_ru_stormgames_neogeo_NativeCore_nativeNetplayDiscoverLan(JNIEnv* env, jclass, jint timeoutMs) {
     StormNetplayLanRoom rooms[16]{};
     int n = storm_neogeo_netplay_discover_lan(rooms, 16, static_cast<int>(timeoutMs));
+    if (env->ExceptionCheck()) env->ExceptionClear();
     jclass strCls = env->FindClass("java/lang/String");
+    if (!strCls || env->ExceptionCheck()) {
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        return nullptr;
+    }
     jobjectArray arr = env->NewObjectArray(n > 0 ? n : 0, strCls, nullptr);
+    if (!arr || env->ExceptionCheck()) {
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        env->DeleteLocalRef(strCls);
+        return nullptr;
+    }
     for (int i = 0; i < n; ++i) {
         char line[512]{};
         std::snprintf(line, sizeof(line), "%s|%u|%s|%s|%s|%d",
                       rooms[i].host_ip, static_cast<unsigned>(rooms[i].port),
                       rooms[i].room_name, rooms[i].emulator, rooms[i].game_title, rooms[i].player_count);
-        env->SetObjectArrayElement(arr, i, safe_new_string_utf(env, line));
+        jstring s = safe_new_string_utf(env, line);
+        env->SetObjectArrayElement(arr, i, s);
+        if (s) env->DeleteLocalRef(s);
     }
+    env->DeleteLocalRef(strCls);
     return arr;
 }
 
@@ -1398,8 +1421,17 @@ Java_ru_stormgames_neogeo_NativeCore_nativeNetplaySetRelayInfo(JNIEnv*, jclass, 
 JNIEXPORT jobjectArray JNICALL
 Java_ru_stormgames_neogeo_NativeCore_nativeNetplayPopOutboundPackets(JNIEnv* env, jclass, jlong handle) {
     auto* ctx = reinterpret_cast<StormNeogeoContext*>(handle);
+    if (env->ExceptionCheck()) env->ExceptionClear();
     jclass strCls = env->FindClass("java/lang/String");
-    if (!ctx) return env->NewObjectArray(0, strCls, nullptr);
+    if (!strCls || env->ExceptionCheck()) {
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        return nullptr;
+    }
+    if (!ctx) {
+        jobjectArray empty = env->NewObjectArray(0, strCls, nullptr);
+        env->DeleteLocalRef(strCls);
+        return empty;
+    }
     std::vector<std::string> items;
     items.reserve(16);
     uint8_t buf[256]{};
@@ -1424,9 +1456,17 @@ Java_ru_stormgames_neogeo_NativeCore_nativeNetplayPopOutboundPackets(JNIEnv* env
         items.push_back(std::string(hdr) + hex);
     }
     jobjectArray arr = env->NewObjectArray(static_cast<jsize>(items.size()), strCls, nullptr);
-    for (size_t i = 0; i < items.size(); ++i) {
-        env->SetObjectArrayElement(arr, static_cast<jsize>(i), safe_new_string_utf(env, items[i].c_str()));
+    if (!arr || env->ExceptionCheck()) {
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        env->DeleteLocalRef(strCls);
+        return nullptr;
     }
+    for (size_t i = 0; i < items.size(); ++i) {
+        jstring s = safe_new_string_utf(env, items[i].c_str());
+        env->SetObjectArrayElement(arr, static_cast<jsize>(i), s);
+        if (s) env->DeleteLocalRef(s);
+    }
+    env->DeleteLocalRef(strCls);
     return arr;
 }
 

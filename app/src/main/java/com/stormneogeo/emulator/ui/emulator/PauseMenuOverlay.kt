@@ -313,7 +313,7 @@ fun PauseMenuOverlay(
         }
     }
 
-    val ffBadge = if (fastForwardActive) "${cfg.fastForwardMultiplier.toInt()}x" else null
+    val ffBadge = if (fastForwardActive) com.stormneogeo.emulator.ui.common.formatFastForwardSpeedLabel(cfg.fastForwardMultiplier) else null
     val linkBadge = if (linkStatus.mode != NativeCore.LINK_NONE && linkStatus.connected) "${linkStatus.playerCount}P" else null
     val raBadge = raSession?.let {
         val unlocked = if (raHardcoreActive) it.hardcoreUnlockedCount else it.unlockedCount
@@ -2397,8 +2397,8 @@ private fun AudioMixerDialog(
         R.string.audio_ch_psg2,
         R.string.audio_ch_psg3,
         R.string.audio_ch_psg4,
-        R.string.audio_ch_dma_a,
-        R.string.audio_ch_dma_b,
+        R.string.audio_ch_aux_a,
+        R.string.audio_ch_aux_b,
     )
 
     StormDsDialogScaffold(

@@ -25,10 +25,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
+import com.stormneogeo.emulator.ui.common.UnifiedBackButton
 import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.runtime.Composable
@@ -262,19 +261,7 @@ fun FullScreenCoverDialog(
                     modifier = Modifier.weight(1f).padding(end = 12.dp),
                 )
 
-                IconButton(
-                    onClick = onDismiss,
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Color.White.copy(alpha = 0.15f)),
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Close,
-                        contentDescription = stringResource(R.string.close),
-                        tint = Color.White,
-                    )
-                }
+
             }
 
             // Bottom Actions Bar (1:1 STORM NEOGEO FullScreenCoverDialog)
@@ -370,6 +357,8 @@ fun FullScreenCoverDialog(
                         }
                     }
                 }
+                Spacer(Modifier.height(10.dp))
+                UnifiedBackButton(onClick = onDismiss)
             }
         }
     }

@@ -67,7 +67,6 @@
     <string name="remove_rom_directory_title">Удалить каталог</string>
     <string name="remove_rom_directory_message">Удалить %1$s из каталогов поиска игр?</string>
     <string name="action_remove">Удалить</string>
-
     <string name="filter_all_platforms">Все платформы</string>
     <string name="platform_selector_label">Платформа</string>
     <string name="input_player1_title">Игрок 1</string>

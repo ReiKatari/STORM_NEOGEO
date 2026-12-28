@@ -95,6 +95,16 @@ public:
         }
     }
 
+    void apply_pending_buffer_size_non_rt() {
+        if (pending_buf_frames_.load(std::memory_order_acquire) <= 0) return;
+        const int32_t target = pending_buf_frames_.exchange(0, std::memory_order_acq_rel);
+        if (target <= 0) return;
+        std::lock_guard<std::mutex> lock(mu_);
+        if (stream_ && running_.load(std::memory_order_acquire)) {
+            stream_->setBufferSizeInFrames(target);
+        }
+    }
+
     std::atomic<int32_t> pending_buf_frames_{0};
 
     oboe::DataCallbackResult onAudioReady(oboe::AudioStream* stream, void* audioData, int32_t numFrames) override {
@@ -272,6 +282,7 @@ bool android_audio_start(StormNeogeoContext* ctx) { return g_oboe.start(ctx, 480
 void android_audio_stop() { g_oboe.stop(); }
 void android_audio_pause(bool paused) { g_oboe.set_paused(paused); }
 void android_audio_set_latency_ms(int latency_ms) { g_oboe.set_latency_ms(latency_ms); }
+void android_audio_poll_pending_buffer() { g_oboe.apply_pending_buffer_size_non_rt(); }
 
 } // namespace storm
 

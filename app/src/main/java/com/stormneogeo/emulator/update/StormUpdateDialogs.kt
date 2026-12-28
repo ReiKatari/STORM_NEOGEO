@@ -107,8 +107,8 @@ private fun matchReleaseLanguageHeading(rawHeading: String): String? {
         .lowercase(Locale.ROOT)
         .replace('_', '-')
     return when {
-        trimmed == "ru" || trimmed.contains("русский") || trimmed.contains("russian") -> "ru"
-        trimmed == "en" || trimmed.contains("english") || trimmed.contains("английск") -> "en"
+        trimmed == "ru" || trimmed.contains("\u0440\u0443\u0441\u0441\u043a\u0438\u0439") || trimmed.contains("russian") -> "ru"
+        trimmed == "en" || trimmed.contains("english") || trimmed.contains("\u0430\u043d\u0433\u043b\u0438\u0439\u0441\u043a") -> "en"
         trimmed == "de" || trimmed.contains("deutsch") || trimmed.contains("german") -> "de"
         trimmed == "es" || trimmed.contains("español") || trimmed.contains("espanol") || trimmed.contains("spanish") -> "es"
         trimmed == "fr" || trimmed.contains("français") || trimmed.contains("francais") || trimmed.contains("french") -> "fr"

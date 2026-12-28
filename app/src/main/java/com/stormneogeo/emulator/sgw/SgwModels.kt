@@ -51,11 +51,11 @@ enum class SgwPlatform(
         }
 
         fun fromNativePlatform(platform: Int): SgwPlatform = when (platform) {
-            NativeCore.PLATFORM_SGB -> NEOGEO_AES
-            NativeCore.PLATFORM_ANALOGUE_POCKET -> NEOGEO_X
-            NativeCore.PLATFORM_GBC -> NEOGEO_CD
-            NativeCore.PLATFORM_GBA -> NGP
-            NativeCore.PLATFORM_POKEMON_MINI -> NGPC
+            NativeCore.PLATFORM_NEOGEO_AES -> NEOGEO_AES
+            NativeCore.PLATFORM_NEOGEO_X -> NEOGEO_X
+            NativeCore.PLATFORM_NEOGEO_CD -> NEOGEO_CD
+            NativeCore.PLATFORM_NGP -> NGP
+            NativeCore.PLATFORM_NGPC -> NGPC
             else -> NEOGEO_MVS
         }
     }

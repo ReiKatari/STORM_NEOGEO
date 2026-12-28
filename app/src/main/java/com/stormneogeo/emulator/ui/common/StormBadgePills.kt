@@ -132,11 +132,11 @@ fun StormColorPill(
 const val StormBoxArtAspectRatio = 512f / 458f
 
 fun platformCoverPillColor(platform: Int): Color = when (platform) {
-    ru.stormgames.neogeo.NativeCore.PLATFORM_GBA -> Color(0xD90284C7)
-    ru.stormgames.neogeo.NativeCore.PLATFORM_GBC -> Color(0xD97C3AED)
-    ru.stormgames.neogeo.NativeCore.PLATFORM_SGB -> Color(0xD9D97706)
-    ru.stormgames.neogeo.NativeCore.PLATFORM_ANALOGUE_POCKET -> Color(0xD910B981)
-    ru.stormgames.neogeo.NativeCore.PLATFORM_POKEMON_MINI -> Color(0xD90284C7)
+    ru.stormgames.neogeo.NativeCore.PLATFORM_NGP -> Color(0xD90284C7)
+    ru.stormgames.neogeo.NativeCore.PLATFORM_NEOGEO_CD -> Color(0xD97C3AED)
+    ru.stormgames.neogeo.NativeCore.PLATFORM_NEOGEO_AES -> Color(0xD9D97706)
+    ru.stormgames.neogeo.NativeCore.PLATFORM_NEOGEO_X -> Color(0xD910B981)
+    ru.stormgames.neogeo.NativeCore.PLATFORM_NGPC -> Color(0xD90284C7)
     else -> Color(0xD9059669)
 }
 

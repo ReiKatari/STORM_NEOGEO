@@ -47,10 +47,10 @@ object BoxArtRepository {
     private const val USER_AGENT = "STORM-NEOGEO/1.0.2 (Android)"
     private const val FUZZY_MATCH_THRESHOLD = 0.58
 
-    private const val REPO_GB = "SNK_-_Neo_Geo"
-    private const val REPO_GBC = "SNK_-_Neo_Geo_CD"
-    private const val REPO_GBA = "SNK_-_Neo_Geo_Pocket"
-    private const val REPO_POKEMON_MINI = "SNK_-_Neo_Geo_Pocket_Color"
+    private const val REPO_PRIMARY = "SNK_-_Neo_Geo"
+    private const val REPO_CD = "SNK_-_Neo_Geo_CD"
+    private const val REPO_HANDHELD = "SNK_-_Neo_Geo_Pocket"
+    private const val REPO_ALT = "SNK_-_Neo_Geo_Pocket_Color"
 
     private data class IndexEntry(
         val fileName: String,
@@ -110,17 +110,17 @@ object BoxArtRepository {
     }
 
     private fun repoNameFor(system: ConsoleSystem): String = when (system) {
-        ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> REPO_GB
-        ConsoleSystem.NEOGEO_CD -> REPO_GBC
-        ConsoleSystem.NGP -> REPO_GBA
-        ConsoleSystem.NGPC -> REPO_POKEMON_MINI
+        ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> REPO_PRIMARY
+        ConsoleSystem.NEOGEO_CD -> REPO_CD
+        ConsoleSystem.NGP -> REPO_HANDHELD
+        ConsoleSystem.NGPC -> REPO_ALT
     }
 
     private fun assetNameFor(system: ConsoleSystem): String = when (system) {
-        ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> "boxart_index/gb.txt"
-        ConsoleSystem.NEOGEO_CD -> "boxart_index/gbc.txt"
-        ConsoleSystem.NGP -> "boxart_index/gba.txt"
-        ConsoleSystem.NGPC -> "boxart_index/ngp.txt"
+        ConsoleSystem.NEOGEO_MVS, ConsoleSystem.NEOGEO_AES, ConsoleSystem.NEOGEO_X -> "boxart_index/neogeo.txt"
+        ConsoleSystem.NEOGEO_CD -> "boxart_index/neogeo_cd.txt"
+        ConsoleSystem.NGP -> "boxart_index/ngp.txt"
+        ConsoleSystem.NGPC -> "boxart_index/ngpc.txt"
     }
 
     private fun buildImageUrls(system: ConsoleSystem, fileName: String, folder: String = "Named_Boxarts"): List<String> {
@@ -913,39 +913,29 @@ object BoxArtRepository {
     }
 
     private val japanRomajiAliases: Map<String, List<String>> = mapOf(
-        "golden sun" to listOf("ougon no taiyou hirakareshi fuuin"),
-        "golden sun the lost age" to listOf("ougon no taiyou ushinawareshi toki"),
-        "final fantasy tactics advance" to listOf("final fantasy tactics advance"),
-        "fire emblem" to listOf("fire emblem rekka no ken"),
-        "fire emblem the blazing blade" to listOf("fire emblem rekka no ken"),
-        "fire emblem the binding blade" to listOf("fire emblem fuuin no tsurugi"),
-        "fire emblem the sacred stones" to listOf("fire emblem seima no kouseki"),
-        "the legend of zelda the minish cap" to listOf("zelda no densetsu fushigi no boushi"),
-        "legend of zelda the the minish cap" to listOf("zelda no densetsu fushigi no boushi"),
-        "the legend of zelda links awakening dx" to listOf("zelda no densetsu yume o miru shima dx"),
-        "legend of zelda the links awakening dx" to listOf("zelda no densetsu yume o miru shima dx"),
-        "the legend of zelda oracle of seasons" to listOf("zelda no densetsu fushigi no ki no mi daichi no shou"),
-        "the legend of zelda oracle of ages" to listOf("zelda no densetsu fushigi no ki no mi jikuu no shou"),
-        "castlevania aria of sorrow" to listOf("castlevania akatsuki no minuet"),
-        "castlevania harmony of dissonance" to listOf("castlevania byakuya no concerto"),
-        "castlevania circle of the moon" to listOf("akumajou dracula circle of the moon"),
-        "advance wars" to listOf("neo geo wars advance 1 2"),
-        "advance wars 2 black hole rising" to listOf("neo geo wars advance 1 2"),
-        "mario and luigi superstar saga" to listOf("mario and luigi rpg"),
-        "mario kart super circuit" to listOf("mario kart advance"),
-        "kirby nightmare in dream land" to listOf("hoshi no kirby yume no izumi deluxe"),
-        "kirby and the amazing mirror" to listOf("hoshi no kirby kagami no daimeikyuu"),
-        "tactics ogre the knight of lodis" to listOf("tactics ogre gaiden the knight of lodis"),
-        "mega man battle network" to listOf("battle network rockman exe"),
-        "mega man zero" to listOf("rockman zero"),
-        "mega man zero 2" to listOf("rockman zero 2"),
-        "mega man zero 3" to listOf("rockman zero 3"),
-        "mega man zero 4" to listOf("rockman zero 4"),
-        "pokemon red" to listOf("pocket monsters aka"),
-        "pokemon blue" to listOf("pocket monsters ao"),
-        "pokemon yellow" to listOf("pocket monsters pikachu"),
-        "pokemon gold" to listOf("pocket monsters kin"),
-        "pokemon silver" to listOf("pocket monsters gin"),
+        "samurai shodown" to listOf("samurai spirits"),
+        "samurai shodown ii" to listOf("shin samurai spirits haoumaru jigokuhen"),
+        "samurai shodown iii" to listOf("samurai spirits zankurou musouken"),
+        "samurai shodown iv" to listOf("samurai spirits amakusa kourin"),
+        "samurai shodown v" to listOf("samurai spirits zero"),
+        "samurai shodown v special" to listOf("samurai spirits zero special"),
+        "the king of fighters 94" to listOf("king of fighters 94"),
+        "the king of fighters 98" to listOf("king of fighters 98 dream match never ends"),
+        "fatal fury" to listOf("garou densetsu shukumei no tatakai"),
+        "fatal fury special" to listOf("garou densetsu special"),
+        "garou mark of the wolves" to listOf("garou mark of the wolves"),
+        "the last blade" to listOf("bakumatsu roman gekka no kenshi"),
+        "the last blade 2" to listOf("bakumatsu roman dai ni maku gekka no kenshi"),
+        "art of fighting" to listOf("ryuuko no ken"),
+        "art of fighting 2" to listOf("ryuuko no ken 2"),
+        "world heroes" to listOf("world heroes"),
+        "metal slug" to listOf("metal slug super vehicle 001"),
+        "metal slug x" to listOf("metal slug x super vehicle 001"),
+        "windjammers" to listOf("flying power disc"),
+        "snk vs capcom the match of the millennium" to listOf("choujou kessen saikyou fighters snk vs capcom"),
+        "king of fighters r 1" to listOf("king of fighters r 1 pocket fighting series"),
+        "king of fighters r 2" to listOf("king of fighters r 2 pocket fighting series"),
+        "sonic the hedgehog pocket adventure" to listOf("sonic the hedgehog pocket adventure"),
     )
 
     private fun buildSgwTitleVariants(

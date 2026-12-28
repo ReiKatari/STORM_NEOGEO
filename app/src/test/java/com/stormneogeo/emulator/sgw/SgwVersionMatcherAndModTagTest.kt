@@ -13,14 +13,14 @@ import org.junit.Test
 class SgwVersionMatcherAndModTagTest {
 
     private companion object {
-        const val PLATFORM_GB = 1
-        const val PLATFORM_GBC = 2
-        const val PLATFORM_GBA = 3
+        const val PLATFORM_NEOGEO_MVS = 1
+        const val PLATFORM_NEOGEO_CD = 2
+        const val PLATFORM_NGP = 3
     }
 
     private fun makeRom(
         fileName: String,
-        platform: Int = PLATFORM_GBA,
+        platform: Int = PLATFORM_NGP,
         gameCode: String = "",
         region: String = "World",
         crc32: Long = 0L,
@@ -91,7 +91,7 @@ class SgwVersionMatcherAndModTagTest {
     fun `ffta translated local rom without literal storm team in filename detects update 1_0 to 1_6`() {
         val localRom = makeRom(
             fileName = "Final Fantasy Tactics Advance (2003) [US] [MOD - M. RUS] (1.0 - AGB-AFXE-USA - 5645E56C) (1G+1M).gba",
-            platform = PLATFORM_GBA,
+            platform = PLATFORM_NGP,
             gameCode = "AFXE",
             md5 = "00000000000000000000000000000001",
             romSize = 16_777_216L,
@@ -138,7 +138,7 @@ class SgwVersionMatcherAndModTagTest {
     fun `ffta translated local rom with exact server md5 reports installed and no update`() {
         val localRom = makeRom(
             fileName = "Final Fantasy Tactics Advance (2003) [US] [MOD - M. RUS] (1.0 - AGB-AFXE-USA - 5645E56C) (1G+1M).gba",
-            platform = PLATFORM_GBA,
+            platform = PLATFORM_NGP,
             gameCode = "AFXE",
             md5 = "1FAB205484F1A2B20493C9ED7DBCF107",
             romSize = 16_777_216L,
@@ -173,7 +173,7 @@ class SgwVersionMatcherAndModTagTest {
     fun `untranslated original rom stays isolated from translated entry and never offers 1_0 to 1_6`() {
         val localOriginal = makeRom(
             fileName = "Final Fantasy Tactics Advance (USA).gba",
-            platform = PLATFORM_GBA,
+            platform = PLATFORM_NGP,
             gameCode = "AFXE",
             md5 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         )
@@ -220,12 +220,12 @@ class SgwVersionMatcherAndModTagTest {
     fun `explicit rival team in filename or meta is rejected against storm team entry`() {
         val rivalByFile = makeRom(
             fileName = "Final Fantasy Tactics Advance [US] [RUS Shedevr] (1.0).gba",
-            platform = PLATFORM_GBA,
+            platform = PLATFORM_NGP,
             gameCode = "AFXE",
         )
         val rivalByMetaRom = makeRom(
             fileName = "Final Fantasy Tactics Advance [US] [RUS] (1.0).gba",
-            platform = PLATFORM_GBA,
+            platform = PLATFORM_NGP,
             gameCode = "AFXE",
         )
         val rivalMeta = mapOf(
@@ -284,7 +284,7 @@ class SgwVersionMatcherAndModTagTest {
     fun `golden sun multi-region US EU mod rus 1_0 matches 1_1 update`() {
         val localGoldenSun = makeRom(
             fileName = "Golden Sun (2001) [US, EU] [MOD - M. RUS] (1.0).gba",
-            platform = PLATFORM_GBA,
+            platform = PLATFORM_NGP,
             gameCode = "AGSE",
         )
         assertEquals(listOf("US", "EU"), SgwVersionMatcher.extractRegionsFromRom("AGSE", localGoldenSun.fileName, localGoldenSun.displayTitle))
@@ -324,7 +324,7 @@ class SgwVersionMatcherAndModTagTest {
     fun `regionless dmg gb rom matches catalog entry with US region`() {
         val localTmnt = makeRom(
             fileName = "Teenage Mutant Ninja Turtles III - Radical Rescue.gb",
-            platform = PLATFORM_GB,
+            platform = PLATFORM_NEOGEO_MVS,
             gameCode = "",
             region = "World",
         )

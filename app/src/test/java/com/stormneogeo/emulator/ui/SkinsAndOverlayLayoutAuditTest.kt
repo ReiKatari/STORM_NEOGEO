@@ -55,11 +55,11 @@ class SkinsAndOverlayLayoutAuditTest {
     )
 
     private val allPlatforms = listOf(
-        PlatformSpec("GB", NativeCore.PLATFORM_GB, ConsoleSystem.NEOGEO_MVS, 160, 144),
-        PlatformSpec("SGB", NativeCore.PLATFORM_SGB, ConsoleSystem.NEOGEO_MVS, 256, 224),
-        PlatformSpec("GBC", NativeCore.PLATFORM_GBC, ConsoleSystem.NEOGEO_CD, 160, 144),
-        PlatformSpec("GBA", NativeCore.PLATFORM_GBA, ConsoleSystem.NGP, 240, 160),
-        PlatformSpec("POKEMON_MINI", NativeCore.PLATFORM_POKEMON_MINI, ConsoleSystem.NGPC, 96, 64),
+        PlatformSpec("NEOGEO_MVS", ConsoleSystem.NEOGEO_MVS.id, ConsoleSystem.NEOGEO_MVS, 320, 224),
+        PlatformSpec("NEOGEO_AES", ConsoleSystem.NEOGEO_AES.id, ConsoleSystem.NEOGEO_AES, 320, 224),
+        PlatformSpec("NEOGEO_CD", ConsoleSystem.NEOGEO_CD.id, ConsoleSystem.NEOGEO_CD, 320, 224),
+        PlatformSpec("NGP", ConsoleSystem.NGP.id, ConsoleSystem.NGP, 160, 152),
+        PlatformSpec("NGPC", ConsoleSystem.NGPC.id, ConsoleSystem.NGPC, 160, 152),
     )
 
     private fun collectActiveControlBoxes(
@@ -67,7 +67,7 @@ class SkinsAndOverlayLayoutAuditTest {
         profile: SystemOverlayProfile,
         r: ResolvedControlRects,
     ): List<Pair<String, Rect>> {
-        val isPm = system == ConsoleSystem.NGPC
+        val isPm = false
         val showShoulders = !isPm && profile.showShoulders
         val out = mutableListOf<Pair<String, Rect>>()
 
@@ -294,11 +294,11 @@ class SkinsAndOverlayLayoutAuditTest {
 
         // 3. Region badge resolution across GB / SGB / GBC / GBA / Pokemon Mini
         val testRoms = listOf(
-            RomEntry("u1", "Tetris (USA).gb", "TETRIS", NativeCore.PLATFORM_GB, "", RomRepository.resolveNormalizedRomRegion("WW", "Tetris (USA).gb"), 1L, "m1", 32768L, 0) to "USA",
-            RomEntry("u2", "Donkey Kong (USA, Europe) (SGB Enhanced).sgb", "DONKEY KONG", NativeCore.PLATFORM_SGB, "", RomRepository.resolveNormalizedRomRegion("WW", "Donkey Kong (USA, Europe) (SGB Enhanced).sgb"), 2L, "m2", 524288L, NativeCore.HW_SGB) to "USA",
-            RomEntry("u3", "The Legend of Zelda - Oracle of Ages (Europe).gbc", "ZELDA", NativeCore.PLATFORM_GBC, "AZ8P", RomRepository.resolveNormalizedRomRegion("WW", "The Legend of Zelda - Oracle of Ages (Europe).gbc"), 3L, "m3", 1048576L, NativeCore.HW_CGB) to "EUR",
-            RomEntry("u4", "Metroid Fusion (USA) [RUS].gba", "METROID4", NativeCore.PLATFORM_GBA, "AMTE", RomRepository.resolveNormalizedRomRegion("USA", "Metroid Fusion (USA) [RUS].gba"), 4L, "m4", 8388608L, 0) to "USA",
-            RomEntry("u5", "Pokemon Party mini (Japan).min", "PARTY MINI", NativeCore.PLATFORM_POKEMON_MINI, "MPMJ", RomRepository.resolveNormalizedRomRegion("JPN", "Pokemon Party mini (Japan).min"), 5L, "m5", 524288L, NativeCore.HW_SHOCK) to "JPN",
+            RomEntry("u1", "Metal Slug (USA).neo", "METAL SLUG", NativeCore.PLATFORM_NEOGEO_MVS, "", RomRepository.resolveNormalizedRomRegion("WW", "Metal Slug (USA).neo"), 1L, "m1", 32768L, 0) to "USA",
+            RomEntry("u2", "King of Fighters '98 (USA, Europe).neo", "KOF98", NativeCore.PLATFORM_NEOGEO_AES, "", RomRepository.resolveNormalizedRomRegion("WW", "King of Fighters '98 (USA, Europe).neo"), 2L, "m2", 524288L, 0) to "USA",
+            RomEntry("u3", "Last Blade 2 (Europe).chd", "LAST BLADE 2", NativeCore.PLATFORM_NEOGEO_CD, "", RomRepository.resolveNormalizedRomRegion("WW", "Last Blade 2 (Europe).chd"), 3L, "m3", 1048576L, 0) to "EUR",
+            RomEntry("u4", "Sonic The Hedgehog Pocket Adventure (USA).ngp", "SONIC", NativeCore.PLATFORM_NGP, "", RomRepository.resolveNormalizedRomRegion("USA", "Sonic The Hedgehog Pocket Adventure (USA).ngp"), 4L, "m4", 2097152L, 0) to "USA",
+            RomEntry("u5", "SNK vs. Capcom (Japan).ngc", "SVC", NativeCore.PLATFORM_NGPC, "", RomRepository.resolveNormalizedRomRegion("JPN", "SNK vs. Capcom (Japan).ngc"), 5L, "m5", 2097152L, 0) to "JPN",
         )
         for ((rom, expectedCode) in testRoms) {
             val (_, code) = resolveRomRegionBadge(rom)

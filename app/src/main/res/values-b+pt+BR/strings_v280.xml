@@ -36,7 +36,7 @@
     <string name="shader_cat_pixel">Pixel e suavização</string>
     <string name="shader_cat_upscale_aa">Upscale e antialiasing</string>
     <string name="storage_volume_internal">Memória interna</string>
-    <string name="storage_volume_microsd">MicroSD</string>
+    <string name="storage_volume_microsd">Cartão MicroSD</string>
     <string name="storage_volume_usb">USB OTG</string>
     <string name="storage_volumes_quick_summary">Selecionar armazenamento interno, MicroSD ou USB OTG</string>
     <string name="storage_volumes_quick_title">Volumes de armazenamento</string>
@@ -67,7 +67,6 @@
     <string name="remove_rom_directory_title">Remover diretório?</string>
     <string name="remove_rom_directory_message">Remover %1$s dos diretórios de pesquisa de ROMs?</string>
     <string name="action_remove">Remover</string>
-
     <string name="filter_all_platforms">Todas as plataformas</string>
     <string name="platform_selector_label">Plataforma</string>
     <string name="input_player1_title">Jogador 1</string>
@@ -75,7 +74,7 @@
     <string name="input_swap_players">Trocar 1P / 2P</string>
     <string name="input_connected_devices">Controles conectados</string>
     <string name="input_no_devices">Nenhum controle físico detectado</string>
-    <string name="input_auto_assigned">Auto</string>
+    <string name="input_auto_assigned">Automático</string>
     <string name="pause_active_port_fmt">Porta tátil: %dP</string>
     <string name="toast_port_switched_fmt">Porta virtual ativa: %dP</string>
     <string name="toast_players_swapped">Jogador 1 e Jogador 2 trocados</string>

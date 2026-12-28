@@ -36,7 +36,7 @@
     <string name="shader_cat_pixel">像素与平滑</string>
     <string name="shader_cat_upscale_aa">超分辨率与抗锯齿</string>
     <string name="storage_volume_internal">内部存储</string>
-    <string name="storage_volume_microsd">MicroSD</string>
+    <string name="storage_volume_microsd">MicroSD 卡</string>
     <string name="storage_volume_usb">USB OTG</string>
     <string name="storage_volumes_quick_summary">直接选择内部存储、MicroSD 或 USB OTG</string>
     <string name="storage_volumes_quick_title">快速存储卷选择</string>
@@ -67,7 +67,6 @@
     <string name="remove_rom_directory_title">移除目录？</string>
     <string name="remove_rom_directory_message">要从 ROM 搜索目录中移除 %1$s 吗？</string>
     <string name="action_remove">移除</string>
-
     <string name="filter_all_platforms">全部平台</string>
     <string name="platform_selector_label">平台</string>
     <string name="input_player1_title">玩家 1</string>

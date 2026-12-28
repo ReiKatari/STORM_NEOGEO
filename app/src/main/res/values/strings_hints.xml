@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="hint_pause_achievements">Views RetroAchievements progress, unlocked badges, and Hardcore status.</string>
     <string name="hint_pause_audio">Opens live audio mixer to mute sound and tune master or channel volumes.</string>
@@ -44,7 +44,7 @@
     <string name="hint_setting_frame_skip">Skips rendering frames to maintain full audio speed on slower devices. Keep at Off for smoothest motion.</string>
     <string name="hint_setting_fsr_sharpness">Controls RCAS sharpening intensity when an AMD FSR shader filter is active.</string>
     <string name="hint_setting_lcd_ghosting">Simulates classic handheld LCD pixel persistence trails. Set to 0% for crisp modern motion.</string>
-    <string name="hint_setting_overclock">Adjusts emulated CPU clock speed from 50% to 400%. Higher values can reduce slowdown but increase battery use.</string>
+    <string name="hint_setting_overclock" formatted="false">Adjusts emulated CPU clock speed from 50% to 400%. Higher values can reduce slowdown but increase battery use.</string>
     <string name="hint_setting_rewind">Continuously snapshots gameplay in memory so you can rewind mistakes in real time. Disabled in Hardcore mode.</string>
     <string name="hint_setting_rewind_speed">Sets how fast playback rewinds while holding or activating the Rewind button.</string>
     <string name="hint_setting_run_ahead">Runs hidden emulation frames ahead to cut input latency. Higher values require significantly more CPU power.</string>
